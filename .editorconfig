@@ -1,0 +1,44 @@
+root = true
+
+[*]
+charset = utf-8
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{csproj,props,targets,json,yml,yaml,xml,wxs,wxl}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.cs]
+csharp_style_namespace_declarations = file_scoped:warning
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_prefer_braces = true:suggestion
+dotnet_sort_system_directives_first = true
+dotnet_style_qualification_for_field = false:suggestion
+dotnet_naming_rule.private_fields_underscore.symbols = private_fields
+dotnet_naming_rule.private_fields_underscore.style = underscore_camel
+dotnet_naming_rule.private_fields_underscore.severity = suggestion
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private
+dotnet_naming_style.underscore_camel.required_prefix = _
+dotnet_naming_style.underscore_camel.capitalization = camel_case
+
+# Os textos do aplicativo são propositalmente fixos em português do Brasil.
+dotnet_diagnostic.CA1303.severity = none
+# Mensagens de log são raras e locais; a forma direta é mais legível que LoggerMessage.
+dotnet_diagnostic.CA1848.severity = none
+dotnet_diagnostic.CA1873.severity = none
+# Os projetos só são consumidos por C#: nomes como "template" e "Get" não geram ambiguidade.
+dotnet_diagnostic.CA1716.severity = none
+# Nomes de teste no estilo Metodo_cenario_resultado.
+[tests/**.cs]
+dotnet_diagnostic.CA1859.severity = none
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CA1861.severity = none
+
+[**/Migrations/**.cs]
+generated_code = true

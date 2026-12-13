@@ -1,0 +1,26 @@
+<Project>
+  <!-- Configuração compartilhada por todos os projetos da solução. -->
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NeutralLanguage>pt-BR</NeutralLanguage>
+    <Deterministic>true</Deterministic>
+    <AnalysisLevel>10.0-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <SatelliteResourceLanguages>pt-BR</SatelliteResourceLanguages>
+    <!-- Avisos viram erros apenas na integração contínua, para que um SDK mais novo não impeça ninguém de compilar. -->
+    <TreatWarningsAsErrors Condition="'$(CI)' == 'true'">true</TreatWarningsAsErrors>
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <Version>1.0.0</Version>
+    <Product>LabelStudio</Product>
+    <Company>LabelStudio</Company>
+    <Authors>Colaboradores do LabelStudio</Authors>
+    <Copyright>Copyright (c) 2026 Colaboradores do LabelStudio</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+  </PropertyGroup>
+</Project>

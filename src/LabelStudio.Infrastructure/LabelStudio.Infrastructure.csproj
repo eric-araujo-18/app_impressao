@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Persistência (SQLite), impressoras, spooler do Windows e logs. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\LabelStudio.Application\LabelStudio.Application.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="LabelStudio.UnitTests" />
+    <InternalsVisibleTo Include="LabelStudio.IntegrationTests" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Fornece System.Drawing.Printing (driver do Windows) sem pacote adicional. -->
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App.WindowsForms" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Extensions.Logging" />
+    <PackageReference Include="System.IO.Ports" />
+  </ItemGroup>
+</Project>

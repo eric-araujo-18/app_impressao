@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Testes rápidos, sem banco, rede ou impressora. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\LabelStudio.Barcode\LabelStudio.Barcode.csproj" />
+    <ProjectReference Include="..\..\src\LabelStudio.Infrastructure\LabelStudio.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\LabelStudio.Rendering\LabelStudio.Rendering.csproj" />
+  </ItemGroup>
+</Project>
