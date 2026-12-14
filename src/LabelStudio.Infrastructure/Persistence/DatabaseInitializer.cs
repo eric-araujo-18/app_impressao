@@ -141,6 +141,6 @@ public sealed class DatabaseInitializer(
     private string GetBackupFile(string reason)
     {
         var moment = clock.GetLocalNow().ToString("yyyy-MM-dd HH-mm-ss", CultureInfo.InvariantCulture);
-        return Path.Combine(location.BackupsDirectory, $"{moment} {reason}{DatabaseMaintenance.BackupExtension}");
+        return Path.Combine(location.BackupsDirectory, $"{moment} {reason}{IDatabaseMaintenance.BackupExtension}");
     }
 }

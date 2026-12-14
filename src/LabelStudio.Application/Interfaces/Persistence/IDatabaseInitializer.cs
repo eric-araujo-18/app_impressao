@@ -26,6 +26,9 @@ public interface IDatabaseInitializer
 /// <summary>Cópias de segurança e mudança de local do banco de dados.</summary>
 public interface IDatabaseMaintenance
 {
+    /// <summary>Extensão das cópias de segurança.</summary>
+    const string BackupExtension = ".lsbackup";
+
     /// <summary>Grava uma cópia consistente do banco, mesmo com o aplicativo aberto.</summary>
     Task BackupAsync(string destinationFile, CancellationToken cancellationToken = default);
 

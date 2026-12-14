@@ -8,10 +8,13 @@ namespace LabelStudio.Domain.Services;
 /// <param name="GuideY">Linha-guia horizontal em milímetros, quando houve encaixe vertical.</param>
 public sealed record SnapResult(RectMm Box, double? GuideX, double? GuideY);
 
+/// <summary>Posições que atraem os elementos: bordas, margens e centro da etiqueta e as bordas dos demais elementos.</summary>
+public sealed record SnapLines(IReadOnlyList<double> X, IReadOnlyList<double> Y);
+
 /// <summary>Aproxima um elemento arrastado das margens, do centro da etiqueta e das bordas dos outros elementos.</summary>
 public static class SnapCalculator
 {
-    public static SnapResult Snap(RectMm moving, SizeMm label, Margins margins, IEnumerable<RectMm> others, double thresholdMm)
+    public static SnapLines GetLines(SizeMm label, Margins margins, IEnumerable<RectMm> others)
     {
         ArgumentNullException.ThrowIfNull(others);
         var content = margins.GetContentArea(label);
@@ -23,13 +26,25 @@ public static class SnapCalculator
             yLines.AddRange([other.Y, other.CenterY, other.Bottom]);
         }
 
-        var (shiftX, guideX) = FindShift([moving.X, moving.CenterX, moving.Right], xLines, thresholdMm);
-        var (shiftY, guideY) = FindShift([moving.Y, moving.CenterY, moving.Bottom], yLines, thresholdMm);
+        return new SnapLines(xLines, yLines);
+    }
+
+    /// <summary>Encaixa uma caixa que está sendo movida, sem mudar o tamanho dela.</summary>
+    public static SnapResult Snap(RectMm moving, SizeMm label, Margins margins, IEnumerable<RectMm> others, double thresholdMm)
+    {
+        var lines = GetLines(label, margins, others);
+        var (shiftX, guideX) = FindShift([moving.X, moving.CenterX, moving.Right], lines.X, thresholdMm);
+        var (shiftY, guideY) = FindShift([moving.Y, moving.CenterY, moving.Bottom], lines.Y, thresholdMm);
         return new SnapResult(moving with { X = moving.X + shiftX, Y = moving.Y + shiftY }, guideX, guideY);
     }
 
-    private static (double Shift, double? Guide) FindShift(double[] anchors, List<double> lines, double threshold)
+    /// <summary>Deslocamento que leva a âncora mais próxima até uma linha; zero e nulo quando nenhuma está ao alcance.</summary>
+    public static (double Shift, double? Guide) FindShift(
+        ReadOnlySpan<double> anchors,
+        IReadOnlyList<double> lines,
+        double threshold)
     {
+        ArgumentNullException.ThrowIfNull(lines);
         var best = double.MaxValue;
         double shift = 0;
         double? guide = null;

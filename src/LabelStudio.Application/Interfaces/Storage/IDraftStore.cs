@@ -1,3 +1,4 @@
+using LabelStudio.Application.Editing;
 using LabelStudio.Domain.ValueObjects;
 
 namespace LabelStudio.Application.Interfaces.Storage;
@@ -15,4 +16,10 @@ public interface IDraftStore
 
 /// <param name="Document">Documento em edição.</param>
 /// <param name="TemplateId">Modelo salvo do qual ele partiu, quando houver.</param>
-public sealed record LabelDraft(LabelDocument Document, int? TemplateId);
+/// <param name="Preferences">Ajustes de impressão escolhidos para a etiqueta.</param>
+/// <param name="HasUnsavedChanges">Indica que o desenho tem alterações que o modelo de origem não tem.</param>
+public sealed record LabelDraft(
+    LabelDocument Document,
+    int? TemplateId = null,
+    PrintPreferences? Preferences = null,
+    bool HasUnsavedChanges = true);

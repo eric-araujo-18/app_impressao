@@ -1,0 +1,137 @@
+<UserControl x:Class="LabelStudio.Desktop.Views.Dialogs.AddPrinterDialogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:controls="clr-namespace:LabelStudio.Desktop.Controls"
+             xmlns:enums="clr-namespace:LabelStudio.Domain.Enums;assembly=LabelStudio.Domain"
+             xmlns:vm="clr-namespace:LabelStudio.Desktop.ViewModels.Dialogs"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:AddPrinterDialogViewModel}">
+    <UserControl.Resources>
+        <Style x:Key="ConnectionCard" TargetType="RadioButton" BasedOn="{StaticResource ChoiceCard}">
+            <Setter Property="GroupName" Value="Connection" />
+            <Setter Property="Padding" Value="6,12" />
+            <Setter Property="Margin" Value="4,0" />
+            <Setter Property="ContentTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Icon}" FontSize="22" Text="{Binding Path=(controls:Ui.Glyph), RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                            <TextBlock Text="{Binding}" FontWeight="SemiBold" Margin="0,8,0,0" TextAlignment="Center" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+    <DockPanel Margin="24,0,24,20">
+        <StackPanel DockPanel.Dock="Bottom" KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="1">
+            <controls:Notice Tone="Danger" Text="{Binding Error}" Margin="0,14,0,0" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+                <Button Content="Cancelar" Command="{Binding CancelCommand}" MinWidth="96" />
+                <Button Style="{StaticResource Button.Primary}" Content="Adicionar" Command="{Binding AddCommand}" MinWidth="110" Margin="8,0,0,0" />
+            </StackPanel>
+        </StackPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="0">
+            <StackPanel>
+                <TextBlock Style="{StaticResource Text.Section}" Text="Como a impressora está ligada?" />
+                <UniformGrid Columns="4" Margin="-4,0">
+                    <RadioButton Style="{StaticResource ConnectionCard}" Content="Instalada no Windows" controls:Ui.Glyph="&#xE749;" ToolTip="USB ou rede, com o driver instalado"
+                                 IsChecked="{Binding ConnectionKind, Converter={StaticResource Equals}, ConverterParameter={x:Static enums:PrinterConnectionKind.WindowsQueue}}" />
+                    <RadioButton Style="{StaticResource ConnectionCard}" Content="Direto pela rede" controls:Ui.Glyph="&#xE968;" ToolTip="Cabo de rede, sem driver"
+                                 IsChecked="{Binding ConnectionKind, Converter={StaticResource Equals}, ConverterParameter={x:Static enums:PrinterConnectionKind.Tcp}}" />
+                    <RadioButton Style="{StaticResource ConnectionCard}" Content="Porta serial" controls:Ui.Glyph="&#xE950;" ToolTip="Cabo serial (RS-232), sem driver"
+                                 IsChecked="{Binding ConnectionKind, Converter={StaticResource Equals}, ConverterParameter={x:Static enums:PrinterConnectionKind.Serial}}" />
+                    <RadioButton Style="{StaticResource ConnectionCard}" Content="Simulador" controls:Ui.Glyph="&#xE9D9;" ToolTip="Grava o resultado em arquivos, sem impressora"
+                                 IsChecked="{Binding ConnectionKind, Converter={StaticResource Equals}, ConverterParameter={x:Static enums:PrinterConnectionKind.Simulation}}" />
+                </UniformGrid>
+
+                <!-- Filas do Windows -->
+                <StackPanel Margin="0,18,0,0" Visibility="{Binding IsWindowsQueue, Converter={StaticResource Visible}}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Button.Link}" Content="Atualizar lista" controls:Ui.Glyph="&#xE72C;" Command="{Binding RefreshQueuesCommand}" />
+                        <TextBlock Style="{StaticResource Text.Section}" Text="Impressoras encontradas" Margin="0" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="{StaticResource Radius.Medium}" Margin="0,6,0,0" Padding="4" MinHeight="60">
+                        <Grid>
+                            <ListBox ItemsSource="{Binding Queues}" SelectedItem="{Binding SelectedQueue}" MaxHeight="190" AutomationProperties.Name="Impressoras encontradas">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:QueueOption}">
+                                        <DockPanel>
+                                            <Border DockPanel.Dock="Right" Style="{StaticResource Badge}" Margin="8,0,0,0" Visibility="{Binding IsAdded, Converter={StaticResource Visible}}">
+                                                <TextBlock Style="{StaticResource Text.Caption}" Text="Já adicionada" />
+                                            </Border>
+                                            <Border DockPanel.Dock="Right" Style="{StaticResource Badge}" Background="{DynamicResource Brush.SuccessSoft}" Margin="8,0,0,0"
+                                                    Visibility="{Binding Printer.IsKnownModel, Converter={StaticResource Visible}}">
+                                                <TextBlock Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.SuccessText}" Text="Reconhecida" />
+                                            </Border>
+                                            <StackPanel>
+                                                <TextBlock Style="{StaticResource Text.Body}" Text="{Binding Printer.QueueName}" />
+                                                <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding Details}" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <TextBlock Style="{StaticResource Text.Muted}" Text="Procurando…" Margin="10" Visibility="{Binding IsSearching, Converter={StaticResource Visible}}" />
+                            <TextBlock Style="{StaticResource Text.Muted}" Margin="10" Visibility="{Binding HasNoQueues, Converter={StaticResource Visible}}"
+                                       Text="Nenhuma impressora instalada no Windows. Instale o driver fornecido pelo fabricante e atualize a lista, ou escolha outra forma de ligação." />
+                        </Grid>
+                    </Border>
+                    <controls:Notice Tone="Danger" Text="{Binding SearchProblem}" Margin="0,8,0,0" />
+                </StackPanel>
+
+                <!-- Rede -->
+                <Grid Margin="0,18,0,0" Visibility="{Binding IsTcp, Converter={StaticResource Visible}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="130" />
+                    </Grid.ColumnDefinitions>
+                    <controls:Field Label="Endereço da impressora">
+                        <TextBox Text="{Binding Host, UpdateSourceTrigger=PropertyChanged}" controls:Ui.Watermark="192.168.0.50" />
+                    </controls:Field>
+                    <controls:Field Grid.Column="2" Label="Porta">
+                        <controls:NumberBox Value="{Binding TcpPort}" Minimum="1" Maximum="65535" Decimals="0" />
+                    </controls:Field>
+                </Grid>
+
+                <!-- Serial -->
+                <Grid Margin="0,18,0,0" Visibility="{Binding IsSerial, Converter={StaticResource Visible}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition />
+                    </Grid.ColumnDefinitions>
+                    <controls:Field Label="Porta">
+                        <ComboBox ItemsSource="{Binding SerialPorts}" SelectedItem="{Binding SerialPort}" controls:Ui.Watermark="Nenhuma porta encontrada" />
+                    </controls:Field>
+                    <Button Grid.Column="1" Style="{StaticResource Button.Icon}" controls:Ui.Glyph="&#xE72C;" Command="{Binding RefreshPortsCommand}" ToolTip="Procurar portas novamente"
+                            AutomationProperties.Name="Procurar portas novamente" VerticalAlignment="Bottom" Margin="4,0,0,0" />
+                    <controls:Field Grid.Column="3" Label="Velocidade (bps)">
+                        <ComboBox ItemsSource="{Binding Source={x:Static vm:AddPrinterDialogViewModel.BaudRates}}" SelectedItem="{Binding BaudRate}" />
+                    </controls:Field>
+                </Grid>
+
+                <controls:Notice Margin="0,18,0,0" Visibility="{Binding IsSimulation, Converter={StaticResource Visible}}"
+                                 Text="O simulador passa por todas as etapas de uma impressão e grava a imagem e os comandos em uma pasta. Nada é enviado a nenhum equipamento." />
+
+                <Grid Margin="0,18,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition />
+                    </Grid.ColumnDefinitions>
+                    <controls:Field Label="Modelo">
+                        <ComboBox ItemsSource="{Binding Models}" SelectedItem="{Binding Model}" DisplayMemberPath="DisplayName" />
+                    </controls:Field>
+                    <controls:Field Grid.Column="2" Label="Nome para esta impressora">
+                        <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="{Binding Source={x:Static vm:AddPrinterDialogViewModel.NameMaxLength}, Mode=OneTime}" />
+                    </controls:Field>
+                </Grid>
+                <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding ModelDescription}" Margin="0,8,0,0" />
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

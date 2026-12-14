@@ -1,0 +1,52 @@
+<UserControl x:Class="LabelStudio.Desktop.Views.Dialogs.ProductDialogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:controls="clr-namespace:LabelStudio.Desktop.Controls"
+             xmlns:vm="clr-namespace:LabelStudio.Desktop.ViewModels.Dialogs"
+             xmlns:entities="clr-namespace:LabelStudio.Domain.Entities;assembly=LabelStudio.Domain"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:ProductDialogViewModel}">
+    <StackPanel Margin="24,0,24,20">
+        <controls:Field Label="Nome do produto">
+            <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="{x:Static entities:Product.NameMaxLength}" controls:Ui.FocusOnLoad="True" />
+        </controls:Field>
+        <Grid Margin="0,14,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <controls:Field Label="Código interno">
+                <TextBox Text="{Binding Code, UpdateSourceTrigger=PropertyChanged}" MaxLength="{x:Static entities:Product.CodeMaxLength}" />
+            </controls:Field>
+            <controls:Field Grid.Column="2" Label="Código de barras">
+                <TextBox Text="{Binding Barcode, UpdateSourceTrigger=PropertyChanged}" MaxLength="{x:Static entities:Product.BarcodeMaxLength}" />
+            </controls:Field>
+        </Grid>
+        <Grid Margin="0,14,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <controls:Field Label="Preço (R$)">
+                <TextBox Text="{Binding Price, UpdateSourceTrigger=PropertyChanged}" controls:Ui.Watermark="0,00" />
+            </controls:Field>
+            <controls:Field Grid.Column="2" Label="Tamanho">
+                <TextBox Text="{Binding Size, UpdateSourceTrigger=PropertyChanged}" MaxLength="{x:Static entities:Product.SizeMaxLength}" controls:Ui.Watermark="P, M, 42…" />
+            </controls:Field>
+            <controls:Field Grid.Column="4" Label="Cor">
+                <TextBox Text="{Binding Color, UpdateSourceTrigger=PropertyChanged}" MaxLength="{x:Static entities:Product.ColorMaxLength}" />
+            </controls:Field>
+        </Grid>
+        <TextBlock Style="{StaticResource Text.Caption}" Margin="0,12,0,0" Text="Só o nome é necessário. Sem código de barras, a etiqueta pode usar o código interno no lugar dele." />
+        <controls:Notice Tone="Danger" Text="{Binding Error}" Margin="0,12,0,0" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+            <Button Content="Cancelar" Command="{Binding CancelCommand}" MinWidth="96" />
+            <Button Style="{StaticResource Button.Primary}" Content="Salvar produto" Command="{Binding SaveCommand}" MinWidth="96" Margin="8,0,0,0" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

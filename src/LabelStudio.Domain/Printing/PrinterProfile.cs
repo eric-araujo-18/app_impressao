@@ -100,4 +100,6 @@ public sealed record PrinterProfile
 
     public ResolutionCapability? FindResolution(int dpi) =>
         Resolutions.FirstOrDefault(capability => capability.Resolution.Dpi == dpi);
+
+    public override string ToString() => DisplayName;
 }

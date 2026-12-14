@@ -1,0 +1,167 @@
+<UserControl x:Class="LabelStudio.Desktop.Views.Editor.LabelPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:controls="clr-namespace:LabelStudio.Desktop.Controls"
+             xmlns:enums="clr-namespace:LabelStudio.Domain.Enums;assembly=LabelStudio.Domain"
+             xmlns:vm="clr-namespace:LabelStudio.Desktop.ViewModels.Editor"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:LabelPanelViewModel}">
+    <!-- Aba "Etiqueta": papel, margens e disposição. -->
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="16,4,16,20">
+            <TextBlock Style="{StaticResource Text.Section}" Text="Tamanho" />
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ComboBox ItemsSource="{Binding Sizes}" SelectedItem="{Binding SelectedSize}" controls:Ui.Watermark="Tamanho personalizado" AutomationProperties.Name="Tamanhos prontos" MaxDropDownHeight="420">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:SizeOption}">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Title}" />
+                                <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding Usage}" MaxWidth="280"
+                                           Visibility="{Binding Path=(controls:Ui.IsInDropDown), RelativeSource={RelativeSource Self}, Converter={StaticResource Visible}}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <Button Grid.Column="1" Style="{StaticResource Button.Icon}" controls:Ui.Glyph="&#xE74E;" Command="{Binding SaveSizeCommand}" Margin="4,0,0,0" ToolTip="Guardar este tamanho na lista" AutomationProperties.Name="Guardar este tamanho" />
+                <Button Grid.Column="2" Style="{StaticResource Button.Icon}" controls:Ui.Glyph="&#xE74D;" Command="{Binding RemoveSizeCommand}" ToolTip="Retirar este tamanho da lista" AutomationProperties.Name="Retirar este tamanho"
+                        Visibility="{Binding CanRemoveSize, Converter={StaticResource Visible}}" />
+            </Grid>
+            <UniformGrid Columns="2" Margin="-5,10,-5,0">
+                <controls:Field Label="Largura" Margin="5,0">
+                    <controls:NumberBox Value="{Binding Width}" IsMeasure="True" Minimum="5" Maximum="300" UpdatesWhileTyping="False" />
+                </controls:Field>
+                <controls:Field Label="Altura" Margin="5,0">
+                    <controls:NumberBox Value="{Binding Height}" IsMeasure="True" Minimum="5" Maximum="2300" UpdatesWhileTyping="False" />
+                </controls:Field>
+            </UniformGrid>
+            <CheckBox Content="Redimensionar os elementos junto" IsChecked="{Binding AdaptElements}" Margin="0,10,0,0" ToolTip="Ao mudar o tamanho, os textos e o código de barras acompanham" />
+
+            <TextBlock Style="{StaticResource Text.Field}" Text="Sentido da impressão" Margin="0,14,0,4" />
+            <Border Style="{StaticResource Segments}" ToolTip="Gira o conteúdo em relação à saída do papel">
+                <UniformGrid Columns="4">
+                    <RadioButton Style="{StaticResource Segment}" Padding="4,0" GroupName="Orientation" Content="Normal"
+                                 IsChecked="{Binding Orientation, Converter={StaticResource Equals}, ConverterParameter={x:Static enums:LabelOrientation.Normal}}" />
+                    <RadioButton Style="{StaticResource Segment}" Padding="4,0" GroupName="Orientation" Content="90°"
+                                 IsChecked="{Binding Orientation, Converter={StaticResource Equals}, ConverterParameter={x:Static enums:LabelOrientation.Rotated90}}" />
+                    <RadioButton Style="{StaticResource Segment}" Padding="4,0" GroupName="Orientation" Content="180°"
+                                 IsChecked="{Binding Orientation, Converter={StaticResource Equals}, ConverterParameter={x:Static enums:LabelOrientation.Rotated180}}" />
+                    <RadioButton Style="{StaticResource Segment}" Padding="4,0" GroupName="Orientation" Content="270°"
+                                 IsChecked="{Binding Orientation, Converter={StaticResource Equals}, ConverterParameter={x:Static enums:LabelOrientation.Rotated270}}" />
+                </UniformGrid>
+            </Border>
+
+            <Border Style="{StaticResource Divider}" Margin="0,18" />
+
+            <TextBlock Style="{StaticResource Text.Section}" Text="Etiquetas por vez" />
+            <Border Style="{StaticResource Segments}">
+                <UniformGrid Columns="3">
+                    <RadioButton Style="{StaticResource Segment}" GroupName="Count" Content="1" AutomationProperties.Name="Uma etiqueta" IsChecked="{Binding Count, Converter={StaticResource Equals}, ConverterParameter=1}" />
+                    <RadioButton Style="{StaticResource Segment}" GroupName="Count" Content="2" AutomationProperties.Name="Duas etiquetas" IsChecked="{Binding Count, Converter={StaticResource Equals}, ConverterParameter=2}" />
+                    <RadioButton Style="{StaticResource Segment}" GroupName="Count" Content="3" AutomationProperties.Name="Três etiquetas" IsChecked="{Binding Count, Converter={StaticResource Equals}, ConverterParameter=3}" />
+                </UniformGrid>
+            </Border>
+            <StackPanel Visibility="{Binding HasManyLabels, Converter={StaticResource Visible}}">
+                <UniformGrid Columns="2" Margin="-4,10,-4,0">
+                    <RadioButton Style="{StaticResource ChoiceCard}" Margin="4,0" GroupName="Arrangement" AutomationProperties.Name="Lado a lado"
+                                 IsChecked="{Binding Arrangement, Converter={StaticResource Equals}, ConverterParameter={x:Static enums:LabelArrangement.SideBySide}}">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Style="{StaticResource VectorIcon}" Data="{StaticResource Icon.SideBySide}" />
+                            <TextBlock Text="Lado a lado" Margin="8,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource ChoiceCard}" Margin="4,0" GroupName="Arrangement" AutomationProperties.Name="Uma abaixo da outra"
+                                 IsChecked="{Binding Arrangement, Converter={StaticResource Equals}, ConverterParameter={x:Static enums:LabelArrangement.Stacked}}">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Style="{StaticResource VectorIcon}" Data="{StaticResource Icon.Stacked}" />
+                            <TextBlock Text="Uma abaixo da outra" Margin="8,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="104" />
+                        </StackPanel>
+                    </RadioButton>
+                </UniformGrid>
+                <controls:Field Label="No rolo, as etiquetas são" Margin="0,12,0,0" Visibility="{Binding IsStacked, Converter={StaticResource Visible}}">
+                    <StackPanel>
+                        <RadioButton Style="{StaticResource ChoiceCard}" HorizontalContentAlignment="Left" Padding="10,8" GroupName="StackedFeed" Content="Adesivos separados por um intervalo"
+                                     IsChecked="{Binding StackedFeed, Converter={StaticResource Equals}, ConverterParameter={x:Static enums:StackedFeed.OneFormPerLabel}}" />
+                        <RadioButton Style="{StaticResource ChoiceCard}" HorizontalContentAlignment="Left" Padding="10,8" GroupName="StackedFeed" Content="Partes de um mesmo adesivo ou tag" Margin="0,6,0,0"
+                                     IsChecked="{Binding StackedFeed, Converter={StaticResource Equals}, ConverterParameter={x:Static enums:StackedFeed.SingleForm}}" />
+                    </StackPanel>
+                </controls:Field>
+            </StackPanel>
+            <UniformGrid Columns="2" Margin="-5,12,-5,0">
+                <controls:Field Label="Espaço entre etiquetas" Margin="5,0" Visibility="{Binding HasManyLabels, Converter={StaticResource Visible}}">
+                    <controls:NumberBox Value="{Binding Spacing}" IsMeasure="True" Minimum="0" Maximum="100" Step="0.5" />
+                </controls:Field>
+                <controls:Field Label="Borda do rolo à esquerda" Margin="5,0">
+                    <controls:NumberBox Value="{Binding SideMargin}" IsMeasure="True" Minimum="0" Maximum="100" Step="0.5" ToolTip="Papel livre entre a borda do rolo e a primeira etiqueta" />
+                </controls:Field>
+            </UniformGrid>
+
+            <!-- Quanto da cabeça de impressão a composição ocupa -->
+            <StackPanel Margin="0,14,0,0">
+                <Grid Height="6" Visibility="{Binding HasPrintableWidth, Converter={StaticResource Visible}}">
+                    <Border CornerRadius="3" Background="{DynamicResource Brush.Border}" />
+                    <Border CornerRadius="3">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsTooWide}" Value="True">
+                                        <Setter Property="Background" Value="{DynamicResource Brush.DangerFill}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <Border.RenderTransform>
+                            <ScaleTransform ScaleX="{Binding WidthUsage, Mode=OneWay}" />
+                        </Border.RenderTransform>
+                    </Border>
+                </Grid>
+                <TextBlock Style="{StaticResource Text.Caption}" Margin="0,6,0,0" Text="{Binding WidthUsageText, StringFormat='Largura usada: {0}'}" />
+                <TextBlock Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.DangerText}" Margin="0,4,0,0" Visibility="{Binding IsTooWide, Converter={StaticResource Visible}}"
+                           Text="Não cabe na largura da impressora. Diminua a etiqueta ou a quantidade lado a lado." />
+            </StackPanel>
+
+            <Border Style="{StaticResource Divider}" Margin="0,18" />
+
+            <DockPanel Margin="0,0,0,8">
+                <Button DockPanel.Dock="Right" Style="{StaticResource Button.Link}" Content="Igualar à esquerda" Command="{Binding ApplyMarginToAllCommand}" CommandParameter="{Binding MarginLeft}" ToolTip="Usar a margem esquerda nos quatro lados" />
+                <TextBlock Style="{StaticResource Text.Section}" Text="Margens internas" Margin="0" VerticalAlignment="Center" />
+            </DockPanel>
+            <UniformGrid Columns="2" Margin="-5,0">
+                <controls:Field Label="Esquerda" Margin="5,0,5,10">
+                    <controls:NumberBox Value="{Binding MarginLeft}" IsMeasure="True" Minimum="0" Maximum="100" Step="0.5" />
+                </controls:Field>
+                <controls:Field Label="Direita" Margin="5,0,5,10">
+                    <controls:NumberBox Value="{Binding MarginRight}" IsMeasure="True" Minimum="0" Maximum="100" Step="0.5" />
+                </controls:Field>
+                <controls:Field Label="Em cima" Margin="5,0">
+                    <controls:NumberBox Value="{Binding MarginTop}" IsMeasure="True" Minimum="0" Maximum="100" Step="0.5" />
+                </controls:Field>
+                <controls:Field Label="Embaixo" Margin="5,0">
+                    <controls:NumberBox Value="{Binding MarginBottom}" IsMeasure="True" Minimum="0" Maximum="100" Step="0.5" />
+                </controls:Field>
+            </UniformGrid>
+
+            <Border Style="{StaticResource Divider}" Margin="0,18,0,10" />
+
+            <Expander Header="Impressão deste modelo">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Caption}" Text="Guardado com o modelo, para materiais que pedem um ajuste próprio." />
+                    <UniformGrid Columns="2" Margin="-5,10,-5,0">
+                        <controls:Field Label="Velocidade" Margin="5,0">
+                            <ComboBox ItemsSource="{Binding Speeds}" SelectedValue="{Binding Speed}" SelectedValuePath="Value" DisplayMemberPath="Name" />
+                        </controls:Field>
+                        <controls:Field Label="Densidade" Margin="5,0">
+                            <controls:NumberBox Value="{Binding Darkness}" Minimum="{Binding DarknessMinimum, Mode=OneWay}" Maximum="{Binding DarknessMaximum, Mode=OneWay}" Decimals="0" EmptyText="A da impressora" />
+                        </controls:Field>
+                    </UniformGrid>
+                </StackPanel>
+            </Expander>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

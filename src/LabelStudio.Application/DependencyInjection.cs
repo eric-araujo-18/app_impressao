@@ -1,3 +1,4 @@
+using LabelStudio.Application.Editing;
 using LabelStudio.Application.Interfaces.Printing;
 using LabelStudio.Application.Services;
 using LabelStudio.Application.UseCases;
@@ -18,6 +19,9 @@ public static class DependencyInjection
         services.AddSingleton<IPrinterConfigurationService, PrinterConfigurationService>();
         services.AddSingleton<IPrintHistoryService, PrintHistoryService>();
         services.AddSingleton<IPrinterService, PrinterService>();
+
+        // Há uma única etiqueta em edição, compartilhada por todas as telas.
+        services.AddSingleton<LabelEditingSession>();
 
         services.AddTransient<StartupUseCase>();
         services.AddTransient<GetDashboardUseCase>();

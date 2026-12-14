@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Aplicativo WPF. Só apresentação: regras, impressão e persistência ficam nos demais projetos. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>LabelStudio</AssemblyName>
+    <RootNamespace>LabelStudio.Desktop</RootNamespace>
+    <AssemblyTitle>LabelStudio</AssemblyTitle>
+    <Description>Criação e impressão de etiquetas comerciais</Description>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Resources\LabelStudio.ico</ApplicationIcon>
+    <StartupObject>LabelStudio.Desktop.Program</StartupObject>
+    <!-- Chamadas ao Windows geradas em tempo de compilação (LibraryImport). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\LabelStudio.Application\LabelStudio.Application.csproj" />
+    <ProjectReference Include="..\LabelStudio.Barcode\LabelStudio.Barcode.csproj" />
+    <ProjectReference Include="..\LabelStudio.Infrastructure\LabelStudio.Infrastructure.csproj" />
+    <ProjectReference Include="..\LabelStudio.Rendering\LabelStudio.Rendering.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="SkiaSharp" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- O SDK do WPF retira este namespace dos usings implícitos. -->
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Resources\LabelStudio.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="LabelStudio.UnitTests" />
+    <InternalsVisibleTo Include="LabelStudio.IntegrationTests" />
+  </ItemGroup>
+</Project>

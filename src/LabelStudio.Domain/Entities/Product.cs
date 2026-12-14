@@ -41,6 +41,8 @@ public sealed class Product
 
     public Product Clone() => (Product)MemberwiseClone();
 
+    public override string ToString() => Name;
+
     private static string CleanText(string? value) =>
         string.IsNullOrEmpty(value)
             ? string.Empty

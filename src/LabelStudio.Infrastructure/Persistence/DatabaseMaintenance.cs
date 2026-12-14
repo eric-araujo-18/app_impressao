@@ -9,9 +9,7 @@ namespace LabelStudio.Infrastructure.Persistence;
 public sealed class DatabaseMaintenance(IDataLocation location, IDbContextFactory<LabelStudioDbContext> contexts)
     : IDatabaseMaintenance
 {
-    public const string BackupExtension = ".lsbackup";
-
-    private const string ScheduledRestoreName = "restaurar-ao-abrir" + BackupExtension;
+    private const string ScheduledRestoreName = "restaurar-ao-abrir" + IDatabaseMaintenance.BackupExtension;
 
     internal static string GetScheduledRestoreFile(IDataLocation location) =>
         Path.Combine(location.DataDirectory, ScheduledRestoreName);

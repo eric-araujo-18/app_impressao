@@ -1,0 +1,164 @@
+<Window x:Class="LabelStudio.Desktop.Views.ShellWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:controls="clr-namespace:LabelStudio.Desktop.Controls"
+        xmlns:dialogs="clr-namespace:LabelStudio.Desktop.ViewModels.Dialogs"
+        xmlns:services="clr-namespace:LabelStudio.Desktop.Services"
+        xmlns:vm="clr-namespace:LabelStudio.Desktop.ViewModels"
+        mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:ShellViewModel}"
+        Title="LabelStudio"
+        Icon="/LabelStudio;component/Resources/LabelStudio.ico"
+        Width="1360" Height="860" MinWidth="1000" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display"
+        Background="{DynamicResource Brush.Window}"
+        Foreground="{DynamicResource Brush.Text}"
+        FontFamily="{StaticResource Font.Text}" FontSize="13"
+        controls:Ui.Unit="{Binding Unit}">
+    <Window.Resources>
+        <Style x:Key="NavigationButton" TargetType="Button">
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Height" Value="42" />
+            <Setter Property="Margin" Value="8,1" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource Brush.SidebarText}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Root" Background="{TemplateBinding Background}" CornerRadius="{StaticResource Radius.Medium}" BorderThickness="2" BorderBrush="Transparent" SnapsToDevicePixels="True">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="40" />
+                                    <ColumnDefinition />
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="Mark" Width="3" Height="18" CornerRadius="1.5" HorizontalAlignment="Left" Background="{DynamicResource Brush.SidebarAccent}" Visibility="Collapsed" />
+                                <TextBlock Style="{StaticResource Icon}" FontSize="17" Text="{TemplateBinding controls:Ui.Glyph}" Foreground="{TemplateBinding Foreground}" />
+                                <ContentPresenter Grid.Column="1" VerticalAlignment="Center" Margin="2,0,0,0" />
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="{DynamicResource Brush.SidebarHover}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource Brush.SidebarAccent}" />
+                            </Trigger>
+                            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
+                                <Setter Property="Background" Value="{DynamicResource Brush.SidebarActive}" />
+                                <Setter Property="Foreground" Value="{DynamicResource Brush.SidebarTextActive}" />
+                                <Setter TargetName="Mark" Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Moldura comum dos diálogos; o conteúdo vem do modelo registrado para cada tipo. -->
+        <DataTemplate x:Key="DialogCard" DataType="{x:Type dialogs:DialogViewModel}">
+            <Grid Background="{DynamicResource Brush.Scrim}" KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.ControlTabNavigation="Cycle">
+                <Border x:Name="Card" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="{StaticResource Radius.Large}"
+                        MaxWidth="{Binding Width}" Margin="28" VerticalAlignment="Center" AutomationProperties.Name="{Binding Title}">
+                    <DockPanel>
+                        <Grid DockPanel.Dock="Top" Margin="24,18,14,10">
+                            <TextBlock Style="{StaticResource Text.Subtitle}" FontSize="18" Text="{Binding Title}" Margin="0,0,40,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            <Button Style="{StaticResource Button.Icon}" HorizontalAlignment="Right" controls:Ui.Glyph="&#xE8BB;" controls:Ui.GlyphSize="12" Command="{Binding CancelCommand}"
+                                    ToolTip="Fechar (Esc)" AutomationProperties.Name="Fechar" KeyboardNavigation.TabIndex="1" />
+                        </Grid>
+                        <!-- O teclado percorre primeiro o conteúdo; o botão de fechar fica por último. -->
+                        <ContentPresenter Content="{Binding}" KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.TabIndex="0" />
+                    </DockPanel>
+                </Border>
+            </Grid>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsTall}" Value="True">
+                    <Setter TargetName="Card" Property="VerticalAlignment" Value="Stretch" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid>
+        <!-- Área de trabalho -->
+        <Grid Visibility="{Binding Stage, Converter={StaticResource EqualsVisible}, ConverterParameter=Ready}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <Border x:Name="Navigation" Width="212" Background="{DynamicResource Brush.Sidebar}">
+                <DockPanel Margin="0,14,0,10">
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="17,0,0,18" Height="30">
+                        <Image Source="/LabelStudio;component/Resources/LabelStudio.ico" Width="26" Height="26" RenderOptions.BitmapScalingMode="HighQuality" />
+                        <TextBlock x:Name="Brand" Text="LabelStudio" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource Brush.SidebarTextActive}" VerticalAlignment="Center" Margin="10,0,0,0" />
+                    </StackPanel>
+                    <Button DockPanel.Dock="Bottom" Style="{StaticResource NavigationButton}" controls:Ui.Glyph="&#xE765;" Command="{Binding ShowShortcutsCommand}"
+                            ToolTip="Atalhos de teclado (F1)" AutomationProperties.Name="Atalhos de teclado">
+                        <TextBlock Text="Atalhos" Visibility="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Visible}, ConverterParameter=not}" />
+                    </Button>
+                    <ItemsControl ItemsSource="{Binding Items}" Focusable="False" AutomationProperties.Name="Navegação">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource NavigationButton}" controls:Ui.Glyph="{Binding Glyph}" ToolTip="{Binding Hint}" AutomationProperties.Name="{Binding Title}" Tag="{Binding IsCurrent}"
+                                        Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding Page}">
+                                    <TextBlock Text="{Binding Title}" Visibility="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Visible}, ConverterParameter=not}" />
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </DockPanel>
+            </Border>
+            <controls:PageHost Grid.Column="1" Page="{Binding CurrentPage}" />
+        </Grid>
+
+        <!-- Abertura -->
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding Stage, Converter={StaticResource EqualsVisible}, ConverterParameter=Loading}">
+            <Image Source="/LabelStudio;component/Resources/LabelStudio.ico" Width="72" Height="72" RenderOptions.BitmapScalingMode="HighQuality" />
+            <TextBlock Style="{StaticResource Text.Muted}" Text="Abrindo seus dados…" Margin="0,18,0,0" HorizontalAlignment="Center" />
+        </StackPanel>
+        <controls:EmptyState Glyph="&#xE783;" Title="Não foi possível abrir" Description="{Binding StartupError}"
+                             Visibility="{Binding Stage, Converter={StaticResource EqualsVisible}, ConverterParameter=Failed}">
+            <StackPanel>
+                <Button Style="{StaticResource Button.Primary}" Content="Tentar novamente" Command="{Binding RetryCommand}" />
+                <Button Content="Voltar à pasta de dados padrão" Command="{Binding UseDefaultFolderCommand}" Margin="0,8,0,0"
+                        Visibility="{Binding CanUseDefaultFolder, Converter={StaticResource Visible}}" />
+                <Button Style="{StaticResource Button.Link}" Content="Abrir a pasta de registros" Command="{Binding OpenLogsCommand}" Margin="0,8,0,0" />
+            </StackPanel>
+        </controls:EmptyState>
+
+        <!-- Diálogos -->
+        <ItemsControl x:Name="DialogLayer" ItemsSource="{Binding Dialogs.Open}" ItemTemplate="{StaticResource DialogCard}" Focusable="False">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <Grid />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+        </ItemsControl>
+
+        <!-- Avisos -->
+        <ItemsControl ItemsSource="{Binding Notifications.Items}" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="24,24,24,84" Focusable="False">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type services:Notification}">
+                    <Border Background="{DynamicResource Brush.ToastSurface}" BorderBrush="{DynamicResource Brush.BorderStrong}" BorderThickness="1" CornerRadius="{StaticResource Radius.Medium}" Padding="14,8,8,8" Margin="0,8,0,0" MaxWidth="620" HorizontalAlignment="Center">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource Icon}" Text="{Binding Glyph}" Foreground="{DynamicResource Brush.ToastAction}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Message}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.ToastText}" VerticalAlignment="Center" Margin="10,4,10,4" AutomationProperties.LiveSetting="Polite" />
+                            <Button Grid.Column="2" Style="{StaticResource ToastButton}" Content="{Binding ActionText}" Command="{Binding ActCommand}" Visibility="{Binding ActionText, Converter={StaticResource Visible}}" FontWeight="SemiBold" />
+                            <Button Grid.Column="3" Style="{StaticResource ToastButton}" controls:Ui.Glyph="&#xE8BB;" controls:Ui.GlyphSize="10" Width="28" Padding="0" Command="{Binding CloseCommand}" ToolTip="Fechar aviso" AutomationProperties.Name="Fechar aviso" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </Grid>
+</Window>

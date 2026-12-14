@@ -54,14 +54,14 @@ public sealed record PrintJobSettings
     {
         List<string> parts =
         [
-            SpeedIps is { } speed ? $"Velocidade: {speed} pol./s" : "Velocidade: a da impressora",
-            Darkness is { } darkness ? $"Densidade: {darkness}" : "Densidade: a da impressora",
+            SpeedIps is { } speed ? $"Velocidade: {speed} pol./s" : "Velocidade: ajustada na impressora",
+            Darkness is { } darkness ? $"Densidade: {darkness}" : "Densidade: ajustada na impressora",
             Sensing switch
             {
                 MediaSensing.Gap => "Sensor: gap",
                 MediaSensing.BlackMark => "Sensor: tarja preta",
                 MediaSensing.Continuous => "Papel contínuo",
-                _ => "Sensor: o da impressora",
+                _ => "Sensor: ajustado na impressora",
             },
         ];
         switch (Method)

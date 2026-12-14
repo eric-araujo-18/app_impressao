@@ -1,7 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Testes rápidos, sem banco, rede ou impressora. -->
+  <!-- Testes rápidos, sem banco, rede, impressora ou janelas. -->
+  <PropertyGroup>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- O SDK do WPF retira este namespace dos usings implícitos. -->
+    <Using Include="System.IO" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\LabelStudio.Barcode\LabelStudio.Barcode.csproj" />
+    <ProjectReference Include="..\..\src\LabelStudio.Desktop\LabelStudio.Desktop.csproj" />
     <ProjectReference Include="..\..\src\LabelStudio.Infrastructure\LabelStudio.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\LabelStudio.Rendering\LabelStudio.Rendering.csproj" />
   </ItemGroup>

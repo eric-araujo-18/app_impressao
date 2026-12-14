@@ -1,0 +1,105 @@
+<UserControl x:Class="LabelStudio.Desktop.Views.Editor.ContentPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:controls="clr-namespace:LabelStudio.Desktop.Controls"
+             xmlns:enums="clr-namespace:LabelStudio.Domain.Enums;assembly=LabelStudio.Domain"
+             xmlns:vm="clr-namespace:LabelStudio.Desktop.ViewModels.Editor"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:ContentPanelViewModel}">
+    <!-- Aba "Dados": o que será impresso em cada etiqueta. -->
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="16,4,16,20">
+            <Button Content="Escolher produtos…" controls:Ui.Glyph="&#xE7B8;" Command="{Binding PickProductsCommand}" ToolTip="Preencher com produtos cadastrados" />
+
+            <Border Style="{StaticResource Segments}" Margin="0,12,0,0">
+                <UniformGrid Columns="2">
+                    <RadioButton Style="{StaticResource Segment}" GroupName="ContentMode" Content="Todas iguais" ToolTip="Todas as etiquetas repetem os mesmos dados"
+                                 IsChecked="{Binding Mode, Converter={StaticResource Equals}, ConverterParameter={x:Static enums:ContentMode.Repeat}}" />
+                    <RadioButton Style="{StaticResource Segment}" GroupName="ContentMode" Content="Diferentes" ToolTip="Cada etiqueta tem os próprios dados"
+                                 IsChecked="{Binding Mode, Converter={StaticResource Equals}, ConverterParameter={x:Static enums:ContentMode.Individual}}" />
+                </UniformGrid>
+            </Border>
+
+            <!-- Lista de etiquetas diferentes -->
+            <StackPanel Margin="0,12,0,0" Visibility="{Binding IsIndividual, Converter={StaticResource Visible}}">
+                <DockPanel LastChildFill="False">
+                    <TextBlock Style="{StaticResource Text.Field}" Text="{Binding LabelCountText}" VerticalAlignment="Center" Margin="0" />
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Button.Icon.Small}" controls:Ui.Glyph="&#xE74D;" Command="{Binding RemoveLabelCommand}" ToolTip="Remover a etiqueta selecionada" AutomationProperties.Name="Remover etiqueta" />
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Button.Icon.Small}" controls:Ui.Glyph="&#xE70D;" controls:Ui.GlyphSize="11" Command="{Binding MoveLabelDownCommand}" ToolTip="Mover para depois" AutomationProperties.Name="Mover para depois" />
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Button.Icon.Small}" controls:Ui.Glyph="&#xE70E;" controls:Ui.GlyphSize="11" Command="{Binding MoveLabelUpCommand}" ToolTip="Mover para antes" AutomationProperties.Name="Mover para antes" />
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Button.Icon.Small}" controls:Ui.Glyph="&#xE8C8;" Command="{Binding DuplicateLabelCommand}" ToolTip="Repetir a etiqueta selecionada" AutomationProperties.Name="Repetir etiqueta" />
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Button.Icon.Small}" controls:Ui.Glyph="&#xE710;" Command="{Binding AddLabelCommand}" ToolTip="Adicionar uma etiqueta" AutomationProperties.Name="Adicionar etiqueta" />
+                </DockPanel>
+                <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="{StaticResource Radius.Medium}" Padding="3" Margin="0,6,0,0">
+                    <ListBox ItemsSource="{Binding Labels}" SelectedItem="{Binding SelectedLabel}" MaxHeight="168" AutomationProperties.Name="Etiquetas">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                                <Setter Property="Padding" Value="8,5" />
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:LabelListItem}">
+                                <DockPanel>
+                                    <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding Number}" MinWidth="22" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="Description" Text="{Binding Description}" TextTrimming="CharacterEllipsis" />
+                                </DockPanel>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsEmpty}" Value="True">
+                                        <Setter TargetName="Description" Property="Foreground" Value="{DynamicResource Brush.TextMuted}" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Border>
+            </StackPanel>
+
+            <!-- Campos -->
+            <DockPanel Margin="0,18,0,6">
+                <Button DockPanel.Dock="Right" Style="{StaticResource Button.Link}" Content="Cadastrar produto" Command="{Binding SaveAsProductCommand}" ToolTip="Guardar estes dados no cadastro de produtos" />
+                <TextBlock Style="{StaticResource Text.Section}" Text="{Binding ActiveLabelTitle}" Margin="0" VerticalAlignment="Center" />
+            </DockPanel>
+            <ItemsControl x:Name="FieldList" ItemsSource="{Binding Fields}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:ContentFieldViewModel}">
+                        <StackPanel Margin="0,0,0,10">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource Button.Icon.Small}" controls:Ui.Glyph="&#xE8D2;" ToolTip="Mudar fonte, destaque e posição"
+                                        AutomationProperties.Name="{Binding Label, StringFormat='Aparência de {0}'}"
+                                        Command="{Binding DataContext.FormatCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                                <CheckBox Content="{Binding Label}" IsChecked="{Binding IsActive}" ToolTip="Mostrar na etiqueta" />
+                            </DockPanel>
+                            <TextBox x:Name="Value" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" MaxLength="{Binding MaxLength}" IsUndoEnabled="False" Margin="0,4,0,0"
+                                     controls:Ui.Watermark="{Binding Watermark}" controls:Ui.HasProblem="{Binding HasProblem}" AutomationProperties.Name="{Binding Label}" />
+                            <TextBlock Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.DangerText}" Text="{Binding Problem}" Margin="0,4,0,0"
+                                       Visibility="{Binding HasProblem, Converter={StaticResource Visible}}" />
+                            <!-- Só no código de barras -->
+                            <StackPanel x:Name="Barcode" Visibility="Collapsed" DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=ItemsControl}}">
+                                <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding BarcodeStatus}" Margin="0,4,0,0" Visibility="{Binding BarcodeStatus, Converter={StaticResource Visible}}" />
+                                <StackPanel Visibility="{Binding HasBarcode, Converter={StaticResource Visible}}">
+                                    <controls:Field Label="Formato" Margin="0,10,0,0">
+                                        <ComboBox ItemsSource="{Binding Source={x:Static vm:ContentPanelViewModel.Symbologies}}" SelectedValue="{Binding Symbology}" SelectedValuePath="Value" DisplayMemberPath="Name" />
+                                    </controls:Field>
+                                    <CheckBox Content="Usar o código do produto nas barras" IsChecked="{Binding UsesProductCode}" Margin="0,10,0,0" />
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding Kind}" Value="Barcode">
+                                <Setter TargetName="Barcode" Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Style="{StaticResource Text.Section}" Text="Acrescentar" Margin="0,8,0,8" />
+            <UniformGrid Columns="3" Margin="-4,0">
+                <Button Margin="4,0" Padding="8,0" Content="Texto" controls:Ui.Glyph="&#xE8D2;" Command="{Binding AddElementCommand}" CommandParameter="{x:Static enums:ElementKind.StaticText}" ToolTip="Texto fixo, igual em todas as etiquetas" />
+                <Button Margin="4,0" Padding="8,0" Content="Linha" controls:Ui.Glyph="&#xE738;" Command="{Binding AddElementCommand}" CommandParameter="{x:Static enums:ElementKind.Line}" />
+                <Button Margin="4,0" Padding="8,0" Content="Moldura" controls:Ui.Glyph="&#xE739;" Command="{Binding AddElementCommand}" CommandParameter="{x:Static enums:ElementKind.Frame}" />
+            </UniformGrid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,38 @@
+<UserControl x:Class="LabelStudio.Desktop.Views.Dialogs.PrinterGuideDialogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:controls="clr-namespace:LabelStudio.Desktop.Controls"
+             xmlns:vm="clr-namespace:LabelStudio.Desktop.ViewModels.Dialogs"
+             xmlns:printing="clr-namespace:LabelStudio.Application.Printing;assembly=LabelStudio.Application"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:PrinterGuideDialogViewModel}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="24,0,8,20" Padding="0,0,16,0" IsTabStop="True" FocusVisualStyle="{x:Null}">
+        <StackPanel>
+            <ItemsControl ItemsSource="{Binding Guide.Sections}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type printing:PrinterGuideSection}">
+                        <StackPanel Margin="0,0,0,22">
+                            <TextBlock Style="{StaticResource Text.Subtitle}" Text="{Binding Title}" Margin="0,0,0,8" />
+                            <ItemsControl ItemsSource="{Binding Items}" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type printing:PrinterGuideItem}">
+                                        <Grid Margin="0,5">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="230" />
+                                                <ColumnDefinition />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Style="{StaticResource Text.Body}" FontWeight="SemiBold" Text="{Binding Title}" Margin="0,0,16,0" />
+                                            <TextBlock Grid.Column="1" Style="{StaticResource Text.Body}" Text="{Binding Description}" LineHeight="19" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding Guide.Source, StringFormat='Fonte: {0}'}" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

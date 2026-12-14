@@ -1,7 +1,18 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Banco SQLite em disco, rede local e serviços de impressão do Windows. Nenhum teste envia dados a uma impressora física. -->
+  <!-- Banco SQLite em disco, rede local, serviços de impressão do Windows e a interface completa.
+       Nenhum teste envia dados a uma impressora física. -->
+  <PropertyGroup>
+    <UseWPF>true</UseWPF>
+    <!-- Chamadas ao Windows geradas em tempo de compilação (LibraryImport). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- O SDK do WPF retira este namespace dos usings implícitos. -->
+    <Using Include="System.IO" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\LabelStudio.Barcode\LabelStudio.Barcode.csproj" />
+    <ProjectReference Include="..\..\src\LabelStudio.Desktop\LabelStudio.Desktop.csproj" />
     <ProjectReference Include="..\..\src\LabelStudio.Infrastructure\LabelStudio.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\LabelStudio.Rendering\LabelStudio.Rendering.csproj" />
   </ItemGroup>

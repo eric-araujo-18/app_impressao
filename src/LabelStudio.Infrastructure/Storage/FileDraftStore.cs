@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using LabelStudio.Application.Editing;
 using LabelStudio.Application.Interfaces.Storage;
 using LabelStudio.Application.Services;
 using Microsoft.Extensions.Logging;
@@ -16,6 +17,9 @@ public sealed class FileDraftStore(IDataLocation location, ILogger<FileDraftStor
 
     private const string TemplateProperty = "TemplateId";
     private const string DocumentProperty = "Document";
+    private const string SpeedProperty = "PreferredSpeedIps";
+    private const string DarknessProperty = "PreferredDarkness";
+    private const string UnsavedProperty = "HasUnsavedChanges";
 
     private readonly SemaphoreSlim _gate = new(1, 1);
 
@@ -31,7 +35,13 @@ public sealed class FileDraftStore(IDataLocation location, ILogger<FileDraftStor
             }
 
             var document = LabelDocumentSerializer.TryDeserialize(root[DocumentProperty]?.ToJsonString());
-            return document is null ? null : new LabelDraft(document, root[TemplateProperty]?.GetValue<int>());
+            return document is null
+                ? null
+                : new LabelDraft(
+                    document,
+                    root[TemplateProperty]?.GetValue<int>(),
+                    new PrintPreferences(root[SpeedProperty]?.GetValue<int>(), root[DarknessProperty]?.GetValue<int>()),
+                    root[UnsavedProperty]?.GetValue<bool>() ?? true);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException)
         {
@@ -46,6 +56,9 @@ public sealed class FileDraftStore(IDataLocation location, ILogger<FileDraftStor
         var root = new JsonObject
         {
             [TemplateProperty] = draft.TemplateId,
+            [SpeedProperty] = draft.Preferences?.SpeedIps,
+            [DarknessProperty] = draft.Preferences?.Darkness,
+            [UnsavedProperty] = draft.HasUnsavedChanges,
             [DocumentProperty] = JsonSerializer.SerializeToNode(draft.Document, LabelDocumentSerializer.Options),
         };
         await _gate.WaitAsync(cancellationToken);

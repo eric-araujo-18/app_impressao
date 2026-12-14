@@ -112,4 +112,6 @@ public sealed class LabelTemplate
         copy.Elements = [.. Elements.Select(element => element.CloneAsNew())];
         return copy;
     }
+
+    public override string ToString() => Name;
 }

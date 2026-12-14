@@ -1,0 +1,107 @@
+<UserControl x:Class="LabelStudio.Desktop.Views.Editor.PrintBar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:controls="clr-namespace:LabelStudio.Desktop.Controls"
+             xmlns:printing="clr-namespace:LabelStudio.Application.Printing;assembly=LabelStudio.Application"
+             xmlns:vm="clr-namespace:LabelStudio.Desktop.ViewModels"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:EditorViewModel}"
+             x:Name="Bar">
+    <!-- Rodapé do editor: impressora, quantidade, verificações e as ações principais. -->
+    <Border Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0" Padding="16,8,16,10">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="100*" MinWidth="150" MaxWidth="280" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <controls:Field Label="Impressora">
+                <ComboBox ItemsSource="{Binding Print.Printers.Printers}" SelectedItem="{Binding Print.Printers.Current}" DisplayMemberPath="Name"
+                          controls:Ui.Watermark="Nenhuma impressora" />
+            </controls:Field>
+            <controls:Field Grid.Column="1" Label="Cópias" Margin="12,0,0,0">
+                <controls:NumberBox Width="84" Value="{Binding Print.Copies}" Minimum="1" Maximum="{Binding Source={x:Static printing:PrintOptions.MaxCopies}, Mode=OneTime}" Decimals="0"
+                                    ToolTip="Quantas vezes imprimir cada composição" />
+            </controls:Field>
+            <StackPanel Grid.Column="2" VerticalAlignment="Bottom" Margin="12,0,0,0" Height="34">
+                <TextBlock Style="{StaticResource Text.Muted}" Text="{Binding Print.TotalText}" TextWrapping="NoWrap" Margin="0,8,0,0" ToolTip="Total de etiquetas que serão impressas" />
+            </StackPanel>
+
+            <DockPanel Grid.Column="4" LastChildFill="False">
+                <Button DockPanel.Dock="Right" Style="{StaticResource Button.Primary}" VerticalAlignment="Bottom" Margin="8,0,0,0" Content="Imprimir" controls:Ui.Glyph="&#xE749;" Command="{Binding Print.PrintCommand}" ToolTip="Imprimir (Ctrl+P)" />
+                <Button DockPanel.Dock="Right" VerticalAlignment="Bottom" Margin="8,0,0,0" Content="Visualizar impressão" controls:Ui.Glyph="&#xE7B3;" Command="{Binding Print.PreviewCommand}" ToolTip="Conferir antes de imprimir (Ctrl+Shift+P)" />
+                <Grid DockPanel.Dock="Right" VerticalAlignment="Bottom" Margin="8,0,0,0">
+                    <Button controls:Ui.Glyph="&#xE74E;" Command="{Binding SaveTemplateCommand}" ToolTip="Salvar modelo (Ctrl+S)" AutomationProperties.Name="Salvar modelo">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource Button.Secondary}">
+                                <Setter Property="Content" Value="Salvar modelo" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsNarrow, ElementName=Bar}" Value="True">
+                                        <Setter Property="Content" Value="{x:Null}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <Ellipse Width="9" Height="9" Fill="{DynamicResource Brush.Accent}" Stroke="{DynamicResource Brush.Surface}" StrokeThickness="1.5" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-3,-3,0"
+                             ToolTip="Há alterações não salvas" Visibility="{Binding HasUnsavedChanges, Converter={StaticResource Visible}}" />
+                </Grid>
+                <Button DockPanel.Dock="Right" VerticalAlignment="Bottom" Margin="8,0,0,0" controls:Ui.Glyph="&#xE75C;" Command="{Binding ClearFieldsCommand}" ToolTip="Apagar os dados digitados e manter o desenho" AutomationProperties.Name="Limpar campos">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource Button.Secondary}">
+                            <Setter Property="Content" Value="Limpar campos" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsNarrow, ElementName=Bar}" Value="True">
+                                    <Setter Property="Content" Value="{x:Null}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+
+                <!-- Verificações: o botão abre a lista, e cada item leva ao elemento com problema. -->
+                <Grid DockPanel.Dock="Right" VerticalAlignment="Bottom">
+                    <ToggleButton x:Name="IssuesButton" IsChecked="{Binding Print.IsIssueListOpen}" Content="{Binding Print.IssuesText}" ToolTip="Ver o que pode atrapalhar a impressão"
+                                  Visibility="{Binding Print.IssuesText, Converter={StaticResource Visible}}">
+                        <ToggleButton.Style>
+                            <Style TargetType="ToggleButton" BasedOn="{StaticResource Button.Ghost}">
+                                <Setter Property="controls:Ui.Glyph" Value="&#xE7BA;" />
+                                <Setter Property="Foreground" Value="{DynamicResource Brush.WarningText}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Print.HasErrors}" Value="True">
+                                        <Setter Property="controls:Ui.Glyph" Value="&#xE783;" />
+                                        <Setter Property="Foreground" Value="{DynamicResource Brush.DangerText}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ToggleButton.Style>
+                    </ToggleButton>
+                    <Popup x:Name="IssueList" IsOpen="{Binding Print.IsIssueListOpen}" PlacementTarget="{Binding ElementName=IssuesButton}" Placement="Top" StaysOpen="False" AllowsTransparency="True" VerticalOffset="-2"
+                           Opened="OnIssueListOpened" Closed="OnIssueListClosed">
+                        <Border Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="{StaticResource Radius.Large}" Width="400" Margin="12" Padding="12,12,12,4">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="14" ShadowDepth="3" Opacity="0.25" Direction="270" />
+                            </Border.Effect>
+                            <StackPanel>
+                                <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto" Focusable="False">
+                                    <ItemsControl ItemsSource="{Binding Print.Issues}" Focusable="False" AutomationProperties.Name="Verificações da etiqueta">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Style="{StaticResource PlainButton}" Content="{Binding}" ContentTemplate="{StaticResource IssueTemplate}" ToolTip="Mostrar na etiqueta" AutomationProperties.Name="{Binding Message}"
+                                                        Command="{Binding DataContext.Print.ShowIssueCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                                <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding Print.MoreIssuesText}" Margin="0,0,0,8" Visibility="{Binding Print.MoreIssuesText, Converter={StaticResource Visible}}" />
+                            </StackPanel>
+                        </Border>
+                    </Popup>
+                </Grid>
+            </DockPanel>
+        </Grid>
+    </Border>
+</UserControl>

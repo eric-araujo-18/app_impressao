@@ -1,0 +1,192 @@
+<UserControl x:Class="LabelStudio.Desktop.Views.PrinterSettingsPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:controls="clr-namespace:LabelStudio.Desktop.Controls"
+             xmlns:entities="clr-namespace:LabelStudio.Domain.Entities;assembly=LabelStudio.Domain"
+             xmlns:vm="clr-namespace:LabelStudio.Desktop.ViewModels"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:PrintersViewModel}">
+    <!-- Ajustes da impressora selecionada. Alterações válidas são gravadas sozinhas. -->
+    <StackPanel>
+        <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                <Button Content="Usar esta impressora" Command="{Binding MakeDefaultCommand}" ToolTip="Passa a ser a impressora selecionada ao criar etiquetas"
+                        Visibility="{Binding Selected.IsDefault, Converter={StaticResource Visible}, ConverterParameter=not}" />
+                <Button Style="{StaticResource Button.Icon}" controls:Ui.Glyph="&#xE74D;" Command="{Binding DeleteCommand}" Margin="4,0,0,0" ToolTip="Remover esta impressora" AutomationProperties.Name="Remover esta impressora" />
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Style="{StaticResource Text.Subtitle}" Text="{Binding Editor.Profile.DisplayName}" />
+                <TextBlock Style="{StaticResource Text.Muted}" Text="{Binding Editor.LimitsText}" Margin="0,2,0,0" />
+            </StackPanel>
+        </DockPanel>
+        <controls:Notice Tone="Danger" Text="{Binding Editor.Error}" Margin="0,12,0,0" />
+
+        <!-- Teste e manutenção -->
+        <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+            <StackPanel>
+                <TextBlock Style="{StaticResource Text.Section}" Text="Testar" />
+                <WrapPanel Margin="0,0,0,-8">
+                    <controls:Field Label="Largura da etiqueta" Width="130" Margin="0,0,10,8">
+                        <controls:NumberBox Value="{Binding TestWidth}" IsMeasure="True" Minimum="5" Maximum="300" />
+                    </controls:Field>
+                    <controls:Field Label="Altura da etiqueta" Width="130" Margin="0,0,10,8">
+                        <controls:NumberBox Value="{Binding TestHeight}" IsMeasure="True" Minimum="5" Maximum="2300" />
+                    </controls:Field>
+                    <Button Style="{StaticResource Button.Primary}" Content="Imprimir teste…" controls:Ui.Glyph="&#xE749;" Command="{Binding PrintTestCommand}" VerticalAlignment="Bottom" Margin="0,0,0,8" />
+                </WrapPanel>
+                <WrapPanel Margin="0,14,0,-8" Visibility="{Binding Editor.UsesNativeLanguage, Converter={StaticResource Visible}}">
+                    <Button Content="Avançar uma etiqueta" Command="{Binding FeedCommand}" Margin="0,0,8,8" />
+                    <Button Content="Calibrar o sensor" Command="{Binding CalibrateSensorCommand}" Margin="0,0,8,8" ToolTip="Faz a impressora reconhecer o tamanho do papel. Ela avança algumas etiquetas." />
+                    <Button Content="Consultar situação" Command="{Binding QueryStatusCommand}" Margin="0,0,8,8" ToolTip="Pergunta à impressora se ela está pronta" />
+                    <Button Content="Guia da impressora" controls:Ui.Glyph="&#xE897;" Command="{Binding ShowGuideCommand}" Margin="0,0,0,8" Visibility="{Binding HasGuide, Converter={StaticResource Visible}}" ToolTip="Botões, luzes e soluções para problemas comuns" />
+                </WrapPanel>
+                <Button Content="Guia da impressora" controls:Ui.Glyph="&#xE897;" Command="{Binding ShowGuideCommand}" Margin="0,14,0,0" HorizontalAlignment="Left">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource Button.Secondary}">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding HasGuide}" Value="True" />
+                                        <Condition Binding="{Binding Editor.UsesNativeLanguage}" Value="False" />
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </MultiDataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+                <TextBlock Style="{StaticResource Text.Muted}" Text="Aguardando a impressora…" Margin="0,10,0,0" Visibility="{Binding IsBusy, Converter={StaticResource Visible}}" />
+                <controls:Notice Text="{Binding UtilityMessage}" Margin="0,12,0,0">
+                    <controls:Notice.Style>
+                        <Style TargetType="controls:Notice" BasedOn="{StaticResource {x:Type controls:Notice}}">
+                            <Setter Property="Tone" Value="Info" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsUtilityProblem}" Value="True">
+                                    <Setter Property="Tone" Value="Warning" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </controls:Notice.Style>
+                </controls:Notice>
+            </StackPanel>
+        </Border>
+
+        <!-- Conexão -->
+        <Border Style="{StaticResource Card}" Margin="0,16,0,0" DataContext="{Binding Editor}">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,8">
+                    <TextBlock DockPanel.Dock="Right" Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.SuccessText}" Text="Alterações gravadas" Visibility="{Binding IsSaved, Converter={StaticResource Visible}}" />
+                    <TextBlock Style="{StaticResource Text.Section}" Text="Identificação e conexão" Margin="0" />
+                </DockPanel>
+                <UniformGrid Columns="2" Margin="-6,0">
+                    <controls:Field Label="Nome" Margin="6,0">
+                        <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="{Binding Source={x:Static entities:PrinterConfiguration.NameMaxLength}, Mode=OneTime}" />
+                    </controls:Field>
+                    <controls:Field Label="Conexão" Margin="6,0">
+                        <TextBlock Style="{StaticResource Text.Body}" Text="{Binding Connection}" Margin="0,8,0,0" />
+                    </controls:Field>
+                </UniformGrid>
+                <UniformGrid Columns="2" Margin="-6,14,-6,0" Visibility="{Binding IsTcp, Converter={StaticResource Visible}}">
+                    <controls:Field Label="Endereço" Margin="6,0">
+                        <TextBox Text="{Binding Host, UpdateSourceTrigger=PropertyChanged}" />
+                    </controls:Field>
+                    <controls:Field Label="Porta" Margin="6,0">
+                        <controls:NumberBox Value="{Binding TcpPort}" Minimum="1" Maximum="65535" Decimals="0" />
+                    </controls:Field>
+                </UniformGrid>
+                <UniformGrid Columns="2" Margin="-6,14,-6,0" Visibility="{Binding IsSerial, Converter={StaticResource Visible}}">
+                    <controls:Field Label="Porta serial" Margin="6,0">
+                        <ComboBox ItemsSource="{Binding SerialPorts}" SelectedItem="{Binding SerialPortName}" />
+                    </controls:Field>
+                    <controls:Field Label="Velocidade (bps)" Margin="6,0">
+                        <ComboBox ItemsSource="{Binding Source={x:Static vm:PrinterEditorViewModel.BaudRates}}" SelectedItem="{Binding SerialBaudRate}" />
+                    </controls:Field>
+                </UniformGrid>
+                <CheckBox Content="Perguntar à impressora se houve algum problema depois de cada envio" IsChecked="{Binding QueryStatusAfterPrint}" Margin="0,14,0,0" Visibility="{Binding CanQueryAfterPrint, Converter={StaticResource Visible}}" />
+            </StackPanel>
+        </Border>
+
+        <!-- Linguagem e resolução -->
+        <Border Style="{StaticResource Card}" Margin="0,16,0,0" DataContext="{Binding Editor}">
+            <StackPanel>
+                <TextBlock Style="{StaticResource Text.Section}" Text="Linguagem e resolução" />
+                <UniformGrid Columns="2" Margin="-6,0">
+                    <controls:Field Label="Linguagem" Margin="6,0">
+                        <ComboBox ItemsSource="{Binding Languages}" SelectedValue="{Binding Language}" SelectedValuePath="Value" DisplayMemberPath="Name" />
+                    </controls:Field>
+                    <controls:Field Label="Resolução da cabeça" Margin="6,0" Visibility="{Binding HasResolutionChoice, Converter={StaticResource Visible}}">
+                        <ComboBox ItemsSource="{Binding Resolutions}" SelectedValue="{Binding Dpi}" SelectedValuePath="Value" DisplayMemberPath="Name" />
+                    </controls:Field>
+                </UniformGrid>
+                <controls:Notice Margin="0,12,0,0" Text="{Binding LanguageNotes}">
+                    <controls:Notice.Style>
+                        <Style TargetType="controls:Notice" BasedOn="{StaticResource {x:Type controls:Notice}}">
+                            <Setter Property="Tone" Value="Info" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding NeedsConfirmation}" Value="True">
+                                    <Setter Property="Tone" Value="Warning" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </controls:Notice.Style>
+                </controls:Notice>
+                <controls:Field Label="Envio" Margin="0,14,0,0" Visibility="{Binding UsesNativeLanguage, Converter={StaticResource Visible}}">
+                    <ComboBox ItemsSource="{Binding Source={x:Static vm:PrinterEditorViewModel.OutputStyles}}" SelectedValue="{Binding OutputStyle}" SelectedValuePath="Value" DisplayMemberPath="Name" />
+                </controls:Field>
+                <controls:Field Label="Largura útil da impressora" Margin="0,14,0,0" HorizontalAlignment="Left" Width="240" Hint="Consulte o manual: é a largura da cabeça de impressão."
+                                Visibility="{Binding Profile.AllowsPrintableWidthOverride, Converter={StaticResource Visible}}">
+                    <controls:NumberBox Value="{Binding PrintableWidthOverride}" IsMeasure="True" Minimum="10" Maximum="300" EmptyText="Não informada" />
+                </controls:Field>
+            </StackPanel>
+        </Border>
+
+        <!-- Material -->
+        <Border Style="{StaticResource Card}" Margin="0,16,0,0" DataContext="{Binding Editor}" Visibility="{Binding UsesNativeLanguage, Converter={StaticResource Visible}}">
+            <StackPanel>
+                <TextBlock Style="{StaticResource Text.Section}" Text="Papel e impressão" />
+                <UniformGrid Columns="2" Margin="-6,0">
+                    <controls:Field Label="O sensor procura" Margin="6,0,6,14">
+                        <ComboBox ItemsSource="{Binding Source={x:Static vm:PrinterEditorViewModel.Sensings}}" SelectedValue="{Binding Sensing}" SelectedValuePath="Value" DisplayMemberPath="Name" />
+                    </controls:Field>
+                    <controls:Field Label="Espaço entre etiquetas no rolo" Margin="6,0,6,14">
+                        <controls:NumberBox Value="{Binding MediaGap}" IsMeasure="True" Minimum="0" Maximum="{Binding Source={x:Static entities:PrinterConfiguration.MaxMediaGapMm}, Mode=OneTime}" Step="0.5" />
+                    </controls:Field>
+                    <controls:Field Label="Método" Margin="6,0,6,14">
+                        <ComboBox ItemsSource="{Binding Source={x:Static vm:PrinterEditorViewModel.Methods}}" SelectedValue="{Binding Method}" SelectedValuePath="Value" DisplayMemberPath="Name" />
+                    </controls:Field>
+                    <controls:Field Label="Velocidade" Margin="6,0,6,14">
+                        <ComboBox ItemsSource="{Binding Speeds}" SelectedValue="{Binding Speed}" SelectedValuePath="Value" DisplayMemberPath="Name" />
+                    </controls:Field>
+                    <controls:Field Label="Densidade" Margin="6,0,6,14" Hint="Aumente se a impressão sair clara." Visibility="{Binding ShowsDarkness, Converter={StaticResource Visible}}">
+                        <controls:NumberBox Value="{Binding Darkness}" Minimum="{Binding DarknessMinimum, Mode=OneWay}" Maximum="{Binding DarknessMaximum, Mode=OneWay}" Decimals="0" EmptyText="Ajustada na impressora" />
+                    </controls:Field>
+                    <controls:Field Label="Depois de imprimir" Margin="6,0,6,14">
+                        <ComboBox ItemsSource="{Binding PostPrintActions}" SelectedValue="{Binding PostPrint}" SelectedValuePath="Value" DisplayMemberPath="Name" />
+                    </controls:Field>
+                    <controls:Field Label="Ajuste da posição de corte" Margin="6,0" Hint="Positivo avança mais papel." Visibility="{Binding ShowsTearOff, Converter={StaticResource Visible}}">
+                        <controls:NumberBox Value="{Binding TearOffAdjust}" IsMeasure="True" Minimum="{Binding TearOffMinimum, Mode=OneWay}" Maximum="{Binding TearOffLimit, Mode=OneWay}" Step="0.5" EmptyText="Ajustado na impressora" />
+                    </controls:Field>
+                </UniformGrid>
+            </StackPanel>
+        </Border>
+
+        <!-- Calibração -->
+        <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+            <StackPanel>
+                <TextBlock Style="{StaticResource Text.Section}" Text="Calibração da posição" />
+                <TextBlock Style="{StaticResource Text.Muted}" Text="Corrige a impressão que sai fora do lugar. O assistente calcula os valores a partir de duas medidas com a régua." />
+                <UniformGrid Columns="2" Margin="-6,12,-6,0" DataContext="{Binding Editor}">
+                    <controls:Field Label="Mover para a direita" Margin="6,0" Hint="Negativo move para a esquerda.">
+                        <controls:NumberBox Value="{Binding OffsetX}" IsMeasure="True" Minimum="{Binding OffsetMinimum, Mode=OneWay}" Maximum="{Binding OffsetMaximum, Mode=OneWay}" Step="0.5" />
+                    </controls:Field>
+                    <controls:Field Label="Mover para baixo" Margin="6,0" Hint="Negativo move para cima.">
+                        <controls:NumberBox Value="{Binding OffsetY}" IsMeasure="True" Minimum="{Binding OffsetMinimum, Mode=OneWay}" Maximum="{Binding OffsetMaximum, Mode=OneWay}" Step="0.5" />
+                    </controls:Field>
+                </UniformGrid>
+                <Button Content="Abrir o assistente…" Command="{Binding CalibratePositionCommand}" HorizontalAlignment="Left" Margin="0,14,0,0" />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

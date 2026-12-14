@@ -1,0 +1,59 @@
+<UserControl x:Class="LabelStudio.Desktop.Views.TemplatesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:controls="clr-namespace:LabelStudio.Desktop.Controls"
+             xmlns:vm="clr-namespace:LabelStudio.Desktop.ViewModels"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:TemplatesViewModel}">
+    <DockPanel Margin="32,26,0,0">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,32,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBox x:Name="Search" Width="240" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" controls:Ui.Glyph="&#xE721;" controls:Ui.Watermark="Pesquisar modelos"
+                         controls:Ui.HasClearButton="True" AutomationProperties.Name="Pesquisar modelos" ToolTip="Nome, descrição ou tamanho (Ctrl+F)" />
+                <Button Content="Importar…" controls:Ui.Glyph="&#xE8B5;" Command="{Binding ImportCommand}" Margin="8,0,0,0" ToolTip="Abrir um modelo exportado por outro computador" />
+                <Button Style="{StaticResource Button.Primary}" Content="Novo modelo" controls:Ui.Glyph="&#xE710;" Command="{Binding NewCommand}" Margin="8,0,0,0" ToolTip="Crie a etiqueta e depois use Salvar modelo" />
+            </StackPanel>
+            <TextBlock Style="{StaticResource Text.Title}" Text="Modelos salvos" VerticalAlignment="Center" />
+        </DockPanel>
+
+        <Grid Margin="0,20,0,0">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                <ItemsControl ItemsSource="{Binding Items}" Focusable="False" Margin="-8,0,16,20" AutomationProperties.Name="Modelos">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:TemplateCard}">
+                            <Grid Width="250" Margin="8">
+                                <Button Style="{StaticResource TemplateTile}" Tag="{StaticResource TemplateTile.TextWithMenu}" Content="{Binding}" AutomationProperties.Name="{Binding Name, StringFormat='Abrir o modelo {0}'}" ToolTip="{Binding Description}"
+                                        Command="{Binding DataContext.OpenCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                                <Button Style="{StaticResource Button.Icon.Small}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,10,14"
+                                        controls:Ui.Glyph="&#xE712;" controls:Ui.OpensMenu="True" ToolTip="Mais ações" AutomationProperties.Name="{Binding Name, StringFormat='Mais ações de {0}'}"
+                                        Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=ItemsControl}}">
+                                    <Button.ContextMenu>
+                                        <ContextMenu>
+                                            <MenuItem Header="Abrir" Icon="&#xE838;" Command="{Binding PlacementTarget.Tag.OpenCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding}" />
+                                            <MenuItem Header="Duplicar" Icon="&#xE8C8;" Command="{Binding PlacementTarget.Tag.DuplicateCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding}" />
+                                            <MenuItem Header="Renomear…" Icon="&#xE8AC;" Command="{Binding PlacementTarget.Tag.RenameCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding}" />
+                                            <MenuItem Header="Exportar…" Icon="&#xEDE1;" Command="{Binding PlacementTarget.Tag.ExportCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding}" />
+                                            <Separator />
+                                            <MenuItem Header="Excluir…" Icon="&#xE74D;" Command="{Binding PlacementTarget.Tag.DeleteCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding}" />
+                                        </ContextMenu>
+                                    </Button.ContextMenu>
+                                </Button>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+            <controls:EmptyState Glyph="&#xE8F1;" Title="Nenhum modelo salvo" Visibility="{Binding IsCatalogEmpty, Converter={StaticResource Visible}}"
+                                 Description="Crie uma etiqueta e use Salvar modelo para guardar o tamanho, as fontes e a disposição.">
+                <Button Style="{StaticResource Button.Primary}" Content="Criar etiqueta" Command="{Binding NewCommand}" />
+            </controls:EmptyState>
+            <controls:EmptyState Glyph="&#xE721;" Title="Nada encontrado" Description="Nenhum modelo corresponde à pesquisa." Visibility="{Binding HasNoMatches, Converter={StaticResource Visible}}" />
+        </Grid>
+    </DockPanel>
+</UserControl>

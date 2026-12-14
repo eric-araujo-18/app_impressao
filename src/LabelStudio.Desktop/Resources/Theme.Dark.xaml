@@ -1,0 +1,48 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Tema escuro. As mesmas chaves existem nos dois temas; todas as combinações de texto têm contraste mínimo de 4,5:1. -->
+    <SolidColorBrush x:Key="Brush.Window" Color="#12191C" />
+    <SolidColorBrush x:Key="Brush.Surface" Color="#1B2528" />
+    <SolidColorBrush x:Key="Brush.SurfaceAlt" Color="#202C30" />
+    <SolidColorBrush x:Key="Brush.Hover" Color="#27353A" />
+    <SolidColorBrush x:Key="Brush.Pressed" Color="#2F3F45" />
+    <SolidColorBrush x:Key="Brush.Border" Color="#2E3D42" />
+    <SolidColorBrush x:Key="Brush.BorderStrong" Color="#6B7F86" />
+    <SolidColorBrush x:Key="Brush.Text" Color="#E6EEF0" />
+    <SolidColorBrush x:Key="Brush.TextMuted" Color="#A3B4BA" />
+    <SolidColorBrush x:Key="Brush.TextFaint" Color="#8B9CA3" />
+    <SolidColorBrush x:Key="Brush.Accent" Color="#4DB6C2" />
+    <SolidColorBrush x:Key="Brush.AccentHover" Color="#6CC6D0" />
+    <SolidColorBrush x:Key="Brush.AccentPressed" Color="#3A9FAB" />
+    <SolidColorBrush x:Key="Brush.AccentSoft" Color="#173D43" />
+    <SolidColorBrush x:Key="Brush.AccentSoftHover" Color="#1D4A51" />
+    <SolidColorBrush x:Key="Brush.AccentText" Color="#6FCAD4" />
+    <SolidColorBrush x:Key="Brush.OnAccent" Color="#062227" />
+    <SolidColorBrush x:Key="Brush.DangerFill" Color="#C4453A" />
+    <SolidColorBrush x:Key="Brush.DangerFillHover" Color="#D45A4F" />
+    <SolidColorBrush x:Key="Brush.OnDanger" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Brush.DangerText" Color="#F59A91" />
+    <SolidColorBrush x:Key="Brush.DangerSoft" Color="#42211E" />
+    <SolidColorBrush x:Key="Brush.WarningText" Color="#F1C064" />
+    <SolidColorBrush x:Key="Brush.WarningSoft" Color="#3A2E14" />
+    <SolidColorBrush x:Key="Brush.SuccessText" Color="#7FD1A5" />
+    <SolidColorBrush x:Key="Brush.SuccessSoft" Color="#16362A" />
+    <SolidColorBrush x:Key="Brush.InfoText" Color="#93BCEF" />
+    <SolidColorBrush x:Key="Brush.InfoSoft" Color="#1B2F47" />
+    <SolidColorBrush x:Key="Brush.Sidebar" Color="#0C1214" />
+    <SolidColorBrush x:Key="Brush.SidebarHover" Color="#17262B" />
+    <SolidColorBrush x:Key="Brush.SidebarActive" Color="#1E3339" />
+    <SolidColorBrush x:Key="Brush.SidebarText" Color="#B7C8CD" />
+    <SolidColorBrush x:Key="Brush.SidebarTextActive" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Brush.SidebarAccent" Color="#5CC4CF" />
+    <SolidColorBrush x:Key="Brush.Workspace" Color="#0E1517" />
+    <SolidColorBrush x:Key="Brush.Liner" Color="#CFC6AF" />
+    <SolidColorBrush x:Key="Brush.LinerEdge" Color="#A99F84" />
+    <SolidColorBrush x:Key="Brush.Ruler" Color="#1B2528" />
+    <SolidColorBrush x:Key="Brush.RulerText" Color="#A3B4BA" />
+    <SolidColorBrush x:Key="Brush.GridLine" Color="#1A0B6E7A" />
+    <SolidColorBrush x:Key="Brush.Scrim" Color="#B3060B0D" />
+    <SolidColorBrush x:Key="Brush.ToastSurface" Color="#2F3F45" />
+    <SolidColorBrush x:Key="Brush.ToastText" Color="#F3F6F7" />
+    <SolidColorBrush x:Key="Brush.ToastAction" Color="#7FD6DF" />
+</ResourceDictionary>

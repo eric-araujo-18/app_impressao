@@ -64,6 +64,8 @@ public sealed class ElginL42ProFull : IPrinterModel
         DriverNameHints = ["L42PROFULL", "L42PRO"],
     };
 
+    public PrinterGuide? Guide { get; } = ElginL42ProFullGuide.Create();
+
     public UtilityCommand? GetUtilityCommand(PrinterUtility utility, PrinterLanguage language) => utility switch
     {
         PrinterUtility.FeedLabel => new UtilityCommand(

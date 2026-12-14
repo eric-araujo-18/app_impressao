@@ -11,6 +11,17 @@ public enum PrinterLanguage
     Ppla = 4,
 }
 
+/// <summary>Nomes das linguagens como aparecem nos manuais das impressoras.</summary>
+public static class PrinterLanguageExtensions
+{
+    public static string ToDisplayName(this PrinterLanguage language) => language switch
+    {
+        PrinterLanguage.WindowsDriver => "Driver do Windows",
+        PrinterLanguage.Epl => "EPL2",
+        _ => language.ToString().ToUpperInvariant(),
+    };
+}
+
 /// <summary>Caminho físico ou lógico até a impressora.</summary>
 public enum PrinterConnectionKind
 {

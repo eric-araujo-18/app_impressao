@@ -1,0 +1,29 @@
+<UserControl x:Class="LabelStudio.Desktop.Views.Dialogs.SaveTemplateDialogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:controls="clr-namespace:LabelStudio.Desktop.Controls"
+             xmlns:vm="clr-namespace:LabelStudio.Desktop.ViewModels.Dialogs"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:SaveTemplateDialogViewModel}">
+    <StackPanel Margin="24,0,24,20">
+        <StackPanel Margin="0,0,0,16" Visibility="{Binding CanUpdate, Converter={StaticResource Visible}}">
+            <RadioButton Style="{StaticResource ChoiceCard}" HorizontalContentAlignment="Left" Padding="12,10" Content="{Binding UpdateText}" IsChecked="{Binding IsUpdate}" GroupName="SaveTemplate" />
+            <RadioButton Style="{StaticResource ChoiceCard}" HorizontalContentAlignment="Left" Padding="12,10" Content="Salvar como um modelo novo" IsChecked="{Binding IsNew}" GroupName="SaveTemplate" Margin="0,8,0,0" />
+        </StackPanel>
+        <controls:Field Label="Nome do modelo" Visibility="{Binding IsNew, Converter={StaticResource Visible}}" Margin="0,0,0,14">
+            <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="{Binding Source={x:Static vm:SaveTemplateDialogViewModel.NameMaxLength}, Mode=OneTime}" controls:Ui.FocusOnLoad="True" />
+        </controls:Field>
+        <controls:Field Label="Descrição (opcional)">
+            <TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" MaxLength="{Binding Source={x:Static vm:SaveTemplateDialogViewModel.DescriptionMaxLength}, Mode=OneTime}"
+                     controls:Ui.Watermark="Para que esta etiqueta é usada" />
+        </controls:Field>
+        <TextBlock Style="{StaticResource Text.Caption}" Margin="0,12,0,0"
+                   Text="O modelo guarda o tamanho, os elementos, as fontes, a disposição e as opções de impressão. Os dados dos produtos não são gravados nele." />
+        <controls:Notice Tone="Danger" Text="{Binding Error}" Margin="0,12,0,0" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+            <Button Content="Cancelar" Command="{Binding CancelCommand}" MinWidth="96" />
+            <Button Style="{StaticResource Button.Primary}" Content="Salvar modelo" Command="{Binding SaveCommand}" MinWidth="96" Margin="8,0,0,0" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,106 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="clr-namespace:LabelStudio.Desktop.ViewModels"
+                    xmlns:dialogs="clr-namespace:LabelStudio.Desktop.ViewModels.Dialogs"
+                    xmlns:views="clr-namespace:LabelStudio.Desktop.Views"
+                    xmlns:dialogviews="clr-namespace:LabelStudio.Desktop.Views.Dialogs"
+                    xmlns:values="clr-namespace:LabelStudio.Domain.ValueObjects;assembly=LabelStudio.Domain">
+    <!-- Problema ou aviso encontrado na etiqueta. -->
+    <DataTemplate x:Key="IssueTemplate" DataType="{x:Type values:ValidationIssue}">
+        <Border x:Name="Root" Background="{DynamicResource Brush.InfoSoft}" CornerRadius="{StaticResource Radius.Medium}" Padding="10,8" Margin="0,0,0,8">
+            <DockPanel>
+                <TextBlock x:Name="Glyph" DockPanel.Dock="Left" Style="{StaticResource Icon}" FontSize="14" Text="&#xE946;" Foreground="{DynamicResource Brush.InfoText}" VerticalAlignment="Top" Margin="0,2,8,0" />
+                <TextBlock Style="{StaticResource Text.Body}" Text="{Binding Message}" />
+            </DockPanel>
+        </Border>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding Severity}" Value="Warning">
+                <Setter TargetName="Root" Property="Background" Value="{DynamicResource Brush.WarningSoft}" />
+                <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource Brush.WarningText}" />
+                <Setter TargetName="Glyph" Property="Text" Value="&#xE7BA;" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Severity}" Value="Error">
+                <Setter TargetName="Root" Property="Background" Value="{DynamicResource Brush.DangerSoft}" />
+                <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource Brush.DangerText}" />
+                <Setter TargetName="Glyph" Property="Text" Value="&#xE783;" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <!-- Resultado de um envio. O texto diz só o que é sabido; "impressa" nunca aparece. -->
+    <DataTemplate x:Key="OutcomeBadge" DataType="{x:Type vm:HistoryItem}">
+        <Border x:Name="Root" Style="{StaticResource Badge}">
+            <TextBlock x:Name="Text" Text="{Binding OutcomeText}" FontSize="12" Foreground="{DynamicResource Brush.TextMuted}" />
+        </Border>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding Tone}" Value="Success">
+                <Setter TargetName="Root" Property="Background" Value="{DynamicResource Brush.SuccessSoft}" />
+                <Setter TargetName="Text" Property="Foreground" Value="{DynamicResource Brush.SuccessText}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Tone}" Value="Warning">
+                <Setter TargetName="Root" Property="Background" Value="{DynamicResource Brush.WarningSoft}" />
+                <Setter TargetName="Text" Property="Foreground" Value="{DynamicResource Brush.WarningText}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Tone}" Value="Danger">
+                <Setter TargetName="Root" Property="Background" Value="{DynamicResource Brush.DangerSoft}" />
+                <Setter TargetName="Text" Property="Foreground" Value="{DynamicResource Brush.DangerText}" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <!-- Modelo com miniatura; o conteúdo do botão é um TemplateCard e Tag é a margem dos textos. -->
+    <Thickness x:Key="TemplateTile.Text">14,10,14,12</Thickness>
+    <Thickness x:Key="TemplateTile.TextWithMenu">14,10,44,12</Thickness>
+    <Style x:Key="TemplateTile" TargetType="Button" BasedOn="{StaticResource PlainButton}">
+        <Setter Property="Tag" Value="{StaticResource TemplateTile.Text}" />
+        <Setter Property="ContentTemplate">
+            <Setter.Value>
+                <DataTemplate DataType="{x:Type vm:TemplateCard}">
+                    <StackPanel>
+                        <Border Height="150" Background="{DynamicResource Brush.Workspace}" CornerRadius="9,9,0,0" Padding="14">
+                            <Image Source="{Binding Thumbnail}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                        </Border>
+                        <StackPanel Margin="{Binding Tag, RelativeSource={RelativeSource AncestorType=Button}}">
+                            <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding Summary}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Root" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="{StaticResource Radius.Large}" SnapsToDevicePixels="True">
+                        <ContentPresenter />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Liga cada tela e cada diálogo à sua apresentação. -->
+    <DataTemplate DataType="{x:Type vm:HomeViewModel}"><views:HomeView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:EditorViewModel}"><views:EditorView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ProductsViewModel}"><views:ProductsView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:TemplatesViewModel}"><views:TemplatesView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:HistoryViewModel}"><views:HistoryView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:PrintersViewModel}"><views:PrintersView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><views:SettingsView /></DataTemplate>
+
+    <DataTemplate DataType="{x:Type dialogs:MessageDialogViewModel}"><dialogviews:MessageDialogView /></DataTemplate>
+    <DataTemplate DataType="{x:Type dialogs:PromptDialogViewModel}"><dialogviews:PromptDialogView /></DataTemplate>
+    <DataTemplate DataType="{x:Type dialogs:ShortcutsDialogViewModel}"><dialogviews:ShortcutsDialogView /></DataTemplate>
+    <DataTemplate DataType="{x:Type dialogs:ProductDialogViewModel}"><dialogviews:ProductDialogView /></DataTemplate>
+    <DataTemplate DataType="{x:Type dialogs:ProductPickerDialogViewModel}"><dialogviews:ProductPickerDialogView /></DataTemplate>
+    <DataTemplate DataType="{x:Type dialogs:SaveTemplateDialogViewModel}"><dialogviews:SaveTemplateDialogView /></DataTemplate>
+    <DataTemplate DataType="{x:Type dialogs:PrintPreviewDialogViewModel}"><dialogviews:PrintPreviewDialogView /></DataTemplate>
+    <DataTemplate DataType="{x:Type dialogs:AddPrinterDialogViewModel}"><dialogviews:AddPrinterDialogView /></DataTemplate>
+    <DataTemplate DataType="{x:Type dialogs:CalibrationDialogViewModel}"><dialogviews:CalibrationDialogView /></DataTemplate>
+    <DataTemplate DataType="{x:Type dialogs:PrinterGuideDialogViewModel}"><dialogviews:PrinterGuideDialogView /></DataTemplate>
+</ResourceDictionary>

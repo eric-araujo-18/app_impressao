@@ -20,6 +20,9 @@ public interface IPrinterModel
 
     /// <summary>Passos para o usuário quando o recurso precisa ser feito no painel da impressora.</summary>
     string GetManualInstructions(PrinterUtility utility);
+
+    /// <summary>Guia rápido do equipamento: botões, luzes e cuidados. Nulo quando o modelo não oferece um.</summary>
+    PrinterGuide? Guide => null;
 }
 
 /// <summary>Catálogo dos modelos disponíveis.</summary>

@@ -99,4 +99,6 @@ public sealed class PrinterConfiguration
     };
 
     public PrinterConfiguration Clone() => (PrinterConfiguration)MemberwiseClone();
+
+    public override string ToString() => Name;
 }
