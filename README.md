@@ -41,7 +41,7 @@ Aplicativo para Windows que cria e imprime etiquetas comerciais: preço, roupas,
 
 É preciso ter Windows 10 ou 11 de 64 bits. Não é necessário instalar o .NET.
 
-1. Baixe um dos arquivos da versão, ou [gere-os a partir do código](#gerar-o-executável-e-o-instalador):
+1. Baixe um dos arquivos da [versão mais recente](https://github.com/eric-araujo-18/app_impressao/releases/latest), ou [gere-os a partir do código](#gerar-o-executável-e-o-instalador):
    - `LabelStudio-x.y.z-win-x64.msi` é o instalador. Ele cria os atalhos e não pede senha de administrador.
    - `LabelStudio-x.y.z-win-x64.zip` é a versão sem instalação. Extraia a pasta e abra `LabelStudio.exe`.
 2. Se aparecer "O Windows protegeu o computador", clique em **Mais informações** e em **Executar assim mesmo**. O aviso existe porque o programa ainda não tem assinatura digital; confira antes se o arquivo veio da página oficial do projeto.
