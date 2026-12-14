@@ -27,6 +27,9 @@ public sealed partial class ElementListItem(Guid id) : ObservableObject
 
     [ObservableProperty]
     public partial bool IsSelected { get; set; }
+
+    /// <summary>Texto que os leitores de tela anunciam quando o item aparece em uma lista.</summary>
+    public override string ToString() => Name;
 }
 
 /// <summary>Aba "Aparência": fonte, destaque, posição e opções do que está selecionado.</summary>

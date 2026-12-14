@@ -1,0 +1,116 @@
+{
+  "Format": "LabelStudio.Modelo",
+  "Version": 1,
+  "Description": "33 × 22 mm, três colunas: produto, preço e código de barras.",
+  "PreferredSpeedIps": null,
+  "PreferredDarkness": null,
+  "Document": {
+    "Name": "Preço pequeno, três por linha",
+    "LabelSize": {
+      "Width": 33,
+      "Height": 22
+    },
+    "Margins": {
+      "Left": 1,
+      "Top": 1,
+      "Right": 1,
+      "Bottom": 1
+    },
+    "Orientation": "Normal",
+    "Composition": {
+      "Count": 3,
+      "Arrangement": "SideBySide",
+      "SpacingMm": 2,
+      "SideMarginMm": 0,
+      "StackedFeed": "OneFormPerLabel",
+      "ContentMode": "Repeat"
+    },
+    "Elements": [
+      {
+        "Id": "e5e9ff19-2053-4597-a0cb-edf30ae8432d",
+        "Kind": "ProductName",
+        "XMm": 1,
+        "YMm": 1,
+        "WidthMm": 31,
+        "HeightMm": 3.5,
+        "ZIndex": 0,
+        "IsVisible": true,
+        "FontFamily": "Arial",
+        "FontSizePt": 6,
+        "IsBold": false,
+        "IsItalic": false,
+        "Alignment": "Center",
+        "Highlight": "None",
+        "LetterSpacingPt": 0,
+        "LineSpacing": 1,
+        "AutoShrink": true,
+        "Prefix": "",
+        "Text": "",
+        "Symbology": "Automatic",
+        "BarcodeSource": "BarcodeField",
+        "ShowBarcodeText": true,
+        "StrokeMm": 0.25
+      },
+      {
+        "Id": "d765beae-69ab-4e86-bf8b-5f2c3850c85e",
+        "Kind": "Price",
+        "XMm": 1,
+        "YMm": 4.5,
+        "WidthMm": 31,
+        "HeightMm": 6,
+        "ZIndex": 1,
+        "IsVisible": true,
+        "FontFamily": "Arial",
+        "FontSizePt": 13,
+        "IsBold": true,
+        "IsItalic": false,
+        "Alignment": "Center",
+        "Highlight": "None",
+        "LetterSpacingPt": 0,
+        "LineSpacing": 1,
+        "AutoShrink": true,
+        "Prefix": "R$ ",
+        "Text": "",
+        "Symbology": "Automatic",
+        "BarcodeSource": "BarcodeField",
+        "ShowBarcodeText": true,
+        "StrokeMm": 0.25
+      },
+      {
+        "Id": "40e48aa5-71a9-45cc-ba89-afb88ab812ef",
+        "Kind": "Barcode",
+        "XMm": 1,
+        "YMm": 11,
+        "WidthMm": 31,
+        "HeightMm": 10,
+        "ZIndex": 2,
+        "IsVisible": true,
+        "FontFamily": "Arial",
+        "FontSizePt": 7,
+        "IsBold": false,
+        "IsItalic": false,
+        "Alignment": "Center",
+        "Highlight": "None",
+        "LetterSpacingPt": 0,
+        "LineSpacing": 1,
+        "AutoShrink": true,
+        "Prefix": "",
+        "Text": "",
+        "Symbology": "Automatic",
+        "BarcodeSource": "BarcodeField",
+        "ShowBarcodeText": true,
+        "StrokeMm": 0.25
+      }
+    ],
+    "Contents": [
+      {
+        "StoreName": "",
+        "ProductName": "",
+        "ProductCode": "",
+        "Size": "",
+        "Color": "",
+        "Barcode": ""
+      }
+    ]
+  }
+}

@@ -34,6 +34,8 @@ public sealed record ValidationIssue(
 
     public static ValidationIssue Info(string code, string message, Guid? elementId = null, int? contentIndex = null) =>
         new(IssueSeverity.Info, code, message, elementId, contentIndex);
+
+    public override string ToString() => Message;
 }
 
 public static class ValidationIssueExtensions

@@ -21,6 +21,9 @@ public abstract partial class DialogViewModel : ObservableObject
     /// <summary>Fecha sem resultado. Também é acionado pela tecla Esc.</summary>
     [RelayCommand]
     public abstract void Cancel();
+
+    /// <summary>Texto que os leitores de tela anunciam quando o diálogo aparece.</summary>
+    public override string ToString() => Title;
 }
 
 /// <summary>Diálogo com resultado.</summary>

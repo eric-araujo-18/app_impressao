@@ -17,7 +17,7 @@ internal static class ElginL42ProFullGuide
             new PrinterGuideSection("Botão FEED",
             [
                 new("Um toque", "Avança uma etiqueta. Durante a impressão, pausa e continua."),
-                new("Segurar e soltar após 1 piscada verde", "Imprime o autoteste, que mostra a configuração e a versão do firmware."),
+                new("Segurar e soltar após 1 piscada verde", "Imprime o autoteste, que mostra as configurações internas."),
                 new("Segurar e soltar após 2 piscadas", "Calibra o sensor. Deu certo quando as luzes RIBBON e ETIQUETA piscam rapidamente no final. Se não piscarem, a impressora passa a tratar o papel como contínuo: confira a guia e o sensor e repita."),
                 new("Segurar e soltar após 3 piscadas", "Volta a porta serial para 9600 bps."),
                 new("Segurar e soltar após 4 piscadas", "Restaura a configuração de fábrica."),

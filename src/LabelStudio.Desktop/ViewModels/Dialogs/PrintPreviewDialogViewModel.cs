@@ -15,7 +15,11 @@ using LabelStudio.Domain.ValueObjects;
 namespace LabelStudio.Desktop.ViewModels.Dialogs;
 
 /// <summary>Linha do resumo da impressão.</summary>
-public sealed record PrintDetail(string Label, string Value);
+public sealed record PrintDetail(string Label, string Value)
+{
+    /// <summary>Texto que os leitores de tela anunciam quando o item aparece em uma lista.</summary>
+    public override string ToString() => $"{Label}: {Value}";
+}
 
 /// <summary>
 /// Visualização de impressão: mostra os pontos exatos de cada formulário, os problemas encontrados e, se o usuário quiser, os

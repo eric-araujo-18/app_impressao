@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <!-- Instala para o usuário atual, sem pedir senha de administrador. Os dados ficam em %LOCALAPPDATA%\LabelStudio, fora da
+       pasta do programa, e não são tocados ao atualizar nem ao remover. O UpgradeCode identifica o produto entre versões e
+       nunca pode mudar. -->
+  <Package Name="LabelStudio"
+           Manufacturer="LabelStudio"
+           Version="!(bind.FileVersion.LabelStudioExe)"
+           UpgradeCode="5F0B7C0E-3C0B-4B52-9C55-0D6F3B9E61A7"
+           Language="1046"
+           Codepage="1252"
+           Scope="perUser"
+           InstallerVersion="500">
+    <SummaryInformation Description="Criação e impressão de etiquetas comerciais" Codepage="1252" />
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="Uma versão mais nova do LabelStudio já está instalada. Remova-a antes de instalar esta." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="LabelStudio.ico" SourceFile="..\src\LabelStudio.Desktop\Resources\LabelStudio.ico" />
+    <Property Id="ARPPRODUCTICON" Value="LabelStudio.ico" />
+
+    <Feature Id="Main" Title="LabelStudio">
+      <ComponentGroupRef Id="Program" />
+    </Feature>
+
+    <ui:WixUI Id="WixUI_Minimal" />
+    <WixVariable Id="WixUILicenseRtf" Value="Licenca.rtf" />
+    <WixVariable Id="WixUIDialogBmp" Value="Dialogo.bmp" />
+    <WixVariable Id="WixUIBannerBmp" Value="Faixa.bmp" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Abrir o LabelStudio agora" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <CustomAction Id="OpenLabelStudio" FileRef="LabelStudioExe" ExeCommand="" Return="asyncNoWait" />
+    <UI>
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="OpenLabelStudio"
+               Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed" />
+    </UI>
+  </Package>
+
+  <Fragment>
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsFolder" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="LabelStudio">
+          <Directory Id="LicensesFolder" Name="Licenças" ShortName="LICENCAS" />
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+    <StandardDirectory Id="DesktopFolder" />
+
+    <!-- Em instalações por usuário, o Windows Installer exige uma chave de registro para acompanhar cada componente. -->
+    <ComponentGroup Id="Program">
+      <Component Id="Executable" Directory="INSTALLFOLDER" Guid="8D8E7C39-2D7B-4F7C-8D52-4B2E0A6B7F11">
+        <File Id="LabelStudioExe" Source="$(PublishDir)\LabelStudio.exe" />
+        <Shortcut Id="MenuShortcut" Directory="ProgramMenuFolder" Name="LabelStudio" Target="[#LabelStudioExe]"
+                  Description="Criar e imprimir etiquetas" WorkingDirectory="INSTALLFOLDER" />
+        <Shortcut Id="DesktopShortcut" Directory="DesktopFolder" Name="LabelStudio" Target="[#LabelStudioExe]"
+                  Description="Criar e imprimir etiquetas" WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue Root="HKCU" Key="Software\LabelStudio\Setup" Name="Program" Type="integer" Value="1" KeyPath="yes" />
+        <RemoveFolder Id="RemoveInstallFolder" Directory="INSTALLFOLDER" On="uninstall" />
+      </Component>
+      <Component Id="Licenses" Directory="LicensesFolder" Guid="C1E5A3A4-6C2E-4A55-9B77-2E9C5B8E4D20">
+        <File Id="LicenseApp" Source="$(PublishDir)\Licenças\LabelStudio.txt" />
+        <File Id="LicenseThirdParty" Source="$(PublishDir)\Licenças\Componentes de terceiros.txt" />
+        <File Id="LicenseApache" Source="$(PublishDir)\Licenças\Apache-2.0.txt" />
+        <File Id="LicenseSkia" Source="$(PublishDir)\Licenças\Skia.txt" />
+        <File Id="LicenseDotNet" Source="$(PublishDir)\Licenças\Plataforma .NET.txt" />
+        <RegistryValue Root="HKCU" Key="Software\LabelStudio\Setup" Name="Licenses" Type="integer" Value="1" KeyPath="yes" />
+        <RemoveFolder Id="RemoveLicensesFolder" Directory="LicensesFolder" On="uninstall" />
+        <RemoveFolder Id="RemoveProgramsFolder" Directory="ProgramsFolder" On="uninstall" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+</Wix>

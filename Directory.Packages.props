@@ -21,4 +21,8 @@
   <ItemGroup Label="Testes">
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>
+
+  <ItemGroup Label="Instalador">
+    <PackageVersion Include="WixToolset.UI.wixext" Version="5.0.2" />
+  </ItemGroup>
 </Project>

@@ -12,4 +12,5 @@
 *.wxl     text
 *.png     binary
 *.ico     binary
+*.bmp     binary
 *.ttf     binary

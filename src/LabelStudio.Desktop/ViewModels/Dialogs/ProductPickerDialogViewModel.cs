@@ -33,6 +33,9 @@ public sealed partial class ProductChoice(Product product, Action changed) : Obs
 
     partial void OnIsSelectedChanged(bool value) => changed();
 
+    /// <summary>Texto que os leitores de tela anunciam quando o item aparece em uma lista.</summary>
+    public override string ToString() => $"{product.Name}. {Details}";
+
     partial void OnQuantityChanged(double? value)
     {
         // Informar uma quantidade já indica que o produto é desejado.

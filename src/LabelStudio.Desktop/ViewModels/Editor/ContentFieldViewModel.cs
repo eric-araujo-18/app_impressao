@@ -98,6 +98,9 @@ public sealed class ContentFieldViewModel(ElementKind kind, LabelEditingSession 
 
     public void SetProblem(string problem) => Problem = problem;
 
+    /// <summary>Texto que os leitores de tela anunciam quando o item aparece em uma lista.</summary>
+    public override string ToString() => Label;
+
     /// <summary>Digitar em um campo desligado mostra que ele é desejado na etiqueta.</summary>
     private void ActivateWhenFilled(string value)
     {

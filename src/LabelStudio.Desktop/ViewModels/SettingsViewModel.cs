@@ -16,7 +16,11 @@ using LabelStudio.Domain.ValueObjects;
 namespace LabelStudio.Desktop.ViewModels;
 
 /// <summary>Tamanho guardado pelo usuário, como aparece na lista.</summary>
-public sealed record CustomSizeItem(CustomLabelSize Size, string Title);
+public sealed record CustomSizeItem(CustomLabelSize Size, string Title)
+{
+    /// <summary>Texto que os leitores de tela anunciam quando o item aparece em uma lista.</summary>
+    public override string ToString() => Title;
+}
 
 /// <summary>Configurações do aplicativo. Cada alteração é gravada na hora.</summary>
 public sealed partial class SettingsViewModel : PageViewModel

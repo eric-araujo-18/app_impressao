@@ -26,4 +26,7 @@ public sealed partial class TemplateCard(LabelTemplate template, LengthUnit unit
 
     [ObservableProperty]
     public partial ImageSource? Thumbnail { get; set; }
+
+    /// <summary>Texto que os leitores de tela anunciam quando o item aparece em uma lista.</summary>
+    public override string ToString() => $"{Name}. {Summary}";
 }

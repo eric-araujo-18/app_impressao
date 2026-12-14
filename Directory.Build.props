@@ -10,6 +10,8 @@
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <SatelliteResourceLanguages>pt-BR</SatelliteResourceLanguages>
+    <!-- Os símbolos vão dentro de cada biblioteca, para que os registros de erro tragam o arquivo e a linha. -->
+    <DebugType>embedded</DebugType>
     <!-- Avisos viram erros apenas na integração contínua, para que um SDK mais novo não impeça ninguém de compilar. -->
     <TreatWarningsAsErrors Condition="'$(CI)' == 'true'">true</TreatWarningsAsErrors>
     <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>

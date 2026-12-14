@@ -30,6 +30,9 @@ public sealed partial class Notification(NotificationKind kind, string message, 
         _ => "",
     };
 
+    /// <summary>Texto que os leitores de tela anunciam quando o aviso aparece.</summary>
+    public override string ToString() => message;
+
     [RelayCommand]
     private void Close() => close(this);
 

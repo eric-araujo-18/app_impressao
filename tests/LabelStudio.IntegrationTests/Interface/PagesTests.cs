@@ -31,6 +31,7 @@ public sealed class PagesTests(InterfaceHost host)
             await app.GoToAsync(page);
             Assert.NotNull(app.Shell.CurrentPage);
             Assert.NotEmpty(app.Find<PageHost>());
+            AssertAccessible(app);
         }
     });
 
@@ -80,6 +81,7 @@ public sealed class PagesTests(InterfaceHost host)
             {
                 app.Editor.Panel = panel;
                 await app.IdleAsync();
+                AssertAccessible(app);
             }
         }
 
@@ -88,6 +90,16 @@ public sealed class PagesTests(InterfaceHost host)
         await app.IdleAsync();
         session.Select([]);
         await app.IdleAsync();
+
+        // Lista de problemas e avisos, que ficam por cima do desenho.
+        app.Editor.Label.Width = 100;
+        app.Editor.Label.Count = 3;
+        await app.WaitForAsync(() => app.Editor.Print.HasErrors, "apontar problemas");
+        app.Editor.Print.IsIssueListOpen = true;
+        app.Editor.ClearFieldsCommand.Execute(null);
+        await app.IdleAsync();
+        AssertAccessible(app);
+        app.Editor.Print.IsIssueListOpen = false;
     });
 
     [Fact]
@@ -99,7 +111,13 @@ public sealed class PagesTests(InterfaceHost host)
         await app.GoToAsync(AppPage.Editor);
         await OpenAndCancelAsync<ProductPickerDialogViewModel>(app, () => app.Editor.Content.PickProductsCommand.Execute(null));
         await OpenAndCancelAsync<SaveTemplateDialogViewModel>(app, () => app.Editor.SaveTemplateCommand.Execute(null));
-        await OpenAndCancelAsync<PrintPreviewDialogViewModel>(app, () => app.Editor.Print.PreviewCommand.Execute(null));
+        await OpenAndCancelAsync<PrintPreviewDialogViewModel>(app, () => app.Editor.Print.PreviewCommand.Execute(null), async dialog =>
+        {
+            await app.WaitForAsync(() => dialog.Raster is not null, "desenhar a visualização");
+            dialog.IsCommandListOpen = true;
+            await app.IdleAsync();
+            AssertAccessible(app);
+        });
         await OpenAndCancelAsync<ShortcutsDialogViewModel>(app, () => app.Shell.ShowShortcutsCommand.Execute(null));
 
         await app.GoToAsync(AppPage.Products);
@@ -124,6 +142,7 @@ public sealed class PagesTests(InterfaceHost host)
                 await app.IdleAsync();
                 Assert.NotEmpty(dialog.Models);
                 Assert.NotNull(dialog.Model);
+                AssertAccessible(app);
             }
         });
     });
@@ -141,6 +160,12 @@ public sealed class PagesTests(InterfaceHost host)
         Assert.Contains("PropriedadeQueNaoExiste", failure.Message, StringComparison.Ordinal);
     }
 
+    private static void AssertAccessible(RunningApp app)
+    {
+        var problems = ScreenReader.FindProblems(app.Window);
+        Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
+    }
+
     private static async Task SeedAsync(RunningApp app)
     {
         foreach (var product in new[] { SampleProducts.Shirt, SampleProducts.Pants, SampleProducts.Belt })
@@ -154,6 +179,7 @@ public sealed class PagesTests(InterfaceHost host)
     {
         open();
         var dialog = await app.DialogAsync<T>();
+        AssertAccessible(app);
         if (inspect is not null)
         {
             await inspect(dialog);

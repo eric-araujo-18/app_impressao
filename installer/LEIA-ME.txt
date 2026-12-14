@@ -1,0 +1,20 @@
+﻿LabelStudio - criação e impressão de etiquetas
+
+COMO USAR ESTA VERSÃO SEM INSTALAÇÃO
+1. Extraia a pasta inteira do arquivo ZIP para onde quiser (Documentos, pen drive, pasta da rede).
+2. Abra LabelStudio.exe. Não é preciso instalar o .NET nem ter internet.
+
+Se o Windows mostrar "O Windows protegeu o computador", clique em "Mais informações" e em "Executar assim mesmo". O aviso aparece
+porque o programa ainda não tem assinatura digital. Confira antes se o arquivo veio da página oficial do projeto.
+
+IMPRESSORA ELGIN L42 PRO FULL
+Instale primeiro o driver da Elgin e confira se a impressora aparece no Windows. Na primeira abertura, o LabelStudio a reconhece e
+a seleciona sozinho. Sem impressora, o programa funciona com o simulador, que grava as etiquetas em arquivos.
+
+ONDE FICAM OS SEUS DADOS
+Produtos, modelos, histórico e configurações ficam em %LOCALAPPDATA%\LabelStudio, fora da pasta do programa.
+Para atualizar, substitua LabelStudio.exe pelo novo: os dados continuam lá.
+Em Configurações você pode mudar essa pasta e criar cópias de segurança.
+
+LICENÇA
+MIT. Veja a pasta Licenças.

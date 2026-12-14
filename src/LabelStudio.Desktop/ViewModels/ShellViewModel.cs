@@ -27,6 +27,9 @@ public sealed partial class NavigationItem(AppPage page, string title, string gl
 
     [ObservableProperty]
     public partial bool IsCurrent { get; set; }
+
+    /// <summary>Texto que os leitores de tela anunciam quando o item aparece em uma lista.</summary>
+    public override string ToString() => title;
 }
 
 /// <summary>Situação da abertura do aplicativo.</summary>
