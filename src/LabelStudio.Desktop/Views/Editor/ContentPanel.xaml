@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:controls="clr-namespace:LabelStudio.Desktop.Controls"
+             xmlns:controls="clr-namespace:LabelStudio.Presentation.Controls;assembly=LabelStudio.Presentation"
              xmlns:enums="clr-namespace:LabelStudio.Domain.Enums;assembly=LabelStudio.Domain"
              xmlns:vm="clr-namespace:LabelStudio.Desktop.ViewModels.Editor"
              mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:ContentPanelViewModel}">

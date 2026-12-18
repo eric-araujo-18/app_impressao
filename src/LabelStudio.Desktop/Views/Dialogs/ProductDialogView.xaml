@@ -3,14 +3,24 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:controls="clr-namespace:LabelStudio.Desktop.Controls"
+             xmlns:controls="clr-namespace:LabelStudio.Presentation.Controls;assembly=LabelStudio.Presentation"
              xmlns:vm="clr-namespace:LabelStudio.Desktop.ViewModels.Dialogs"
              xmlns:entities="clr-namespace:LabelStudio.Domain.Entities;assembly=LabelStudio.Domain"
              mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:ProductDialogViewModel}">
     <StackPanel Margin="24,0,24,20">
-        <controls:Field Label="Nome do produto">
-            <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="{x:Static entities:Product.NameMaxLength}" controls:Ui.FocusOnLoad="True" />
-        </controls:Field>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <controls:Field Label="Nome do produto">
+                <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="{x:Static entities:Product.NameMaxLength}" controls:Ui.FocusOnLoad="True" />
+            </controls:Field>
+            <controls:Field Grid.Column="2" Label="Marca">
+                <TextBox Text="{Binding Brand, UpdateSourceTrigger=PropertyChanged}" MaxLength="{x:Static entities:ProductFamily.BrandMaxLength}" />
+            </controls:Field>
+        </Grid>
         <Grid Margin="0,14,0,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition />

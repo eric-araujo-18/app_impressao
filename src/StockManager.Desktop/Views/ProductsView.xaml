@@ -1,0 +1,269 @@
+<controls:ListPageView x:Class="StockManager.Desktop.Views.ProductsView"
+                       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                       xmlns:ui="clr-namespace:LabelStudio.Presentation.Controls;assembly=LabelStudio.Presentation"
+                       xmlns:entities="clr-namespace:LabelStudio.Domain.Entities;assembly=LabelStudio.Domain"
+                       xmlns:controls="clr-namespace:StockManager.Desktop.Controls"
+                       xmlns:vm="clr-namespace:StockManager.Desktop.ViewModels"
+                       mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:ProductsViewModel}">
+    <controls:ListPageView.Resources>
+        <!-- Estoque atual, o sinal da conta e o estoque final, alinhados com as caixas de texto. -->
+        <Style x:Key="StockFigure" TargetType="TextBlock" BasedOn="{StaticResource Text.Body}">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,7,0,0" />
+        </Style>
+        <Style x:Key="StockSign" TargetType="TextBlock" BasedOn="{StaticResource Text.Body}">
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}" />
+            <Setter Property="VerticalAlignment" Value="Bottom" />
+            <Setter Property="Margin" Value="18,0,18,4" />
+        </Style>
+    </controls:ListPageView.Resources>
+
+    <!-- Com a janela baixa, a tela inteira rola e a lista mantém uma altura mínima; com espaço, a lista fica com o que sobra. -->
+    <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+        <Grid Height="{Binding ViewportHeight, ElementName=Scroller}" MinHeight="600">
+            <!-- Sem título: o módulo Produtos, destacado no alto, já diz onde se está, e a altura fica para a lista. -->
+            <Grid Margin="24,14,24,16">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" MinHeight="230" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <ui:Notice Tone="Warning" Text="{Binding MissingCodesText}" Margin="0,0,0,12">
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="Gerar os códigos que faltam" Command="{Binding GenerateCodesCommand}" />
+                        <CheckBox Content="Mostrar só esses" IsChecked="{Binding OnlyMissingCodes}" VerticalAlignment="Center" Margin="16,0,0,0" />
+                    </StackPanel>
+                </ui:Notice>
+
+                <!-- Lista -->
+                <Border Grid.Row="1" Style="{StaticResource Card}" Padding="0">
+                    <Grid>
+                        <DockPanel Visibility="{Binding IsEmpty, Converter={StaticResource Visible}, ConverterParameter=not}">
+                            <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" Padding="12,7">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Style="{StaticResource Text.Muted}" VerticalAlignment="Center" Margin="12,0,4,0">
+                                        <Run Text="{Binding CountText, Mode=OneWay}" />
+                                        <Run Text="{Binding SelectionText, Mode=OneWay}" Foreground="{DynamicResource Brush.AccentText}" />
+                                    </TextBlock>
+                                    <WrapPanel>
+                                        <TextBox x:Name="Search" Width="270" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=150}" ui:Ui.Glyph="&#xE721;" Margin="0,2,8,2"
+                                                 ui:Ui.Watermark="Pesquisar produtos" ui:Ui.HasClearButton="True" AutomationProperties.Name="Pesquisar produtos"
+                                                 ToolTip="Nome, código, código de barras, marca, tamanho ou cor (Ctrl+F)" />
+                                        <ComboBox Width="170" ItemsSource="{Binding Brands}" SelectedItem="{Binding Brand}" AutomationProperties.Name="Marca" Margin="0,2,8,2" />
+                                        <ComboBox Width="190" ItemsSource="{Binding Suppliers}" SelectedItem="{Binding Supplier}" AutomationProperties.Name="Fornecedor" Margin="0,2,8,2" />
+                                        <ComboBox x:Name="CategoryFilter" Width="180" ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}" AutomationProperties.Name="Categoria" Margin="0,2,8,2"
+                                                  Visibility="{Binding UsesCategories, Converter={StaticResource Visible}}" />
+                                        <ComboBox Width="130" ItemsSource="{Binding Source={x:Static vm:ProductsViewModel.Statuses}, Mode=OneTime}" SelectedItem="{Binding Status}" AutomationProperties.Name="Situação do cadastro" Margin="0,2,8,2" />
+                                        <ComboBox Width="150" ItemsSource="{Binding Source={x:Static vm:ProductsViewModel.Levels}, Mode=OneTime}" SelectedItem="{Binding Level}" AutomationProperties.Name="Situação do estoque" Margin="0,2,0,2" />
+                                    </WrapPanel>
+                                </DockPanel>
+                            </Border>
+                            <controls:PagerBar DockPanel.Dock="Bottom" DataContext="{Binding Pager}" />
+                            <Grid>
+                                <!-- As colunas da tabela não fazem parte da árvore visual: a do preço de compra segue este elemento, que segue a permissão. -->
+                                <FrameworkElement x:Name="CostVisibility" Visibility="{Binding Form.ShowsCosts, Converter={StaticResource Visible}}" />
+                                <controls:ListTable ItemsSource="{Binding Items}" OpenCommand="{Binding EditCommand}" RemoveCommand="{Binding DeleteCommand}" AutomationProperties.Name="Produtos">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Código de barras" Binding="{Binding Barcode}" Width="128" ElementStyle="{StaticResource Cell.Text}" />
+                                        <DataGridTextColumn Header="Produto" Binding="{Binding Name}" Width="2*" MinWidth="170" ElementStyle="{StaticResource Cell.Text}" />
+                                        <DataGridTextColumn Header="Marca" Binding="{Binding Brand}" Width="*" MinWidth="80" ElementStyle="{StaticResource Cell.Text}" />
+                                        <DataGridTextColumn Header="Fornecedor" Binding="{Binding Supplier}" Width="*" MinWidth="90" ElementStyle="{StaticResource Cell.Text}" />
+                                        <DataGridTextColumn Header="Categoria" Binding="{Binding Category}" Width="*" MinWidth="100" ElementStyle="{StaticResource Cell.Text}"
+                                                            Visibility="{Binding Visibility, Source={x:Reference CategoryFilter}}" />
+                                        <DataGridTextColumn Header="Estoque" Binding="{Binding Stock}" Width="78" ElementStyle="{StaticResource Cell.Number}" HeaderStyle="{StaticResource Header.Number}" />
+                                        <DataGridTextColumn Header="Un." Binding="{Binding Unit}" Width="50" ElementStyle="{StaticResource Cell.Text}" />
+                                        <DataGridTextColumn Header="Compra" Binding="{Binding Cost}" Width="92" ElementStyle="{StaticResource Cell.Number}" HeaderStyle="{StaticResource Header.Number}"
+                                                            Visibility="{Binding Visibility, Source={x:Reference CostVisibility}}" />
+                                        <DataGridTemplateColumn Header="Varejo" Width="124" HeaderStyle="{StaticResource Header.Number}" ClipboardContentBinding="{Binding Price}">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate DataType="{x:Type vm:ProductRow}">
+                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                                        <TextBlock Style="{StaticResource Icon}" FontSize="12" Text="&#xE8EC;" Foreground="{DynamicResource Brush.AccentText}" ToolTip="Em promoção" AutomationProperties.Name="Em promoção" Margin="0,0,6,0"
+                                                                   Visibility="{Binding IsOnSale, Converter={StaticResource Visible}}" />
+                                                        <TextBlock Style="{StaticResource Cell.Number}" Text="{Binding Price}" />
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTextColumn Header="Atacado" Binding="{Binding Wholesale}" Width="92" ElementStyle="{StaticResource Cell.Number}" HeaderStyle="{StaticResource Header.Number}" />
+                                        <DataGridTemplateColumn Header="Situação" Width="132" ClipboardContentBinding="{Binding Status}">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate DataType="{x:Type vm:ProductRow}">
+                                                    <controls:StatusBadge Text="{Binding Status}" Tone="{Binding Tone}" />
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                    <DataGrid.ContextMenu>
+                                        <ContextMenu>
+                                            <MenuItem Header="Abrir o cadastro completo" Icon="&#xE70F;" InputGestureText="Enter" Command="{Binding EditCommand}" />
+                                            <MenuItem Header="Etiquetas" Icon="&#xE8EC;" Command="{Binding PrintLabelsCommand}" />
+                                            <Separator />
+                                            <MenuItem Header="Registrar entrada" Icon="&#xE710;" Command="{Binding EnterStockCommand}" />
+                                            <MenuItem Header="Registrar saída" Icon="&#xE738;" Command="{Binding RemoveStockCommand}" />
+                                            <MenuItem Header="Ajustar saldo" Icon="&#xE9E9;" Command="{Binding AdjustStockCommand}" />
+                                            <MenuItem Header="Ver movimentações" Icon="&#xE81C;" Command="{Binding ShowMovementsCommand}" />
+                                            <Separator />
+                                            <MenuItem Header="Duplicar" Icon="&#xE8C8;" Command="{Binding DuplicateCommand}" />
+                                            <MenuItem Header="{Binding ToggleActiveText}" Icon="&#xE7E8;" Command="{Binding ToggleActiveCommand}" />
+                                            <MenuItem Header="Excluir" Icon="&#xE74D;" InputGestureText="Delete" Command="{Binding DeleteCommand}" />
+                                        </ContextMenu>
+                                    </DataGrid.ContextMenu>
+                                </controls:ListTable>
+                                <ui:EmptyState Glyph="&#xE721;" Title="Nada encontrado" Description="Nenhum produto corresponde à pesquisa e aos filtros."
+                                               Visibility="{Binding HasNoMatches, Converter={StaticResource Visible}}">
+                                    <Button Content="Limpar filtros" Command="{Binding ClearFiltersCommand}" />
+                                </ui:EmptyState>
+                            </Grid>
+                        </DockPanel>
+                        <ui:EmptyState Glyph="&#xE7B8;" Title="Nenhum produto cadastrado" Visibility="{Binding IsEmpty, Converter={StaticResource Visible}}"
+                                       Description="Preencha o formulário abaixo e clique em Cadastrar. O produto também aparece no LabelStudio, pronto para etiquetar." />
+                    </Grid>
+                </Border>
+
+                <!-- Formulário do produto marcado, ou de um novo -->
+                <Border Grid.Row="2" Style="{StaticResource Card}" Padding="0" Margin="0,12,0,0">
+                    <DockPanel>
+
+                        <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0" Padding="16,10">
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button Content="Etiquetas" ui:Ui.Glyph="&#xE8EC;" Command="{Binding PrintLabelsCommand}" ToolTip="Leva os produtos marcados na lista para a lista de etiquetas" />
+                                    <Button Style="{StaticResource Button.Ghost}" Content="Mais ações" ui:Ui.Glyph="&#xE712;" ui:Ui.OpensMenu="True" IsEnabled="{Binding HasSelection}" Margin="6,0,0,0"
+                                            ToolTip="Estoque, movimentações, duplicar e desativar os produtos marcados">
+                                        <Button.ContextMenu>
+                                            <ContextMenu>
+                                                <MenuItem Header="Registrar entrada" Icon="&#xE710;" Command="{Binding EnterStockCommand}" />
+                                                <MenuItem Header="Registrar saída" Icon="&#xE738;" Command="{Binding RemoveStockCommand}" />
+                                                <MenuItem Header="Ajustar saldo" Icon="&#xE9E9;" Command="{Binding AdjustStockCommand}" />
+                                                <MenuItem Header="Ver movimentações" Icon="&#xE81C;" Command="{Binding ShowMovementsCommand}" />
+                                                <Separator />
+                                                <MenuItem Header="Duplicar" Icon="&#xE8C8;" Command="{Binding DuplicateCommand}" />
+                                                <MenuItem Header="{Binding ToggleActiveText}" Icon="&#xE7E8;" Command="{Binding ToggleActiveCommand}" />
+                                            </ContextMenu>
+                                        </Button.ContextMenu>
+                                    </Button>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="Novo" ui:Ui.Glyph="&#xE710;" Command="{Binding Form.NewCommand}" MinWidth="88" ToolTip="Limpa o formulário para cadastrar outro produto (Ctrl+N)" />
+                                    <Button Style="{StaticResource Button.Primary}" Content="Cadastrar" ui:Ui.Glyph="&#xE74E;" Command="{Binding Form.CreateCommand}" MinWidth="112" Margin="8,0,0,0"
+                                            ToolTip="Grava o produto novo, com o estoque inicial" />
+                                    <Button Style="{StaticResource Button.Primary}" Content="Alterar" ui:Ui.Glyph="&#xE70F;" Command="{Binding Form.UpdateCommand}" MinWidth="104" Margin="8,0,0,0"
+                                            ToolTip="Grava as alterações do produto escolhido na lista e a compra ou a retirada" />
+                                    <Button Content="Excluir" ui:Ui.Glyph="&#xE74D;" Command="{Binding DeleteCommand}" MinWidth="96" Margin="8,0,0,0" ToolTip="Exclui os produtos marcados na lista (Delete)" />
+                                    <CheckBox Content="Não limpar campos" IsChecked="{Binding Form.KeepsFields}" VerticalAlignment="Center" Margin="18,0,0,0"
+                                              ToolTip="Depois de cadastrar, os campos continuam preenchidos para o próximo produto, menos o código de barras" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+
+                        <StackPanel Margin="16,8,16,12">
+                            <DockPanel Margin="0,0,0,6">
+                                <Button DockPanel.Dock="Right" Style="{StaticResource Button.Link}" Content="Tamanhos, cores e foto…" Command="{Binding Form.OpenEditorCommand}" VerticalAlignment="Center"
+                                        ToolTip="Abre o cadastro completo: tamanhos e cores, promoção, foto, categoria e os demais campos" />
+                                <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite">
+                                    <Run Text="{Binding Form.Heading, Mode=OneWay}" FontSize="15" FontWeight="SemiBold" />
+                                    <Run Text="  " />
+                                    <Run Text="{Binding Form.HeadingNote, Mode=OneWay}" Foreground="{DynamicResource Brush.TextMuted}" />
+                                </TextBlock>
+                            </DockPanel>
+                            <controls:FormRow>
+                                <ui:Field controls:FormRow.Weight="1.3" Label="Código de barras">
+                                    <TextBox x:Name="BarcodeBox" Text="{Binding Form.Barcode, UpdateSourceTrigger=PropertyChanged}" MaxLength="{x:Static entities:Product.BarcodeMaxLength}"
+                                             ui:Ui.Watermark="{Binding Form.BarcodeWatermark}" IsEnabled="{Binding Form.IsSimple}" ToolTip="EAN-13, EAN-8 ou outro código; em branco, a loja pode gerar um ao cadastrar" />
+                                </ui:Field>
+                                <ui:Field controls:FormRow.Weight="3" Label="Nome do produto">
+                                    <TextBox Text="{Binding Form.Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="{x:Static entities:Product.NameMaxLength}" />
+                                </ui:Field>
+                                <ui:Field Label="Unidade">
+                                    <ComboBox ItemsSource="{Binding Source={x:Static vm:ProductFormViewModel.Units}, Mode=OneTime}" SelectedItem="{Binding Form.Unit}" />
+                                </ui:Field>
+                                <ui:Field controls:FormRow.Weight="1.4" Label="Marca">
+                                    <ComboBox IsEditable="True" ItemsSource="{Binding Form.Suggestions.Brands}" Text="{Binding Form.Brand, UpdateSourceTrigger=PropertyChanged}" ui:Ui.Watermark="Opcional" />
+                                </ui:Field>
+                                <ui:Field controls:FormRow.Weight="1.4" Label="Fornecedor">
+                                    <ComboBox IsEditable="True" ItemsSource="{Binding Form.Suggestions.Suppliers}" Text="{Binding Form.Supplier, UpdateSourceTrigger=PropertyChanged}" ui:Ui.Watermark="Opcional" />
+                                </ui:Field>
+                            </controls:FormRow>
+
+                            <controls:FormRow Margin="0,10,0,0">
+                                <ui:Field Label="Compra (R$)" Visibility="{Binding Form.ShowsCosts, Converter={StaticResource Visible}}">
+                                    <ui:DecimalBox Value="{Binding Form.Cost}" IsMoney="True" Maximum="{x:Static entities:Product.MaxPrice}" ui:Ui.Watermark="0,00" ToolTip="Preço de compra, por unidade" />
+                                </ui:Field>
+                                <ui:Field Label="% de lucro" Visibility="{Binding Form.ShowsCosts, Converter={StaticResource Visible}}">
+                                    <ui:DecimalBox Value="{Binding Form.ProfitPercent}" Decimals="2" ui:Ui.Watermark="0,00"
+                                                   ToolTip="Lucro sobre o preço de compra. Digitar o lucro calcula o preço de varejo; digitar o varejo calcula o lucro." />
+                                </ui:Field>
+                                <ui:Field Label="Varejo (R$)">
+                                    <ui:DecimalBox Value="{Binding Form.Price}" IsMoney="True" Maximum="{x:Static entities:Product.MaxPrice}" ui:Ui.Watermark="0,00" />
+                                </ui:Field>
+                                <ui:Field Label="Atacado (R$)">
+                                    <ui:DecimalBox Value="{Binding Form.WholesalePrice}" IsMoney="True" Maximum="{x:Static entities:Product.MaxPrice}" ui:Ui.Watermark="Sem atacado" />
+                                </ui:Field>
+                                <ui:Field Label="Atacado a partir de">
+                                    <ui:DecimalBox Value="{Binding Form.WholesaleMinimum}" Decimals="{Binding Form.QuantityDecimals}" ui:Ui.Watermark="Escolher no caixa"
+                                                   ToolTip="Quantidade a partir da qual a venda usa o preço de atacado sozinha. Em branco, o atacado é escolhido no caixa." />
+                                </ui:Field>
+                                <ui:Field controls:FormRow.Weight="2" Label="Outras informações">
+                                    <TextBox Text="{Binding Form.Notes, UpdateSourceTrigger=PropertyChanged}" MaxLength="{x:Static entities:ProductFamily.NotesMaxLength}" ui:Ui.Watermark="Opcional"
+                                             ToolTip="Só para a loja: não aparecem em etiquetas nem em vendas" />
+                                </ui:Field>
+                            </controls:FormRow>
+
+                            <!-- Entrada de mercadoria, como na planilha: estoque atual + compras = estoque final. -->
+                            <Border Margin="0,10,0,0" Padding="14,6,14,8" Background="{DynamicResource Brush.SurfaceAlt}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
+                                    CornerRadius="{StaticResource Radius.Medium}">
+                                <DockPanel>
+                                    <ui:Field DockPanel.Dock="Right" Label="Estoque mínimo" Width="130" Margin="24,0,0,0">
+                                        <ui:DecimalBox Value="{Binding Form.MinimumStock}" Decimals="{Binding Form.QuantityDecimals}" ui:Ui.Watermark="Sem aviso" ToolTip="Avisa quando o saldo chegar nele" />
+                                    </ui:Field>
+                                    <Grid>
+                                        <StackPanel Orientation="Horizontal" Visibility="{Binding Form.IsSimple, Converter={StaticResource Visible}}">
+                                            <StackPanel>
+                                                <TextBlock Style="{StaticResource Text.Field}" Text="Estoque atual" />
+                                                <TextBlock Style="{StaticResource StockFigure}" Text="{Binding Form.CurrentStockText}" />
+                                            </StackPanel>
+                                            <TextBlock Style="{StaticResource StockSign}" Text="{Binding Form.Sign}" />
+                                            <ui:Field Label="{Binding Form.QuantityLabel}" Width="120">
+                                                <ui:DecimalBox x:Name="QuantityBox" Value="{Binding Form.Quantity}" Decimals="{Binding Form.QuantityDecimals}" ui:Ui.Watermark="0" />
+                                            </ui:Field>
+                                            <CheckBox Content="Retirar" IsChecked="{Binding Form.IsRemoval}" VerticalAlignment="Bottom" Margin="12,0,0,8"
+                                                      Visibility="{Binding Form.IsNew, Converter={StaticResource Visible}, ConverterParameter=not}"
+                                                      ToolTip="A quantidade sai do estoque em vez de entrar: perda, defeito ou uso da loja" />
+                                            <ui:Field Label="Nº da nota fiscal" Width="150" Margin="16,0,0,0" Visibility="{Binding Form.UsesDocument, Converter={StaticResource Visible}}">
+                                                <TextBox Text="{Binding Form.Document, UpdateSourceTrigger=PropertyChanged}" MaxLength="{x:Static entities:StockMovement.DocumentMaxLength}" ui:Ui.Watermark="Opcional"
+                                                         ToolTip="Número da nota da compra, para achar a entrada depois em Movimentações" />
+                                            </ui:Field>
+                                            <TextBlock Style="{StaticResource StockSign}" Text="=" />
+                                            <StackPanel>
+                                                <TextBlock Style="{StaticResource Text.Field}" Text="Estoque final" />
+                                                <TextBlock Style="{StaticResource StockFigure}" Text="{Binding Form.FinalStockText}" Foreground="{DynamicResource Brush.AccentText}" AutomationProperties.LiveSetting="Polite" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                        <DockPanel Visibility="{Binding Form.IsSimple, Converter={StaticResource Visible}, ConverterParameter=not}">
+                                            <Button DockPanel.Dock="Right" Content="Entrada de estoque…" ui:Ui.Glyph="&#xE710;" Command="{Binding Form.EnterStockCommand}" VerticalAlignment="Bottom"
+                                                    ToolTip="Registra a compra escolhendo o tamanho e a cor" />
+                                            <StackPanel>
+                                                <TextBlock Style="{StaticResource Text.Field}" Text="Estoque atual, somando os tamanhos e cores" />
+                                                <TextBlock Style="{StaticResource StockFigure}" Text="{Binding Form.CurrentStockText}" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Grid>
+                                </DockPanel>
+                            </Border>
+
+                            <ui:Notice Tone="Warning" Text="{Binding Form.PendingText}" Margin="0,10,0,0" />
+                            <ui:Notice Tone="Danger" Text="{Binding Form.Error}" Margin="0,10,0,0" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </ScrollViewer>
+</controls:ListPageView>

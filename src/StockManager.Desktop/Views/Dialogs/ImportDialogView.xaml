@@ -1,0 +1,111 @@
+<UserControl x:Class="StockManager.Desktop.Views.Dialogs.ImportDialogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:ui="clr-namespace:LabelStudio.Presentation.Controls;assembly=LabelStudio.Presentation"
+             xmlns:controls="clr-namespace:StockManager.Desktop.Controls"
+             xmlns:vm="clr-namespace:StockManager.Desktop.ViewModels.Dialogs"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:ImportDialogViewModel}">
+    <DockPanel Margin="24,0,24,20">
+        <TextBlock DockPanel.Dock="Top" Style="{StaticResource Text.Muted}" Text="{Binding FileText}" TextTrimming="CharacterEllipsis" ToolTip="{Binding FileText}" />
+
+        <StackPanel DockPanel.Dock="Bottom">
+            <ui:Notice Tone="Danger" Text="{Binding Error}" Margin="0,14,0,0" />
+            <ui:Notice Tone="Warning" Text="{Binding Notice}" Margin="0,14,0,0" />
+            <DockPanel Margin="0,18,0,0">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Visibility="{Binding IsPreviewing, Converter={StaticResource Visible}, ConverterParameter=not}">
+                    <Button Content="Cancelar" Command="{Binding CancelCommand}" MinWidth="96" />
+                    <Button Style="{StaticResource Button.Primary}" Content="Ver a prévia" Command="{Binding PreviewCommand}" Margin="8,0,0,0"
+                            ToolTip="Mostra o que cada linha inclui ou muda, sem gravar nada" />
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Visibility="{Binding IsPreviewing, Converter={StaticResource Visible}}">
+                    <Button Content="Voltar" Command="{Binding BackCommand}" MinWidth="96" ToolTip="Muda as colunas ou o que fazer com os cadastrados" />
+                    <Button Content="Cancelar" Command="{Binding CancelCommand}" MinWidth="96" Margin="8,0,0,0" />
+                    <Button Style="{StaticResource Button.Primary}" Content="Importar" Command="{Binding ImportCommand}" MinWidth="110" Margin="8,0,0,0" />
+                </StackPanel>
+                <TextBlock Style="{StaticResource Text.Muted}" Text="Conferindo a planilha…" VerticalAlignment="Center"
+                           Visibility="{Binding IsBusy, Converter={StaticResource Visible}}" />
+            </DockPanel>
+        </StackPanel>
+
+        <!-- Primeiro passo: de que campo é cada coluna. -->
+        <DockPanel Margin="0,12,0,0" Visibility="{Binding IsPreviewing, Converter={StaticResource Visible}, ConverterParameter=not}">
+            <TextBlock DockPanel.Dock="Top" Style="{StaticResource Text.Body}" TextWrapping="Wrap"
+                       Text="Escolha o campo de cada coluna. As colunas com nomes conhecidos já vêm escolhidas; as marcadas como &quot;Não importar&quot; ficam de fora." />
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,14,0,0">
+                <TextBlock Style="{StaticResource Text.Body}" Text="Nos cadastros:" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <ComboBox Width="340" ItemsSource="{Binding Source={x:Static vm:ImportDialogViewModel.Modes}, Mode=OneTime}" SelectedItem="{Binding Mode}"
+                          AutomationProperties.Name="O que fazer com os cadastros" />
+            </StackPanel>
+            <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="{StaticResource Radius.Medium}" Margin="0,12,0,0">
+                <DataGrid ItemsSource="{Binding Columns, Mode=OneTime}" SelectionMode="Single" CanUserSortColumns="False" AutomationProperties.Name="Colunas da planilha">
+                    <DataGrid.CellStyle>
+                        <!-- A escolha do campo recebe o foco diretamente, sem parar antes na célula. -->
+                        <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
+                            <Setter Property="Focusable" Value="False" />
+                        </Style>
+                    </DataGrid.CellStyle>
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Coluna da planilha" Binding="{Binding Header, Mode=OneTime}" Width="220" ElementStyle="{StaticResource Cell.Text}" />
+                        <DataGridTextColumn Header="Exemplos" Binding="{Binding Sample, Mode=OneTime}" Width="*" ElementStyle="{StaticResource Cell.Text}" />
+                        <DataGridTemplateColumn Header="Campo" Width="280" ClipboardContentBinding="{Binding Field.Name}">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="{x:Type vm:ImportColumnRow}">
+                                    <ComboBox ItemsSource="{Binding Fields, Mode=OneTime}" SelectedItem="{Binding Field, UpdateSourceTrigger=PropertyChanged}" Margin="0,4"
+                                              ToolTip="{Binding Field.Description}" AutomationProperties.Name="{Binding Header, StringFormat='Campo da coluna {0}'}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+        </DockPanel>
+
+        <!-- Segundo passo: o que cada linha faz. -->
+        <DockPanel Margin="0,12,0,0" Visibility="{Binding IsPreviewing, Converter={StaticResource Visible}}">
+            <DockPanel DockPanel.Dock="Top">
+                <ComboBox DockPanel.Dock="Right" Width="220" ItemsSource="{Binding Source={x:Static vm:ImportDialogViewModel.Filters}, Mode=OneTime}" SelectedItem="{Binding Filter}"
+                          AutomationProperties.Name="Linhas mostradas" Margin="16,0,0,0" />
+                <TextBlock Style="{StaticResource Text.Body}" Text="{Binding SummaryText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </DockPanel>
+            <ui:Notice DockPanel.Dock="Top" Text="{Binding Guidance}" Margin="0,12,0,0" />
+            <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="{StaticResource Radius.Medium}" Margin="0,12,0,0">
+                <DataGrid ItemsSource="{Binding Rows}" SelectionMode="Single" CanUserSortColumns="False" IsReadOnly="True" AutomationProperties.Name="Prévia da importação">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Linha" Binding="{Binding Line, Mode=OneTime}" Width="64" ElementStyle="{StaticResource Cell.Number}" HeaderStyle="{StaticResource Header.Number}" />
+                        <DataGridTemplateColumn Header="Situação" Width="118" ClipboardContentBinding="{Binding Status}">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="{x:Type vm:ImportPreviewRow}">
+                                    <controls:StatusBadge Text="{Binding Status, Mode=OneTime}" Tone="{Binding Tone, Mode=OneTime}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Item" Binding="{Binding Item, Mode=OneTime}" Width="230" ElementStyle="{StaticResource Cell.Text}" />
+                        <DataGridTemplateColumn Header="O que muda" Width="*" ClipboardContentBinding="{Binding Details}">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="{x:Type vm:ImportPreviewRow}">
+                                    <StackPanel Margin="0,7">
+                                        <TextBlock Text="{Binding Details, Mode=OneTime}" TextWrapping="Wrap" Visibility="{Binding Details, Converter={StaticResource Visible}}" />
+                                        <TextBlock Text="{Binding Problems, Mode=OneTime}" TextWrapping="Wrap" Visibility="{Binding HasProblems, Converter={StaticResource Visible}}">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{DynamicResource Brush.WarningText}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding HasErrors, Mode=OneTime}" Value="True">
+                                                            <Setter Property="Foreground" Value="{DynamicResource Brush.DangerText}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+        </DockPanel>
+    </DockPanel>
+</UserControl>

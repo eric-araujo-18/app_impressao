@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Base visual comum ao LabelStudio e ao StockManager: tema, estilos, controles, diálogos, avisos, janela principal e abertura
+       do aplicativo. Nada aqui conhece as telas de um ou de outro. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- Chamadas ao Windows geradas em tempo de compilação (LibraryImport). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\LabelStudio.Application\LabelStudio.Application.csproj" />
+    <ProjectReference Include="..\LabelStudio.Infrastructure\LabelStudio.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- O SDK do WPF retira este namespace dos usings implícitos. -->
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="LabelStudio" />
+    <InternalsVisibleTo Include="LabelStudio.UnitTests" />
+    <InternalsVisibleTo Include="LabelStudio.IntegrationTests" />
+    <InternalsVisibleTo Include="StockManager" />
+    <InternalsVisibleTo Include="StockManager.UnitTests" />
+    <InternalsVisibleTo Include="StockManager.IntegrationTests" />
+  </ItemGroup>
+</Project>

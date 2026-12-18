@@ -6,13 +6,16 @@ using Microsoft.Extensions.Logging;
 namespace LabelStudio.Infrastructure.Logging;
 
 /// <summary>Registra eventos em arquivos de texto diários, na pasta de dados. Nada é enviado para fora do computador.</summary>
-public sealed class FileLoggerProvider(IDataLocation location, TimeProvider clock) : ILoggerProvider
+public sealed class FileLoggerProvider(IDataLocation location, AppIdentity identity, TimeProvider clock) : ILoggerProvider
 {
-    private const string FilePrefix = "labelstudio-";
     private const int RetainedFiles = 30;
     private const long MaxFileSize = 5 * 1024 * 1024;
 
     private readonly Lock _gate = new();
+
+    /// <summary>Cada aplicativo escreve nos próprios arquivos, pois os dois podem estar abertos ao mesmo tempo.</summary>
+    private readonly string _filePrefix = identity.Name.ToLowerInvariant() + "-";
+
     private StreamWriter? _writer;
     private DateOnly _day;
     private bool _isDisabled;
@@ -86,7 +89,7 @@ public sealed class FileLoggerProvider(IDataLocation location, TimeProvider cloc
 
     private string FindFile(DateOnly day)
     {
-        var name = FilePrefix + day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var name = _filePrefix + day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         var file = new FileInfo(Path.Combine(location.LogsDirectory, $"{name}.log"));
         for (var number = 2; file is { Exists: true, Length: >= MaxFileSize }; number++)
         {
@@ -99,7 +102,7 @@ public sealed class FileLoggerProvider(IDataLocation location, TimeProvider cloc
     private void DeleteOldFiles()
     {
         var oldFiles = new DirectoryInfo(location.LogsDirectory)
-            .GetFiles(FilePrefix + "*.log")
+            .GetFiles(_filePrefix + "*.log")
             .OrderByDescending(file => file.LastWriteTimeUtc)
             .Skip(RetainedFiles);
         foreach (var file in oldFiles)

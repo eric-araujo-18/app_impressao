@@ -4,13 +4,31 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace LabelStudio.Infrastructure.Persistence;
 
-/// <summary>Banco de dados local do LabelStudio (SQLite).</summary>
+/// <summary>Banco de dados local (SQLite), compartilhado pelo LabelStudio e pelo StockManager.</summary>
 public sealed class LabelStudioDbContext(DbContextOptions<LabelStudioDbContext> options) : DbContext(options)
 {
     /// <summary>Coluna auxiliar com o texto pesquisável sem acentos e em maiúsculas.</summary>
     internal const string SearchTextColumn = "SearchText";
 
     public DbSet<Product> Products => Set<Product>();
+
+    public DbSet<ProductFamily> ProductFamilies => Set<ProductFamily>();
+
+    public DbSet<Category> Categories => Set<Category>();
+
+    public DbSet<StockMovement> StockMovements => Set<StockMovement>();
+
+    public DbSet<Customer> Customers => Set<Customer>();
+
+    public DbSet<Sale> Sales => Set<Sale>();
+
+    public DbSet<SaleItem> SaleItems => Set<SaleItem>();
+
+    public DbSet<Picture> Pictures => Set<Picture>();
+
+    public DbSet<BackupRecord> BackupRecords => Set<BackupRecord>();
+
+    public DbSet<LabelRequest> LabelRequests => Set<LabelRequest>();
 
     public DbSet<LabelTemplate> LabelTemplates => Set<LabelTemplate>();
 
@@ -21,6 +39,8 @@ public sealed class LabelStudioDbContext(DbContextOptions<LabelStudioDbContext> 
     public DbSet<PrintHistoryEntry> PrintHistory => Set<PrintHistoryEntry>();
 
     public DbSet<ApplicationSetting> ApplicationSettings => Set<ApplicationSetting>();
+
+    public DbSet<UserAccount> UserAccounts => Set<UserAccount>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

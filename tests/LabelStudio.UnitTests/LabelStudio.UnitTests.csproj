@@ -6,11 +6,18 @@
   <ItemGroup>
     <!-- O SDK do WPF retira este namespace dos usings implícitos. -->
     <Using Include="System.IO" />
+    <Using Include="LabelStudio.Presentation" />
+    <Using Include="LabelStudio.Presentation.Controls" />
+    <Using Include="LabelStudio.Presentation.Services" />
+    <Using Include="LabelStudio.Presentation.ViewModels" />
+    <Using Include="LabelStudio.Presentation.ViewModels.Dialogs" />
+    <Using Include="LabelStudio.Presentation.Views" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\LabelStudio.Barcode\LabelStudio.Barcode.csproj" />
     <ProjectReference Include="..\..\src\LabelStudio.Desktop\LabelStudio.Desktop.csproj" />
     <ProjectReference Include="..\..\src\LabelStudio.Infrastructure\LabelStudio.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\LabelStudio.Presentation\LabelStudio.Presentation.csproj" />
     <ProjectReference Include="..\..\src\LabelStudio.Rendering\LabelStudio.Rendering.csproj" />
   </ItemGroup>
 </Project>

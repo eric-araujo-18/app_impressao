@@ -1,0 +1,34 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        Cores do StockManager no tema escuro: as mesmas chaves de Palette.Light.xaml. Todas as combinações de texto têm contraste mínimo
+        de 4,5:1.
+    -->
+    <SolidColorBrush x:Key="Brush.Window" Color="#11151B" />
+    <SolidColorBrush x:Key="Brush.Surface" Color="#1A2029" />
+    <SolidColorBrush x:Key="Brush.SurfaceAlt" Color="#1F2631" />
+    <SolidColorBrush x:Key="Brush.Hover" Color="#262E3A" />
+    <SolidColorBrush x:Key="Brush.Pressed" Color="#2E3744" />
+    <SolidColorBrush x:Key="Brush.Border" Color="#2D3643" />
+    <SolidColorBrush x:Key="Brush.BorderStrong" Color="#6C7787" />
+    <SolidColorBrush x:Key="Brush.Text" Color="#E6EAF0" />
+    <SolidColorBrush x:Key="Brush.TextMuted" Color="#A6B0BD" />
+    <SolidColorBrush x:Key="Brush.TextFaint" Color="#9AA4B2" />
+    <SolidColorBrush x:Key="Brush.Accent" Color="#5E9DE6" />
+    <SolidColorBrush x:Key="Brush.AccentHover" Color="#7AAFEC" />
+    <SolidColorBrush x:Key="Brush.AccentPressed" Color="#4787D3" />
+    <SolidColorBrush x:Key="Brush.AccentSoft" Color="#183050" />
+    <SolidColorBrush x:Key="Brush.AccentSoftHover" Color="#1E3A5F" />
+    <SolidColorBrush x:Key="Brush.AccentText" Color="#86B6EE" />
+    <SolidColorBrush x:Key="Brush.OnAccent" Color="#06172B" />
+    <SolidColorBrush x:Key="Brush.Sidebar" Color="#0E1A2B" />
+    <SolidColorBrush x:Key="Brush.SidebarHover" Color="#17283E" />
+    <SolidColorBrush x:Key="Brush.SidebarActive" Color="#203550" />
+    <SolidColorBrush x:Key="Brush.SidebarText" Color="#BAC7D7" />
+    <SolidColorBrush x:Key="Brush.SidebarTextActive" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Brush.SidebarAccent" Color="#86B6EE" />
+    <SolidColorBrush x:Key="Brush.Scrim" Color="#B306090E" />
+    <SolidColorBrush x:Key="Brush.ToastSurface" Color="#2E3744" />
+    <SolidColorBrush x:Key="Brush.ToastText" Color="#F3F5F8" />
+    <SolidColorBrush x:Key="Brush.ToastAction" Color="#9CC5F5" />
+</ResourceDictionary>

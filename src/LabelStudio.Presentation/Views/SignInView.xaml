@@ -1,0 +1,53 @@
+<UserControl x:Class="LabelStudio.Presentation.Views.SignInView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:controls="clr-namespace:LabelStudio.Presentation.Controls"
+             xmlns:vm="clr-namespace:LabelStudio.Presentation.ViewModels"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:SignInViewModel}"
+             Background="{DynamicResource Brush.Window}"
+             KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.ControlTabNavigation="Cycle">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+        <Border Style="{StaticResource Card}" Width="440" Padding="32,28" Margin="24" HorizontalAlignment="Center" VerticalAlignment="Center"
+                AutomationProperties.Name="{Binding Heading}">
+            <StackPanel x:Name="Form">
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
+                    <Image Source="{Binding AppIcon, Mode=OneTime}" Width="28" Height="28" RenderOptions.BitmapScalingMode="HighQuality" />
+                    <TextBlock Text="{Binding AppName, Mode=OneTime}" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,0,0" />
+                </StackPanel>
+                <TextBlock Style="{StaticResource Text.Title}" Text="{Binding Heading}" TextWrapping="Wrap" />
+                <TextBlock Style="{StaticResource Text.Muted}" Text="{Binding Explanation}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                <controls:Notice Tone="Warning" Text="{Binding Notice}" Margin="0,14,0,0" />
+
+                <controls:Field Label="Seu nome" Margin="0,16,0,0" Visibility="{Binding IsCreating, Converter={StaticResource Visible}}">
+                    <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="80" />
+                </controls:Field>
+                <controls:Field Label="Nome de usuário" Hint="Usado para entrar: letras sem acento, números, ponto, hífen ou sublinhado." Margin="0,14,0,0"
+                                Visibility="{Binding AsksCredentials, Converter={StaticResource Visible}}">
+                    <TextBox Text="{Binding Login, UpdateSourceTrigger=PropertyChanged}" MaxLength="40" />
+                </controls:Field>
+                <controls:Field Label="Código de recuperação" Margin="0,14,0,0" Visibility="{Binding IsRecovering, Converter={StaticResource Visible}}">
+                    <TextBox Text="{Binding Code, UpdateSourceTrigger=PropertyChanged}" MaxLength="40" FontFamily="{StaticResource Font.Code}" CharacterCasing="Upper" />
+                </controls:Field>
+                <controls:Field Label="{Binding PasswordLabel}" Margin="0,14,0,0" Visibility="{Binding AsksCredentials, Converter={StaticResource Visible}}">
+                    <PasswordBox controls:PasswordInput.Text="{Binding Password}" MaxLength="128" />
+                </controls:Field>
+                <controls:Field Label="Repita a senha" Hint="Pelo menos 6 caracteres." Margin="0,14,0,0" Visibility="{Binding NeedsConfirmation, Converter={StaticResource Visible}}">
+                    <PasswordBox controls:PasswordInput.Text="{Binding Confirmation}" MaxLength="128" />
+                </controls:Field>
+
+                <TextBox Text="{Binding NewCode, Mode=OneWay}" IsReadOnly="True" Margin="0,18,0,0" FontFamily="{StaticResource Font.Code}" FontSize="22"
+                         HorizontalContentAlignment="Center" AutomationProperties.Name="Código de recuperação"
+                         Visibility="{Binding IsShowingCode, Converter={StaticResource Visible}}" />
+
+                <controls:Notice Tone="Danger" Text="{Binding Error}" Margin="0,14,0,0" />
+                <Button Style="{StaticResource Button.Primary}" Content="{Binding SubmitText}" Command="{Binding SubmitCommand}" Margin="0,20,0,0" HorizontalAlignment="Stretch" />
+                <Button Style="{StaticResource Button.Link}" Content="Esqueci a senha do administrador" Command="{Binding RecoverCommand}" Margin="0,10,0,0" HorizontalAlignment="Center"
+                        Visibility="{Binding IsSigningIn, Converter={StaticResource Visible}}" />
+                <Button Style="{StaticResource Button.Link}" Content="Voltar para a entrada" Command="{Binding BackToSignInCommand}" Margin="0,10,0,0" HorizontalAlignment="Center"
+                        Visibility="{Binding IsRecovering, Converter={StaticResource Visible}}" />
+            </StackPanel>
+        </Border>
+    </ScrollViewer>
+</UserControl>

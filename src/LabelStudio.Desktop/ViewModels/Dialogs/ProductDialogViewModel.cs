@@ -22,6 +22,7 @@ public sealed partial class ProductDialogViewModel : DialogViewModel<Product>
         Size = product.Size;
         Color = product.Color;
         Barcode = product.Barcode;
+        Brand = product.Brand;
     }
 
     public override string Title => _product.Id == 0 ? "Novo produto" : "Editar produto";
@@ -49,6 +50,9 @@ public sealed partial class ProductDialogViewModel : DialogViewModel<Product>
     public partial string Barcode { get; set; }
 
     [ObservableProperty]
+    public partial string Brand { get; set; }
+
+    [ObservableProperty]
     public partial string Error { get; private set; } = string.Empty;
 
     [RelayCommand]
@@ -66,6 +70,8 @@ public sealed partial class ProductDialogViewModel : DialogViewModel<Product>
         _product.Size = Size;
         _product.Color = Color;
         _product.Barcode = Barcode;
+        _product.Family ??= new ProductFamily();
+        _product.Family.Brand = Brand;
         var result = await _products.SaveAsync(_product);
         Error = result.ErrorMessage;
         if (result.Succeeded)

@@ -58,6 +58,10 @@ public static class ElementFactory
                 SetText(element, area, 16, bold: true);
                 element.Prefix = "R$ ";
                 break;
+            case ElementKind.WholesalePrice:
+                SetText(element, area, 10, bold: true);
+                element.Prefix = "Atacado R$ ";
+                break;
             case ElementKind.ProductCode:
                 SetText(element, area, 7, bold: false);
                 element.Prefix = "Cód.: ";
@@ -69,6 +73,9 @@ public static class ElementFactory
             case ElementKind.Color:
                 SetText(element, area, 8, bold: false);
                 element.Prefix = "Cor: ";
+                break;
+            case ElementKind.Brand:
+                SetText(element, area, 8, bold: false);
                 break;
             case ElementKind.StaticText:
                 SetText(element, area, 9, bold: false);

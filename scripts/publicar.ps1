@@ -1,6 +1,7 @@
 ﻿<#
 .SYNOPSIS
-    Gera a distribuição do LabelStudio na pasta "artifacts": executável, pacote ZIP, instalador MSI e somas de verificação.
+    Gera a distribuição do LabelStudio e do StockManager na pasta "artifacts": os dois executáveis na mesma pasta, pacote ZIP,
+    instalador MSI e somas de verificação.
 .PARAMETER Versao
     Versão a gerar, como 1.2.0. Sem ela vale a versão de Directory.Build.props.
 .PARAMETER SemTestes
@@ -47,12 +48,17 @@ try {
     New-Item -ItemType Directory -Path $output | Out-Null
 
     if (-not $SemTestes) {
-        Invoke-DotNet 'Testes unitários' @('test', '--project', 'tests/LabelStudio.UnitTests', '-c', 'Release')
-        Invoke-DotNet 'Testes de integração' @('test', '--project', 'tests/LabelStudio.IntegrationTests', '-c', 'Release')
+        foreach ($suite in 'LabelStudio.UnitTests', 'StockManager.UnitTests', 'LabelStudio.IntegrationTests', 'StockManager.IntegrationTests') {
+            Invoke-DotNet "Testes: $suite" @('test', '--project', "tests/$suite", '-c', 'Release')
+        }
     }
 
-    Invoke-DotNet "Publicação da versão $Versao" @(
-        'publish', 'src/LabelStudio.Desktop', '-p:PublishProfile=win-x64', "-p:Version=$Versao", '-o', $program, '--nologo')
+    # Os dois na mesma pasta: o StockManager chama o LabelStudio que estiver ao seu lado, e vice-versa.
+    foreach ($app in 'LabelStudio', 'StockManager') {
+        Invoke-DotNet "Publicação do $app $Versao" @(
+            'publish', "src/$app.Desktop", '-p:PublishProfile=win-x64', "-p:Version=$Versao", '-o', $program, '--nologo')
+    }
+
     Copy-Item 'installer/LEIA-ME.txt' $program
 
     Write-Host '==> Pacote ZIP' -ForegroundColor Cyan

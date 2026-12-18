@@ -1,0 +1,256 @@
+# StockManager: guia de uso
+
+O StockManager cuida de produtos, estoque, clientes e do registro das vendas da loja. Ele vem junto com o LabelStudio, que imprime as
+etiquetas, e os dois usam os mesmos dados: um produto cadastrado em um aparece no outro.
+
+O StockManager **registra** como cada venda foi paga. Ele não cobra, não gera PIX nem boleto, não passa cartão e não emite nota fiscal.
+
+- [A janela](#a-janela)
+- [Primeiro acesso](#primeiro-acesso)
+- [Funcionários e permissões](#funcionários-e-permissões)
+- [Produtos e estoque](#produtos-e-estoque)
+- [Etiquetas](#etiquetas)
+- [Vendas](#vendas)
+- [Clientes](#clientes)
+- [Início e consultas](#início-e-consultas)
+- [Planilhas](#planilhas)
+- [Cópias de segurança](#cópias-de-segurança)
+- [Atalhos de teclado](#atalhos-de-teclado)
+- [O que ele não faz](#o-que-ele-não-faz)
+
+## A janela
+
+A barra do alto tem os módulos na ordem do sistema em planilha que a loja usava: **Início**, **Produtos**, **Vendas**, **Clientes**,
+**Consultas**, **Etiquetas** e **Ajustes**. <kbd>Alt</kbd>+<kbd>1</kbd> a <kbd>Alt</kbd>+<kbd>7</kbd> abrem cada um. Os módulos com
+mais de uma tela mostram abas logo abaixo:
+
+| Módulo | Abas |
+| --- | --- |
+| Produtos | Produtos e, se a loja organizar os produtos em categorias, Categorias |
+| Vendas | Nova venda e Vendas realizadas |
+| Consultas | Estoque atual, Entradas e saídas e Relatórios |
+| Ajustes | Configurações, Usuários, Cópias de segurança e Importar e exportar |
+
+Cada módulo volta à última aba usada. Uma aba que a pessoa não tem permissão para usar não aparece. À direita, no alto, ficam o nome
+de quem está usando, que abre o menu do usuário, e os botões **Bloquear** e **Sair**.
+
+As cores seguem o tema do Windows. Para deixar sempre claro ou sempre escuro, use **Tema** em **Ajustes > Configurações**.
+
+## Primeiro acesso
+
+1. Abra o **StockManager** pelo atalho na área de trabalho ou no menu Iniciar.
+2. Crie o administrador da loja: nome, usuário e senha. A senha tem pelo menos 6 caracteres e não pode ser igual ao usuário.
+3. Anote o **código de recuperação** que aparece em seguida e guarde-o longe do computador. Com ele, o administrador troca a
+   senha esquecida. Cada código vale uma vez, e um novo é mostrado depois do uso.
+4. Abra **Ajustes > Configurações** e preencha os dados da loja. O nome é o mesmo das etiquetas e do comprovante, e o logotipo sai
+   no cabeçalho dos relatórios.
+
+Enquanto o StockManager não tiver usuários, o LabelStudio funciona como sempre. Depois do primeiro usuário, o LabelStudio continua
+abrindo e imprimindo sem senha, mas pede autorização para alterar produtos, fazer ou restaurar cópias e mudar a pasta de dados.
+
+## Funcionários e permissões
+
+Em **Ajustes > Usuários**, ou em **Usuários e permissões** no menu do usuário, clique em **Novo usuário**.
+
+| Quem | O que pode |
+| --- | --- |
+| Administrador | Tudo, inclusive configurações, usuários, restauração de cópias e mudança da pasta de dados |
+| Funcionário, desde o início | Registrar vendas e recebimentos, entradas de estoque, cadastrar clientes e fazer cópias de segurança |
+| Funcionário, se a loja liberar | Ver custos e margens, alterar produtos e categorias, desativar e excluir produtos, saídas e ajustes de estoque, devoluções e cancelamentos, descontos acima do limite, excluir clientes, relatórios, importar e exportar |
+
+Marque o que liberar e clique em **Salvar permissões**. Quando alguém tenta algo que não pode, a tela pede o usuário e a senha de quem
+pode. A autorização vale só para aquela ação e fica registrada com os dois nomes, por exemplo "Davi, autorizado por Carla".
+
+O funcionário que não pode ver custos não vê a coluna Compra nem os campos de compra e de lucro em Produtos.
+
+O StockManager bloqueia a janela parada depois de 30 minutos; o tempo é escolhido em **Ajustes > Usuários**. Quem volta digita a
+senha e encontra tudo como deixou. Se entrar outra pessoa, as janelas abertas são fechadas sem salvar.
+
+Usuários não são excluídos, só desativados, para que o histórico continue com os nomes.
+
+## Produtos e estoque
+
+A tela **Produtos** tem a lista no alto e o formulário embaixo, como no sistema em planilha.
+
+**Procurar.** Digite parte do nome, o código ou o código de barras, ou passe o produto no leitor. Os filtros ao lado separam por
+marca, fornecedor, situação (ativos ou desativados) e estoque (com estoque, abaixo do mínimo ou sem estoque). Clicar em um produto
+da lista mostra os dados dele no formulário.
+
+**Cadastrar.**
+
+1. Clique em **Novo** (<kbd>Ctrl</kbd>+<kbd>N</kbd>). O cursor vai para o código de barras.
+2. Leia o código de barras da etiqueta do fornecedor ou deixe em branco: se a loja gera códigos, o programa cria um.
+3. Preencha nome, unidade, marca, fornecedor e os valores:
+   - **Compra (R$)** e **% de lucro**: digitar a porcentagem calcula o varejo, e digitar o varejo mostra a porcentagem;
+   - **Varejo (R$)**: o preço de etiqueta;
+   - **Atacado (R$)** e **Atacado a partir de**: com uma quantidade, o preço de atacado vale sozinho no caixa a partir dela; sem
+     quantidade, quem está no caixa escolhe quando usar o atacado.
+4. Em **Estoque inicial**, digite quantas peças chegaram e, se quiser, o **Nº da nota fiscal**. A conta "estoque atual + compras =
+   estoque final" aparece ao lado.
+5. Clique em **Cadastrar**.
+
+Para cadastrar vários produtos parecidos, marque **Não limpar campos**: depois de cadastrar, o formulário continua preenchido, menos
+o código de barras, pronto para o próximo.
+
+**Alterar.** Escolha o produto na lista, mude o que precisar e clique em **Alterar**. O campo **Compras** soma ao estoque o que chegou,
+com o número da nota fiscal. Para tirar peças, marque **Retirar**. Se o formulário tiver alterações sem gravar, ele avisa antes de
+trocar de produto. Se o produto for alterado em outra janela ou no LabelStudio enquanto você digita, o formulário avisa em vez de
+gravar por cima: clique em **Novo** e escolha o produto de novo.
+
+**Excluir.** Marque os produtos na lista e clique em **Excluir**. Um produto que já foi vendido ou movimentado não some: ele é
+desativado, para que o histórico continue. Desativar e reativar ficam em **Mais ações**.
+
+**Tamanhos e cores.** Para roupas com grade, clique em **Tamanhos, cores e foto…**. Na janela do cadastro completo:
+
+- marque **Este produto tem tamanhos ou cores**, digite os tamanhos e as cores separados por vírgula e clique em
+  **Gerar combinações**. Cada combinação tem código, código de barras e estoque próprios;
+- preço, compra e estoque mínimo valem para todas. Para mudar o preço de uma delas, preencha o preço na linha dela;
+- ali também ficam a foto, a promoção e, se a loja usar, a categoria.
+
+Em um produto com grade, o formulário mostra o estoque somado de todos os tamanhos e cores, e a compra é registrada em **Entrada de
+estoque…**, com a quantidade de cada um.
+
+**Mais ações.** Registrar entrada, saída ou ajuste de saldo, ver as movimentações, duplicar e desativar. O mesmo menu aparece com o
+botão direito na lista. O ajuste é para quando a contagem não bate: você informa quanto há, e o programa registra a diferença.
+
+**Categorias.** São opcionais. Para usá-las, marque **Organizar os produtos em categorias** em **Ajustes > Configurações**: aparecem
+a aba Categorias, o filtro e a coluna.
+
+**Acompanhar.** Em **Consultas**, a aba **Estoque atual** mostra o saldo de cada tamanho e cor e destaca o que está abaixo do mínimo
+ou zerado. A aba **Entradas e saídas** mostra cada compra, saída, venda, devolução e ajuste, com o número da nota fiscal, o saldo
+depois dele e quem fez. Nenhuma movimentação é apagada: um erro se corrige com outra movimentação.
+
+## Etiquetas
+
+O módulo **Etiquetas** monta a lista do que imprimir. O LabelStudio imprime, com os modelos e as impressoras dele.
+
+1. Leia o código de barras ou pesquise o produto, digite quantas etiquetas e tecle <kbd>Enter</kbd>. Em **Produtos** e em
+   **Estoque atual**, o botão **Etiquetas** traz para a lista os produtos marcados.
+2. Confira as quantidades. **Uma de cada** e **Igual ao estoque** preenchem tudo de uma vez. Cada linha aceita até 2.000 etiquetas.
+3. Se quiser, marque **Sem o preço de varejo**, **Sem o preço de atacado** ou **Usar o preço promocional**.
+4. Clique em **Imprimir no LabelStudio** (<kbd>F2</kbd>). Ele abre com as etiquetas preenchidas: escolha o modelo, a folha ou o
+   rolo, confira na visualização e imprima.
+
+A lista enviada sai da tela. Para mandar de novo ou corrigir, clique em **Recuperar a lista** no aviso que aparece. Se o LabelStudio
+estiver com uma janela aberta, o pedido espera: termine o que estava fazendo e clique em **Receber**.
+
+Os modelos de etiqueta podem ter o campo **Preço de atacado**. Para criar ou mudar modelos, use **Abrir o LabelStudio sem enviar a
+lista**.
+
+## Vendas
+
+**Registrar.** Abra **Vendas > Nova venda**, que funciona como o caixa. Também há o botão **Nova venda** no Início, em Vendas realizadas
+e na ficha do cliente.
+
+1. Leia o código de barras ou pesquise o produto e tecle <kbd>Enter</kbd>. Para várias peças iguais, digite a **Quantidade** antes.
+2. Marque **Atacado** para vender pelo preço de atacado. Sem marcar, ele vale sozinho a partir da quantidade do cadastro.
+3. Para pôr o nome do cliente na venda, clique em **Cliente** (<kbd>F3</kbd>). Sem cliente, a venda fica como "Consumidor não
+   identificado".
+4. Clique em **Finalizar** (<kbd>F2</kbd>). Na janela **Finalizar venda**:
+   - escolha a forma de pagamento;
+   - no dinheiro, digite o **Valor entregue pelo cliente** para ver o **Troco**;
+   - no cartão de crédito, escolha as **Parcelas**; no boleto, o **Vencimento**;
+   - para pagar com mais de uma forma, clique em **Dividir o pagamento em mais de uma forma**. Cada forma tem o valor e o quanto já
+     foi recebido; o que faltar fica para receber depois;
+   - o **Desconto na venda** pode ser em porcentagem ou em reais. Acima do limite da loja (10%, se não for mudado em
+     Configurações), a venda pede a autorização de quem pode conceder.
+5. Clique em **Concluir venda**. O estoque baixa na hora.
+
+A janela **Venda N concluída** mostra o total e o troco. **Imprimir comprovante** imprime pela janela de impressão do Windows, em
+qualquer impressora ou em PDF. O comprovante é um documento sem valor fiscal. **Nova venda** começa outra. Depois, **Imprimir o
+comprovante**, na tela do caixa, imprime de novo o da última venda. O papel (bobina de 80 mm, bobina de 58 mm ou folha A4) e a
+mensagem no fim do comprovante são escolhidos em **Ajustes > Configurações**.
+
+Formas aceitas: PIX, dinheiro, cartão de crédito e de débito, boleto, transferência e depósito, além de outras. Nas que não são
+cartão nem dinheiro, há um campo para o identificador, como o do PIX. De cartão, só a forma e, no crédito, as parcelas são anotadas:
+o número do cartão nunca é pedido nem guardado.
+
+**Receber o que ficou pendente.** Abra a venda ou a ficha do cliente e use o recebimento na linha do pagamento.
+
+**Devolução, cancelamento e comprovante.** Em **Vendas > Vendas realizadas**, selecione a venda:
+
+- **Registrar devolução**: escolha os itens e as quantidades e informe o motivo. Os itens voltam ao estoque. Os marcados como
+  avariados voltam e saem em seguida como avaria, para não serem vendidos de novo.
+- **Cancelar venda**: informe a justificativa. O que não foi devolvido volta ao estoque.
+- **Comprovante**: imprime de novo o comprovante da venda.
+
+Vendas nunca são apagadas. Uma venda cancelada continua na lista, com o motivo e quem autorizou.
+
+## Clientes
+
+Cadastre só o que a loja precisa: o nome basta. CPF e CNPJ são conferidos pelos dígitos verificadores, e o mesmo documento não é
+cadastrado duas vezes. A **Ficha** mostra as compras, o total comprado e o que falta receber.
+
+Se um cliente pedir para ter os dados apagados, selecione-o e clique em **Excluir**. Sem compras, o cadastro some. Com compras, os
+dados pessoais são apagados e as vendas ficam como "Cliente removido". Isso não pode ser desfeito.
+
+## Início e consultas
+
+O **Início** mostra os produtos, o que está abaixo do mínimo e sem estoque e os clientes. Para quem pode ver relatórios, mostra
+também as vendas do dia e do mês, os descontos, o que falta receber e os mais vendidos do mês.
+
+Em **Consultas > Relatórios** há doze relatórios:
+
+| Grupo | Relatórios |
+| --- | --- |
+| Vendas | Vendas por dia, por produto, por cliente e por modalidade; mais vendidos; menos vendidos; descontos; recebidas e pendentes |
+| Estoque | Posição de estoque; abaixo do mínimo; produtos parados; movimentações |
+
+Escolha o período e, se a loja usar categorias, a categoria. **Exportar…** grava uma planilha, e **Imprimir…** usa a janela de
+impressão do Windows, por onde também sai em PDF. Custos e margens só aparecem para quem pode vê-los e são estimativas, sem valor
+contábil ou fiscal.
+
+## Planilhas
+
+Em **Ajustes > Importar e exportar**:
+
+- **Exportar…** grava produtos, categorias, clientes e estoque, ou, para um período, vendas, itens vendidos, pagamentos e
+  movimentações. As planilhas abrem no Excel e no LibreOffice.
+- **Importar…** produtos, categorias ou clientes:
+  1. Use **Baixar o modelo…** ou uma planilha sua: as colunas são associadas pelo nome e podem ser trocadas. A planilha de estoque
+     do sistema antigo da loja é reconhecida como está: código de barras, nome do produto, marca, fornecedor, estoque, unidade,
+     valores de compra, varejo e atacado, quantidade para atacado, estoque mínimo e outras informações. As colunas de totais e de
+     situação ficam de fora, porque o programa calcula esses valores.
+  2. Escolha se quer incluir os novos, atualizar os cadastrados ou os dois.
+  3. Confira a prévia, que mostra linha a linha o que é novo, o que muda e o que tem erro.
+  4. Clique em **Importar**. Nada é gravado enquanto houver erro, e uma importação vale inteira ou não vale.
+
+Uma planilha exportada de produtos pode voltar pela importação; se nada mudou, a prévia diz que não há nada para gravar.
+
+## Cópias de segurança
+
+Em **Ajustes > Cópias de segurança**:
+
+- **Fazer uma cópia agora…** grava todos os dados em um arquivo `.lsbackup` e confere a cópia logo depois. Prefira um pen drive ou
+  uma pasta sincronizada com a nuvem.
+- As **cópias automáticas** saem uma vez por dia, ou por semana, enquanto o StockManager estiver aberto. As 15 mais recentes são
+  mantidas, se você não mudar.
+- **Restaurar uma cópia…** é só para administradores. Feche o LabelStudio antes. Os dados atuais são guardados em "Cópias de
+  segurança" antes da troca, e o StockManager reinicia com os dados da cópia.
+
+Os dados ficam no próprio computador, em `%LOCALAPPDATA%\LabelStudio`. Não coloque essa pasta em uma pasta de rede: o banco de dados
+não foi feito para ser usado por vários computadores ao mesmo tempo e pode ser danificado. Atualizar o programa não apaga nem troca
+esses dados.
+
+## Atalhos de teclado
+
+| Tecla | O que faz |
+| --- | --- |
+| <kbd>Alt</kbd>+<kbd>1</kbd> a <kbd>Alt</kbd>+<kbd>7</kbd> | Abre um módulo, na ordem da barra do alto |
+| <kbd>Ctrl</kbd>+<kbd>N</kbd> | Novo cadastro; em Produtos, limpa o formulário para um produto novo |
+| <kbd>Ctrl</kbd>+<kbd>F</kbd> | Pesquisar |
+| <kbd>Enter</kbd> | Abrir o registro selecionado, confirmar a janela aberta ou, no caixa e em Etiquetas, acrescentar o produto |
+| <kbd>F2</kbd> | No caixa, finalizar a venda; em Etiquetas, imprimir no LabelStudio |
+| <kbd>F3</kbd> | No caixa, escolher o cliente |
+| <kbd>Delete</kbd> | Excluir; no caixa e em Etiquetas, tirar da lista o item marcado |
+| <kbd>Esc</kbd> | Fechar a janela aberta |
+| <kbd>F5</kbd> | Atualizar os dados |
+| <kbd>F1</kbd> | Mostrar todos os atalhos |
+
+## O que ele não faz
+
+- Não processa pagamentos: não se liga a bancos, maquininhas ou gateways, não gera PIX nem boleto e não guarda dados de cartão.
+- Não emite nota fiscal nem faz escrituração. O comprovante não tem valor fiscal, e custos e margens são estimativas.
+- Não é um sistema para vários computadores. Ele foi feito para um computador da loja, com os dois aplicativos no mesmo computador.
+- As senhas controlam quem faz o quê na loja; não protegem o arquivo de dados. Quem usa a conta do Windows consegue copiar o banco.
+  Para proteger o arquivo, use contas do Windows separadas e a criptografia de disco do Windows.

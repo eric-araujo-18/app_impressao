@@ -61,6 +61,7 @@ public static class AutoArranger
         var rows = new List<Row>();
         AddEach(ElementKind.StaticText, new RowRule(1.3, 0.2));
         AddEach(ElementKind.StoreName, new RowRule(1, 0.13));
+        AddEach(ElementKind.Brand, new RowRule(0.9, 0.11));
         AddEach(ElementKind.Line, new RowRule(0, 1));
         AddEach(ElementKind.ProductName, new RowRule(1.7, 0.24));
 
@@ -72,6 +73,7 @@ public static class AutoArranger
         }
 
         AddEach(ElementKind.Price, new RowRule(2.2, 0.28));
+        AddEach(ElementKind.WholesalePrice, new RowRule(1.3, 0.17));
         AddEach(ElementKind.Barcode, new RowRule(3.2, 0.42));
         AddEach(ElementKind.ProductCode, new RowRule(0.9, 0.09));
         return rows;

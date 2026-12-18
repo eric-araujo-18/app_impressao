@@ -2,7 +2,8 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
   <!-- Instala para o usuário atual, sem pedir senha de administrador. Os dados ficam em %LOCALAPPDATA%\LabelStudio, fora da
        pasta do programa, e não são tocados ao atualizar nem ao remover. O UpgradeCode identifica o produto entre versões e
-       nunca pode mudar. -->
+       nunca pode mudar. Desde a versão 1.1.0 o pacote traz também o StockManager, na mesma pasta: é ali que um aplicativo
+       encontra o outro, e os dois usam o mesmo banco de dados. -->
   <Package Name="LabelStudio"
            Manufacturer="LabelStudio"
            Version="!(bind.FileVersion.LabelStudioExe)"
@@ -11,7 +12,7 @@
            Codepage="1252"
            Scope="perUser"
            InstallerVersion="500">
-    <SummaryInformation Description="Criação e impressão de etiquetas comerciais" Codepage="1252" />
+    <SummaryInformation Description="Etiquetas comerciais, produtos, estoque, clientes e registro de vendas" Codepage="1252" />
     <MajorUpgrade AllowSameVersionUpgrades="yes"
                   DowngradeErrorMessage="Uma versão mais nova do LabelStudio já está instalada. Remova-a antes de instalar esta." />
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
@@ -19,7 +20,7 @@
     <Icon Id="LabelStudio.ico" SourceFile="..\src\LabelStudio.Desktop\Resources\LabelStudio.ico" />
     <Property Id="ARPPRODUCTICON" Value="LabelStudio.ico" />
 
-    <Feature Id="Main" Title="LabelStudio">
+    <Feature Id="Main" Title="LabelStudio e StockManager">
       <ComponentGroupRef Id="Program" />
     </Feature>
 
@@ -57,6 +58,14 @@
                   Description="Criar e imprimir etiquetas" WorkingDirectory="INSTALLFOLDER" />
         <RegistryValue Root="HKCU" Key="Software\LabelStudio\Setup" Name="Program" Type="integer" Value="1" KeyPath="yes" />
         <RemoveFolder Id="RemoveInstallFolder" Directory="INSTALLFOLDER" On="uninstall" />
+      </Component>
+      <Component Id="StockManager" Directory="INSTALLFOLDER" Guid="EEB8F8CF-43FE-4F0D-B379-4E2CD14FDEFE">
+        <File Id="StockManagerExe" Source="$(PublishDir)\StockManager.exe" />
+        <Shortcut Id="StockManagerMenuShortcut" Directory="ProgramMenuFolder" Name="StockManager" Target="[#StockManagerExe]"
+                  Description="Produtos, estoque, clientes e vendas" WorkingDirectory="INSTALLFOLDER" />
+        <Shortcut Id="StockManagerDesktopShortcut" Directory="DesktopFolder" Name="StockManager" Target="[#StockManagerExe]"
+                  Description="Produtos, estoque, clientes e vendas" WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue Root="HKCU" Key="Software\LabelStudio\Setup" Name="StockManager" Type="integer" Value="1" KeyPath="yes" />
       </Component>
       <Component Id="Licenses" Directory="LicensesFolder" Guid="C1E5A3A4-6C2E-4A55-9B77-2E9C5B8E4D20">
         <File Id="LicenseApp" Source="$(PublishDir)\Licenças\LabelStudio.txt" />

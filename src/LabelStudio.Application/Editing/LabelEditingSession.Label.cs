@@ -142,6 +142,29 @@ public sealed partial class LabelEditingSession
         });
     }
 
+    /// <summary>
+    /// Troca todas as etiquetas pelas recebidas, uma por item, mantendo o desenho e a loja: imprime exatamente o que foi pedido, mesmo
+    /// quando é uma só.
+    /// </summary>
+    public void ReplaceContents(IReadOnlyList<LabelContent> contents)
+    {
+        ArgumentNullException.ThrowIfNull(contents);
+        if (contents.Count == 0)
+        {
+            return;
+        }
+
+        var storeName = ActiveContent.StoreName;
+        var composition = Document.Composition with { ContentMode = ContentMode.Individual };
+        ActiveContentIndex = 0;
+        Commit(Document with
+        {
+            Composition = composition,
+            Contents = ArrangeContents(
+                [.. contents.Take(LabelDocumentValidator.MaxContents).Select(content => content with { StoreName = storeName })], composition),
+        });
+    }
+
     public void AddEmptyContent()
     {
         var storeName = ActiveContent.StoreName;

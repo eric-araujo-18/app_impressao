@@ -1,8 +1,13 @@
-﻿LabelStudio - criação e impressão de etiquetas
+﻿LabelStudio e StockManager
+
+LabelStudio.exe cria e imprime etiquetas comerciais.
+StockManager.exe cuida de produtos, estoque, clientes e do registro das vendas, e pede as etiquetas ao LabelStudio.
+Os dois usam os mesmos dados e precisam ficar juntos, na mesma pasta.
 
 COMO USAR ESTA VERSÃO SEM INSTALAÇÃO
-1. Extraia a pasta inteira do arquivo ZIP para onde quiser (Documentos, pen drive, pasta da rede).
-2. Abra LabelStudio.exe. Não é preciso instalar o .NET nem ter internet.
+1. Extraia a pasta inteira do arquivo ZIP para uma pasta deste computador, como Documentos.
+2. Abra LabelStudio.exe ou StockManager.exe. Não é preciso instalar o .NET nem ter internet.
+3. Na primeira abertura, o StockManager pede para criar o administrador da loja e mostra um código de recuperação. Anote-o.
 
 Se o Windows mostrar "O Windows protegeu o computador", clique em "Mais informações" e em "Executar assim mesmo". O aviso aparece
 porque o programa ainda não tem assinatura digital. Confira antes se o arquivo veio da página oficial do projeto.
@@ -12,9 +17,13 @@ Instale primeiro o driver da Elgin e confira se a impressora aparece no Windows.
 a seleciona sozinho. Sem impressora, o programa funciona com o simulador, que grava as etiquetas em arquivos.
 
 ONDE FICAM OS SEUS DADOS
-Produtos, modelos, histórico e configurações ficam em %LOCALAPPDATA%\LabelStudio, fora da pasta do programa.
-Para atualizar, substitua LabelStudio.exe pelo novo: os dados continuam lá.
-Em Configurações você pode mudar essa pasta e criar cópias de segurança.
+Produtos, estoque, vendas, clientes, modelos, histórico e configurações ficam em %LOCALAPPDATA%\LabelStudio, fora da pasta do
+programa. Para atualizar, feche os dois aplicativos e substitua LabelStudio.exe e StockManager.exe pelos novos: os dados continuam lá.
+Faça cópias de segurança pelo StockManager, em "Cópias de segurança", de preferência em um pen drive.
+Não use uma pasta de rede para os dados: eles foram feitos para um só computador.
+
+O StockManager só registra como cada venda foi paga. Ele não cobra, não gera PIX nem boleto, não passa cartão e não emite nota
+fiscal.
 
 LICENÇA
 MIT. Veja a pasta Licenças.

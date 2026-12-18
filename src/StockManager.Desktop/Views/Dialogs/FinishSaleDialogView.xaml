@@ -1,0 +1,196 @@
+<UserControl x:Class="StockManager.Desktop.Views.Dialogs.FinishSaleDialogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:ui="clr-namespace:LabelStudio.Presentation.Controls;assembly=LabelStudio.Presentation"
+             xmlns:entities="clr-namespace:LabelStudio.Domain.Entities;assembly=LabelStudio.Domain"
+             xmlns:controls="clr-namespace:StockManager.Desktop.Controls"
+             xmlns:vm="clr-namespace:StockManager.Desktop.ViewModels.Dialogs"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:FinishSaleDialogViewModel}">
+    <UserControl.Resources>
+        <!-- Forma de pagamento: botões grandes, um marcado. -->
+        <Style x:Key="MethodItem" TargetType="ListBoxItem">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisual}" />
+            <Setter Property="Margin" Value="0,0,8,8" />
+            <Setter Property="Padding" Value="14,9" />
+            <Setter Property="MinWidth" Value="96" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Root" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.BorderStrong}" BorderThickness="1"
+                                CornerRadius="{StaticResource Radius.Medium}" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Root" Property="Background" Value="{DynamicResource Brush.Hover}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Root" Property="Background" Value="{DynamicResource Brush.AccentSoft}" />
+                                <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                                <Setter TargetName="Root" Property="BorderThickness" Value="2" />
+                                <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+    <DockPanel Margin="24,0,24,20">
+        <StackPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+            <ItemsControl ItemsSource="{Binding Issues}" ItemTemplate="{StaticResource IssueTemplate}" Focusable="False" AutomationProperties.Name="Problemas encontrados" AutomationProperties.LiveSetting="Assertive" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,4,0,0">
+                <Button Content="Voltar à venda" Command="{Binding CancelCommand}" MinWidth="110" ToolTip="Esc" />
+                <Button Style="{StaticResource Button.Primary}" Content="Concluir venda" ui:Ui.Glyph="&#xE73E;" Command="{Binding SaveCommand}" MinWidth="150" Margin="8,0,0,0" ToolTip="Enter" />
+            </StackPanel>
+        </StackPanel>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition Width="28" />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+
+            <!-- Total e desconto -->
+            <StackPanel>
+                <TextBlock Style="{StaticResource Text.Caption}" Text="Cliente" />
+                <TextBlock Style="{StaticResource Text.Body}" FontWeight="SemiBold" Text="{Binding CustomerText, Mode=OneTime}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+
+                <Grid Margin="0,14,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition />
+                        <RowDefinition />
+                    </Grid.RowDefinitions>
+                    <TextBlock Style="{StaticResource Text.Muted}" Text="{Binding ItemsText, Mode=OneTime, StringFormat='Subtotal ({0})'}" />
+                    <TextBlock Grid.Column="1" Style="{StaticResource Text.Body}" Text="{Binding SubtotalText}" />
+                    <TextBlock Grid.Row="1" Style="{StaticResource Text.Muted}" Text="Atacado e promoções" Margin="0,4,0,0" Visibility="{Binding SavingsText, Converter={StaticResource Visible}}" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource Text.Body}" Text="{Binding SavingsText}" Margin="0,4,0,0" Visibility="{Binding SavingsText, Converter={StaticResource Visible}}" />
+                </Grid>
+
+                <ui:Field Label="Desconto na venda" Margin="0,14,0,0">
+                    <DockPanel>
+                        <ComboBox DockPanel.Dock="Right" Width="64" ItemsSource="{Binding Source={x:Static vm:FinishSaleDialogViewModel.DiscountTypes}, Mode=OneTime}" SelectedItem="{Binding DiscountType}"
+                                  AutomationProperties.Name="Tipo do desconto" Margin="6,0,0,0" />
+                        <ui:DecimalBox Value="{Binding DiscountValue}" ui:Ui.Watermark="0" AutomationProperties.Name="Desconto na venda" />
+                    </DockPanel>
+                </ui:Field>
+                <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding LimitText, Mode=OneTime}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                <ui:Notice Tone="Warning" Text="{Binding DiscountWarning}" Margin="0,8,0,0" />
+
+                <Border Background="{DynamicResource Brush.AccentSoft}" CornerRadius="{StaticResource Radius.Medium}" Padding="16,12" Margin="0,16,0,0">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" HorizontalAlignment="Right">
+                            <TextBlock Text="{Binding TotalText}" FontSize="28" FontWeight="SemiBold" Foreground="{DynamicResource Brush.AccentText}" HorizontalAlignment="Right"
+                                       AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="{Binding TotalText, StringFormat='Total a pagar, {0}'}" />
+                            <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding DiscountText, StringFormat='Desconto: {0}'}" HorizontalAlignment="Right"
+                                       Visibility="{Binding DiscountText, Converter={StaticResource Visible}}" />
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Text.Subtitle}" Text="Total a pagar" VerticalAlignment="Center" />
+                    </DockPanel>
+                </Border>
+
+                <ui:Field Label="Observações" Margin="0,16,0,0">
+                    <TextBox Style="{StaticResource TextBox.Multiline}" Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" MaxLength="{x:Static entities:Sale.NotesMaxLength}" ui:Ui.Watermark="Opcional" MinHeight="56" />
+                </ui:Field>
+            </StackPanel>
+
+            <!-- Pagamento -->
+            <StackPanel Grid.Column="2">
+                <TextBlock Style="{StaticResource Text.Section}" Text="Forma de pagamento" />
+                <TextBlock Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,2,0,10"
+                           Text="O pagamento acontece fora do StockManager: aqui você só registra como o cliente pagou. Nunca anote número de cartão." />
+                <ui:Notice Tone="Warning" Text="Nenhuma forma de pagamento está aceita em Ajustes > Configurações." Margin="0,0,0,8"
+                           Visibility="{Binding HasMethods, Converter={StaticResource Visible}, ConverterParameter=not}" />
+
+                <!-- Uma forma só -->
+                <StackPanel DataContext="{Binding Payment}" Visibility="{Binding DataContext.IsSplit, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource Visible}, ConverterParameter=not}"
+                            d:DataContext="{d:DesignInstance vm:PaymentLineViewModel}">
+                    <ListBox ItemsSource="{Binding Methods}" SelectedItem="{Binding Method}" DisplayMemberPath="Name" ItemContainerStyle="{StaticResource MethodItem}"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Forma de pagamento" ui:Ui.FocusOnLoad="True">
+                        <ListBox.Template>
+                            <ControlTemplate TargetType="ListBox">
+                                <ItemsPresenter />
+                            </ControlTemplate>
+                        </ListBox.Template>
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                    </ListBox>
+                    <ui:Field Label="Valor entregue pelo cliente" Hint="Deixe como está se ele pagou o valor exato." Margin="0,6,0,0" Visibility="{Binding IsCash, Converter={StaticResource Visible}}">
+                        <ui:DecimalBox Value="{Binding Received}" IsMoney="True" AutomationProperties.Name="Valor entregue pelo cliente" />
+                    </ui:Field>
+                    <ui:Field Label="Parcelas" Margin="0,6,0,0" Visibility="{Binding IsCredit, Converter={StaticResource Visible}}">
+                        <ComboBox ItemsSource="{Binding Source={x:Static vm:PaymentLineViewModel.InstallmentChoices}, Mode=OneTime}" SelectedItem="{Binding Installments}" />
+                    </ui:Field>
+                    <ui:Field Label="Vencimento" Margin="0,6,0,0" Visibility="{Binding IsBankSlip, Converter={StaticResource Visible}}">
+                        <ui:DateBox Date="{Binding DueDate}" />
+                    </ui:Field>
+                    <ui:Field Label="{Binding ReferenceLabel}" Hint="Opcional." Margin="0,6,0,0" Visibility="{Binding HasReference, Converter={StaticResource Visible}}">
+                        <TextBox Text="{Binding Reference, UpdateSourceTrigger=PropertyChanged}" MaxLength="{x:Static entities:SalePayment.ReferenceMaxLength}" />
+                    </ui:Field>
+                </StackPanel>
+
+                <!-- Mais de uma forma -->
+                <ItemsControl ItemsSource="{Binding Payments}" Focusable="False" AutomationProperties.Name="Formas de pagamento" Visibility="{Binding IsSplit, Converter={StaticResource Visible}}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:PaymentLineViewModel}">
+                            <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="{StaticResource Radius.Medium}" Padding="10" Margin="0,0,0,8">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource Button.Icon.Small}" ui:Ui.Glyph="&#xE74D;" ToolTip="Tirar esta forma de pagamento" Margin="6,0,0,0"
+                                                AutomationProperties.Name="{Binding Method.Name, StringFormat='Tirar o pagamento em {0}'}"
+                                                Command="{Binding DataContext.RemovePaymentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                        <ComboBox ItemsSource="{Binding Methods}" SelectedItem="{Binding Method}" AutomationProperties.Name="Forma de pagamento" />
+                                    </DockPanel>
+                                    <controls:FormRow Margin="0,8,0,0">
+                                        <ui:Field Label="Valor">
+                                            <ui:DecimalBox Value="{Binding Amount}" IsMoney="True" />
+                                        </ui:Field>
+                                        <ui:Field Label="{Binding ReceivedLabel}">
+                                            <ui:DecimalBox Value="{Binding Received}" IsMoney="True" />
+                                        </ui:Field>
+                                    </controls:FormRow>
+                                    <ui:Field Label="Parcelas" Margin="0,8,0,0" Visibility="{Binding IsCredit, Converter={StaticResource Visible}}">
+                                        <ComboBox ItemsSource="{Binding Source={x:Static vm:PaymentLineViewModel.InstallmentChoices}, Mode=OneTime}" SelectedItem="{Binding Installments}" />
+                                    </ui:Field>
+                                    <ui:Field Label="Vencimento" Margin="0,8,0,0" Visibility="{Binding IsBankSlip, Converter={StaticResource Visible}}">
+                                        <ui:DateBox Date="{Binding DueDate}" />
+                                    </ui:Field>
+                                    <ui:Field Label="{Binding ReferenceLabel}" Hint="Opcional." Margin="0,8,0,0" Visibility="{Binding HasReference, Converter={StaticResource Visible}}">
+                                        <TextBox Text="{Binding Reference, UpdateSourceTrigger=PropertyChanged}" MaxLength="{x:Static entities:SalePayment.ReferenceMaxLength}" />
+                                    </ui:Field>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Style="{StaticResource Button.Link}" Content="Dividir o pagamento em mais de uma forma" Command="{Binding AddPaymentCommand}" HorizontalAlignment="Left" Margin="0,4,0,0"
+                        Visibility="{Binding HasMethods, Converter={StaticResource Visible}}" />
+                <TextBlock Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.WarningText}" Text="{Binding BalanceText}" TextWrapping="Wrap" Margin="0,8,0,0"
+                           AutomationProperties.LiveSetting="Polite" Visibility="{Binding BalanceText, Converter={StaticResource Visible}}" />
+
+                <Border Background="{DynamicResource Brush.SuccessSoft}" CornerRadius="{StaticResource Radius.Medium}" Padding="16,10" Margin="0,12,0,0"
+                        Visibility="{Binding ChangeText, Converter={StaticResource Visible}}">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding ChangeText}" FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource Brush.SuccessText}"
+                                   AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="{Binding ChangeText, StringFormat='Troco, {0}'}" />
+                        <TextBlock Style="{StaticResource Text.Subtitle}" Text="Troco" Foreground="{DynamicResource Brush.SuccessText}" VerticalAlignment="Center" />
+                    </DockPanel>
+                </Border>
+                <ui:Notice Tone="Warning" Text="{Binding PendingText}" Margin="0,10,0,0" />
+            </StackPanel>
+        </Grid>
+    </DockPanel>
+</UserControl>

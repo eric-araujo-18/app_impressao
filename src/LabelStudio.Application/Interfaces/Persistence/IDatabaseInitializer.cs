@@ -11,6 +11,9 @@ public enum DatabaseStartupState
 
     /// <summary>O banco estava danificado; foi preservado em outro arquivo e um novo foi criado.</summary>
     Recovered = 2,
+
+    /// <summary>Havia uma restauração agendada, mas outro aplicativo está com os dados abertos; ela continua agendada.</summary>
+    RestorePostponed = 3,
 }
 
 /// <param name="State">Situação do banco.</param>

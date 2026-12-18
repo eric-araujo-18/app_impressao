@@ -44,6 +44,19 @@ public sealed class TextAndSettingsTests
     public void Preco_sai_no_padrao_brasileiro() => Assert.Equal("1.234,50", ElementTextResolver.FormatPrice(1234.5m));
 
     [Fact]
+    public void Preco_de_atacado_sai_com_o_prefixo_e_some_no_produto_sem_atacado()
+    {
+        var element = Documents.Text(ElementKind.WholesalePrice, new RectMm(2, 2, 30, 5));
+        element.Prefix = "Atacado R$ ";
+
+        Assert.Equal("Atacado R$ 1.234,50", ElementTextResolver.GetText(element, Documents.Shirt with { WholesalePrice = 1234.5m }));
+        Assert.Empty(ElementTextResolver.GetText(element, Documents.Shirt with { WholesalePrice = null }));
+        Assert.Equal("Atacado R$ 0,00", ElementTextResolver.GetPlaceholder(element));
+        var product = new Product { Name = "Blusa", Price = 35m, Family = new ProductFamily { Name = "Blusa", WholesalePrice = 30m } };
+        Assert.Equal((35m, 30m), (LabelContent.FromProduct(product).Price, LabelContent.FromProduct(product).WholesalePrice));
+    }
+
+    [Fact]
     public void Documento_gravado_em_JSON_volta_identico()
     {
         var original = Documents.Simple(
@@ -84,10 +97,30 @@ public sealed class TextAndSettingsTests
             ReviewBeforePrinting = false,
             ShowGrid = true,
             CustomSizes = [new CustomLabelSize(new SizeMm(45.5, 20), 2), new CustomLabelSize(new SizeMm(80, 60), 1)],
+            Store = new StoreSettings
+            {
+                TradeName = "Sol; e Mar",
+                Document = "11222333000181",
+                LogoId = 7,
+                MaxDiscountPercent = 12.5m,
+                AllowsNegativeStock = true,
+                GeneratesBarcodes = false,
+                PaymentMethods = [PaymentMethod.Cash, PaymentMethod.Pix],
+                BackupFolder = @"E:\Cópias",
+                BackupFrequency = BackupFrequency.Weekly,
+                BackupsToKeep = 30,
+                EmployeePermissions = [AccessRight.RegisterSales, AccessRight.ViewReports],
+                LockAfterMinutes = 10,
+            },
         };
         var restored = AppSettingsMapper.FromValues(AppSettingsMapper.ToValues(settings));
         Assert.Equal(settings.CustomSizes, restored.CustomSizes);
-        Assert.Equal(settings with { CustomSizes = restored.CustomSizes }, restored);
+        Assert.Equal(settings.Store.PaymentMethods, restored.Store.PaymentMethods);
+        Assert.Equal(settings.Store.EmployeePermissions, restored.Store.EmployeePermissions);
+        Assert.Equal(
+            settings.Store with { PaymentMethods = restored.Store.PaymentMethods, EmployeePermissions = restored.Store.EmployeePermissions },
+            restored.Store);
+        Assert.Equal(settings with { CustomSizes = restored.CustomSizes, Store = restored.Store }, restored);
     }
 
     [Fact]
@@ -100,6 +133,11 @@ public sealed class TextAndSettingsTests
             ["Defaults.MarginMm"] = "-5",
             ["Printing.ReviewBeforePrinting"] = "talvez",
             ["Editor.CustomSizes"] = "lixo;10x;50x30x9;40x20x2",
+            ["Sales.MaxDiscountPercent"] = "101",
+            ["Sales.PaymentMethods"] = "Fiado;;999",
+            ["Backup.Keep"] = "0",
+            ["Users.EmployeePermissions"] = "ManageUsers;Voar;RegisterSales;RegisterSales",
+            ["Users.LockAfterMinutes"] = "9999",
         });
         var defaults = new AppSettings();
         Assert.Equal(defaults.Theme, restored.Theme);
@@ -107,6 +145,13 @@ public sealed class TextAndSettingsTests
         Assert.Equal(defaults.DefaultMarginMm, restored.DefaultMarginMm);
         Assert.Equal(defaults.ReviewBeforePrinting, restored.ReviewBeforePrinting);
         Assert.Equal(new CustomLabelSize(new SizeMm(40, 20), 2), Assert.Single(restored.CustomSizes));
+        Assert.Equal(StoreSettings.DefaultMaxDiscountPercent, restored.Store.MaxDiscountPercent);
+        Assert.Equal(Enum.GetValues<PaymentMethod>(), restored.Store.PaymentMethods);
+        Assert.Equal(1, restored.Store.BackupsToKeep);
+        Assert.Equal([AccessRight.RegisterSales], restored.Store.EmployeePermissions);
+        Assert.Equal(StoreSettings.MaxLockAfterMinutes, restored.Store.LockAfterMinutes);
+        Assert.Empty(AppSettingsMapper.FromValues(new Dictionary<string, string> { ["Users.EmployeePermissions"] = "" }).Store.EmployeePermissions);
+        Assert.Equal(new StoreSettings().EmployeePermissions, AppSettingsMapper.FromValues(new Dictionary<string, string>()).Store.EmployeePermissions);
     }
 
     [Fact]

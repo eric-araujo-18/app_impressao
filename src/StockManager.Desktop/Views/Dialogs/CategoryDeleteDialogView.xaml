@@ -1,0 +1,19 @@
+<UserControl x:Class="StockManager.Desktop.Views.Dialogs.CategoryDeleteDialogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:ui="clr-namespace:LabelStudio.Presentation.Controls;assembly=LabelStudio.Presentation"
+             xmlns:vm="clr-namespace:StockManager.Desktop.ViewModels.Dialogs"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:CategoryDeleteDialogViewModel}">
+    <StackPanel Margin="24,0,24,20">
+        <TextBlock Style="{StaticResource Text.Body}" Text="{Binding Message, Mode=OneTime}" />
+        <ui:Field Label="Nova categoria dos produtos" Margin="0,14,0,0">
+            <ComboBox ItemsSource="{Binding Destinations, Mode=OneTime}" SelectedItem="{Binding Destination}" ui:Ui.FocusOnLoad="True" />
+        </ui:Field>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+            <Button Content="Cancelar" Command="{Binding CancelCommand}" MinWidth="96" />
+            <Button Style="{StaticResource Button.Danger}" Content="Excluir categoria" Command="{Binding ConfirmCommand}" Margin="8,0,0,0" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

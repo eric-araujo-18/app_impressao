@@ -24,9 +24,11 @@ public sealed class ContentFieldViewModel(ElementKind kind, LabelEditingSession 
         ElementKind.ProductName => "Ex.: Camiseta básica",
         ElementKind.ProductCode => "Ex.: CAM-001",
         ElementKind.Price => "Ex.: 59,90",
+        ElementKind.WholesalePrice => "Ex.: 49,90",
         ElementKind.Size => "Ex.: M",
         ElementKind.Color => "Ex.: Azul",
         ElementKind.Barcode => "Ex.: 7891234567895",
+        ElementKind.Brand => "Ex.: Sol e Mar",
         _ => string.Empty,
     };
 
@@ -36,7 +38,8 @@ public sealed class ContentFieldViewModel(ElementKind kind, LabelEditingSession 
         ElementKind.Size => Product.SizeMaxLength,
         ElementKind.Color => Product.ColorMaxLength,
         ElementKind.Barcode => Product.BarcodeMaxLength,
-        ElementKind.Price => 16,
+        ElementKind.Brand => ProductFamily.BrandMaxLength,
+        ElementKind.Price or ElementKind.WholesalePrice => 16,
         _ => Product.NameMaxLength,
     };
 
@@ -58,10 +61,10 @@ public sealed class ContentFieldViewModel(ElementKind kind, LabelEditingSession 
 
     public string Value
     {
-        get => kind == ElementKind.Price ? _priceText : Read(session.ActiveContent);
+        get => kind.IsPrice() ? _priceText : Read(session.ActiveContent);
         set
         {
-            if (kind == ElementKind.Price)
+            if (kind.IsPrice())
             {
                 WritePrice(value);
             }
@@ -85,7 +88,7 @@ public sealed class ContentFieldViewModel(ElementKind kind, LabelEditingSession 
 
     public void Refresh()
     {
-        if (kind == ElementKind.Price)
+        if (kind.IsPrice())
         {
             RefreshPrice();
         }
@@ -124,7 +127,8 @@ public sealed class ContentFieldViewModel(ElementKind kind, LabelEditingSession 
         Problem = price is < 0 or > Product.MaxPrice ? "Este preço está fora do limite aceito." : string.Empty;
         if (Problem.Length == 0)
         {
-            session.UpdateActiveContent(content => content with { Price = price }, nameof(ElementKind.Price));
+            session.UpdateActiveContent(
+                content => kind == ElementKind.WholesalePrice ? content with { WholesalePrice = price } : content with { Price = price }, kind.ToString());
         }
 
         OnPropertyChanged(nameof(Problem));
@@ -134,7 +138,7 @@ public sealed class ContentFieldViewModel(ElementKind kind, LabelEditingSession 
     /// <summary>Mantém o texto como foi digitado ("59,9") enquanto ele representar o mesmo preço do documento.</summary>
     private void RefreshPrice()
     {
-        var price = session.ActiveContent.Price;
+        var price = kind == ElementKind.WholesalePrice ? session.ActiveContent.WholesalePrice : session.ActiveContent.Price;
         if (!ElementTextResolver.TryParsePrice(_priceText, out var typed) || typed != price)
         {
             _priceText = price is { } value ? ElementTextResolver.FormatPrice(value) : string.Empty;
@@ -150,6 +154,7 @@ public sealed class ContentFieldViewModel(ElementKind kind, LabelEditingSession 
         ElementKind.Size => content.Size,
         ElementKind.Color => content.Color,
         ElementKind.Barcode => content.Barcode,
+        ElementKind.Brand => content.Brand,
         _ => string.Empty,
     };
 
@@ -160,6 +165,7 @@ public sealed class ContentFieldViewModel(ElementKind kind, LabelEditingSession 
         ElementKind.Size => content with { Size = value },
         ElementKind.Color => content with { Color = value },
         ElementKind.Barcode => content with { Barcode = value },
+        ElementKind.Brand => content with { Brand = value },
         _ => content,
     };
 }

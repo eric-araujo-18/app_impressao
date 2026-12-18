@@ -1,0 +1,17 @@
+<UserControl x:Class="StockManager.Desktop.Controls.PagerBar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:ui="clr-namespace:LabelStudio.Presentation.Controls;assembly=LabelStudio.Presentation"
+             xmlns:vm="clr-namespace:StockManager.Desktop.ViewModels"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:Pager}" Focusable="False">
+    <!-- Rodapé das listas; só aparece quando há mais de uma página. -->
+    <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0" Padding="10,5" Visibility="{Binding HasSeveralPages, Converter={StaticResource Visible}}">
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <TextBlock Style="{StaticResource Text.Muted}" Text="{Binding Text}" VerticalAlignment="Center" Margin="0,0,10,0" />
+            <Button Style="{StaticResource Button.Icon.Small}" ui:Ui.Glyph="&#xE76B;" ui:Ui.GlyphSize="12" Command="{Binding PreviousCommand}" ToolTip="Página anterior" AutomationProperties.Name="Página anterior" />
+            <Button Style="{StaticResource Button.Icon.Small}" ui:Ui.Glyph="&#xE76C;" ui:Ui.GlyphSize="12" Command="{Binding NextCommand}" ToolTip="Próxima página" AutomationProperties.Name="Próxima página" Margin="4,0,0,0" />
+        </StackPanel>
+    </Border>
+</UserControl>

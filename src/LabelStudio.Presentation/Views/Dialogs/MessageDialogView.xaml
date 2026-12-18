@@ -1,0 +1,23 @@
+<UserControl x:Class="LabelStudio.Presentation.Views.Dialogs.MessageDialogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:controls="clr-namespace:LabelStudio.Presentation.Controls"
+             xmlns:vm="clr-namespace:LabelStudio.Presentation.ViewModels.Dialogs"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:MessageDialogViewModel}">
+    <DockPanel Margin="24,0,24,20">
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+            <!-- Em ações destrutivas o foco inicial fica em "Cancelar", para que um Enter distraído não apague nada. -->
+            <Button Content="{Binding CancelText}" Command="{Binding CancelCommand}" MinWidth="96" Visibility="{Binding CancelText, Converter={StaticResource Visible}}"
+                    controls:Ui.FocusOnLoad="{Binding IsDestructive}" />
+            <Button Style="{StaticResource Button.Primary}" Content="{Binding ConfirmText}" Command="{Binding ConfirmCommand}" MinWidth="96" Margin="8,0,0,0" controls:Ui.FocusOnLoad="True"
+                    Visibility="{Binding IsDestructive, Converter={StaticResource Visible}, ConverterParameter=not}" />
+            <Button Style="{StaticResource Button.Danger}" Content="{Binding ConfirmText}" Command="{Binding ConfirmCommand}" MinWidth="96" Margin="8,0,0,0"
+                    Visibility="{Binding IsDestructive, Converter={StaticResource Visible}}" />
+        </StackPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+            <TextBlock Style="{StaticResource Text.Body}" Text="{Binding Message}" LineHeight="20" />
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

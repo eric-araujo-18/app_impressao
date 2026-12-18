@@ -14,7 +14,7 @@ public sealed record DashboardSummary(
 
 /// <summary>Reúne os números e atalhos da tela inicial.</summary>
 public sealed class GetDashboardUseCase(
-    IProductRepository products,
+    ICatalogRepository catalog,
     ILabelTemplateRepository templates,
     IPrintHistoryRepository history,
     IPrinterConfigurationService printers)
@@ -26,7 +26,7 @@ public sealed class GetDashboardUseCase(
     {
         var allTemplates = await templates.GetAllAsync(cancellationToken);
         return new DashboardSummary(
-            await products.CountAsync(cancellationToken),
+            await catalog.CountAvailableAsync(cancellationToken),
             allTemplates.Count,
             await printers.GetDefaultAsync(cancellationToken),
             await history.SearchAsync(text: null, RecentPrintLimit, cancellationToken),

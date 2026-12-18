@@ -1,0 +1,46 @@
+<UserControl x:Class="StockManager.Desktop.Views.Dialogs.SaleDoneDialogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:ui="clr-namespace:LabelStudio.Presentation.Controls;assembly=LabelStudio.Presentation"
+             xmlns:vm="clr-namespace:StockManager.Desktop.ViewModels.Dialogs"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:SaleDoneDialogViewModel}">
+    <StackPanel Margin="24,0,24,20">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition />
+                <RowDefinition />
+                <RowDefinition />
+            </Grid.RowDefinitions>
+            <TextBlock Style="{StaticResource Text.Muted}" Text="Cliente" />
+            <TextBlock Grid.Column="1" Style="{StaticResource Text.Body}" Text="{Binding CustomerText, Mode=OneTime}" TextTrimming="CharacterEllipsis" MaxWidth="280" />
+            <TextBlock Grid.Row="1" Style="{StaticResource Text.Muted}" Text="Pagamento" Margin="0,4,0,0" />
+            <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource Text.Body}" Text="{Binding PaymentText, Mode=OneTime}" TextWrapping="Wrap" MaxWidth="280" TextAlignment="Right" Margin="0,4,0,0" />
+            <TextBlock Grid.Row="2" Style="{StaticResource Text.Subtitle}" Text="Total" Margin="0,8,0,0" />
+            <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource Text.Subtitle}" FontSize="20" Text="{Binding TotalText, Mode=OneTime}" Margin="0,6,0,0" />
+        </Grid>
+
+        <Border Background="{DynamicResource Brush.SuccessSoft}" CornerRadius="{StaticResource Radius.Medium}" Padding="16,12" Margin="0,16,0,0"
+                Visibility="{Binding ChangeText, Converter={StaticResource Visible}}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding ChangeText, Mode=OneTime}" FontSize="28" FontWeight="SemiBold" Foreground="{DynamicResource Brush.SuccessText}"
+                           AutomationProperties.Name="{Binding ChangeText, Mode=OneTime, StringFormat='Troco a devolver, {0}'}" />
+                <TextBlock Style="{StaticResource Text.Subtitle}" Text="Troco a devolver" Foreground="{DynamicResource Brush.SuccessText}" VerticalAlignment="Center" />
+            </DockPanel>
+        </Border>
+        <ui:Notice Tone="Warning" Text="{Binding PendingText, Mode=OneTime}" Margin="0,12,0,0" />
+        <TextBlock Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.SuccessText}" Text="{Binding PrintedText}" Margin="0,12,0,0" AutomationProperties.LiveSetting="Polite"
+                   Visibility="{Binding PrintedText, Converter={StaticResource Visible}}" />
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+            <Button Content="Imprimir comprovante" ui:Ui.Glyph="&#xE749;" Command="{Binding PrintCommand}" />
+            <Button Style="{StaticResource Button.Primary}" Content="Nova venda" ui:Ui.Glyph="&#xE7BF;" Command="{Binding DoneCommand}" MinWidth="120" Margin="8,0,0,0" ToolTip="Enter"
+                    ui:Ui.FocusOnLoad="True" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

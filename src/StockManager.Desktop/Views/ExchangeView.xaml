@@ -1,0 +1,94 @@
+<UserControl x:Class="StockManager.Desktop.Views.ExchangeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:controls="clr-namespace:StockManager.Desktop.Controls"
+             xmlns:vm="clr-namespace:StockManager.Desktop.ViewModels"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:ExchangeViewModel}">
+    <UserControl.Resources>
+        <!-- Uma planilha a exportar: o que ela tem e o botão que a grava. -->
+        <DataTemplate x:Key="ExportTemplate" DataType="{x:Type vm:ExportOption}">
+            <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0" Padding="0,12">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Exportar…" MinWidth="110" VerticalAlignment="Center" Margin="16,0,0,0"
+                            Command="{Binding DataContext.ExportCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                            AutomationProperties.Name="{Binding Title, StringFormat='Exportar {0}'}" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Style="{StaticResource Text.Body}" Text="{Binding Title}" FontWeight="SemiBold" />
+                        <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding Description}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <DockPanel Margin="32,26,32,0">
+        <StackPanel DockPanel.Dock="Top">
+            <TextBlock Style="{StaticResource Text.Title}" Text="Importar e exportar" />
+            <TextBlock Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,4,0,0"
+                       Text="Planilhas CSV, que abrem direto no Excel. Produtos, categorias e clientes exportados podem ser alterados e importados de volta." />
+        </StackPanel>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Margin="0,16,0,0">
+            <StackPanel MaxWidth="900" HorizontalAlignment="Left" Margin="0,0,0,28">
+                <!-- Importar -->
+                <Border Style="{StaticResource Card}" Padding="20,18,20,8">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.Subtitle}" Text="Importar" />
+                        <TextBlock Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,4,0,10"
+                                   Text="Antes de gravar, uma prévia mostra o que cada linha inclui ou muda, e nada é gravado enquanto houver erros. Células em branco mantêm o que está cadastrado. Comece pelo modelo, que já traz as colunas certas." />
+                        <ItemsControl ItemsSource="{Binding Source={x:Static vm:ExchangeViewModel.ImportOptions}, Mode=OneTime}" Focusable="False"
+                                      AutomationProperties.Name="Cadastros que podem ser importados">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:ImportOption}">
+                                    <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0" Padding="0,12">
+                                        <DockPanel>
+                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                                                <Button Style="{StaticResource Button.Link}" Content="Baixar o modelo…" VerticalAlignment="Center"
+                                                        Command="{Binding DataContext.SaveTemplateCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                                        AutomationProperties.Name="{Binding Title, StringFormat='Baixar o modelo de {0}'}" />
+                                                <Button Style="{StaticResource Button.Primary}" Content="Importar…" MinWidth="110" Margin="16,0,0,0"
+                                                        Command="{Binding DataContext.ImportCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                                        AutomationProperties.Name="{Binding Title, StringFormat='Importar {0}'}" />
+                                            </StackPanel>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Style="{StaticResource Text.Body}" Text="{Binding Title}" FontWeight="SemiBold" />
+                                                <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding Description}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Exportar cadastros -->
+                <Border Style="{StaticResource Card}" Margin="0,16,0,0" Padding="20,18,20,8">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.Subtitle}" Text="Exportar cadastros e estoque" />
+                        <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding CostsNote}" TextWrapping="Wrap" Margin="0,4,0,10" />
+                        <ItemsControl ItemsSource="{Binding Source={x:Static vm:ExchangeViewModel.RegisterExports}, Mode=OneTime}" ItemTemplate="{StaticResource ExportTemplate}"
+                                      Focusable="False" AutomationProperties.Name="Cadastros que podem ser exportados" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Exportar o que aconteceu no período -->
+                <Border Style="{StaticResource Card}" Margin="0,16,0,0" Padding="20,18,20,8">
+                    <StackPanel>
+                        <DockPanel>
+                            <controls:PeriodPicker DockPanel.Dock="Right" DataContext="{Binding Period}" />
+                            <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                                <TextBlock Style="{StaticResource Text.Subtitle}" Text="Exportar vendas e movimentações" />
+                                <TextBlock Style="{StaticResource Text.Caption}" Text="Só o que aconteceu no período escolhido." TextWrapping="Wrap" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </DockPanel>
+                        <ItemsControl ItemsSource="{Binding Source={x:Static vm:ExchangeViewModel.PeriodExports}, Mode=OneTime}" ItemTemplate="{StaticResource ExportTemplate}"
+                                      Focusable="False" AutomationProperties.Name="Movimentos que podem ser exportados" Margin="0,10,0,0" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

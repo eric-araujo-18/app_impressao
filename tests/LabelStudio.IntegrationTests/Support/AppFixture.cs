@@ -14,16 +14,20 @@ internal sealed class AppFixture : IDisposable
     private readonly bool _ownsDirectory;
     private readonly ServiceProvider _services;
 
-    public AppFixture(string? directory = null)
+    /// <param name="directory">Pasta de dados existente; nulo cria uma temporária, apagada no fim.</param>
+    /// <param name="application">Qual aplicativo está sendo simulado.</param>
+    /// <param name="clock">Relógio controlado pelo teste; nulo usa o do computador.</param>
+    public AppFixture(string? directory = null, string application = SingleInstance.LabelStudio, TimeProvider? clock = null)
     {
         _ownsDirectory = directory is null;
         BaseDirectory = directory ?? Path.Combine(Path.GetTempPath(), "LabelStudio.Testes", Guid.NewGuid().ToString("N"));
         Location = new DataLocation(BaseDirectory);
         _services = new ServiceCollection()
+            .AddSingleton(clock ?? TimeProvider.System)
             .AddLabelStudioApplication()
             .AddLabelStudioBarcode()
             .AddLabelStudioRendering()
-            .AddLabelStudioInfrastructure(Location)
+            .AddLabelStudioInfrastructure(Location, application)
             .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
     }
 
@@ -36,10 +40,16 @@ internal sealed class AppFixture : IDisposable
     public T Get<T>()
         where T : notnull => _services.GetRequiredService<T>();
 
-    public void Dispose()
+    /// <summary>Encerra o aplicativo e deixa a pasta de dados, como faz o usuário antes de abrir de novo.</summary>
+    public void Close()
     {
         _services.Dispose();
         SqliteConnection.ClearAllPools();
+    }
+
+    public void Dispose()
+    {
+        Close();
         if (_ownsDirectory && Directory.Exists(BaseDirectory))
         {
             Directory.Delete(BaseDirectory, recursive: true);

@@ -1,9 +1,0 @@
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:converters="clr-namespace:LabelStudio.Desktop.Converters">
-    <converters:EqualsConverter x:Key="Equals" />
-    <converters:VisibilityConverter x:Key="Visible" />
-    <converters:EqualsVisibilityConverter x:Key="EqualsVisible" />
-    <converters:NotConverter x:Key="Not" />
-    <converters:LocalDateConverter x:Key="LocalDate" />
-</ResourceDictionary>

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Regras da loja: produtos, estoque, vendas, descontos, pagamentos e planilhas. Sem banco, rede ou janelas. -->
+  <PropertyGroup>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- O SDK do WPF retira este namespace dos usings implícitos. -->
+    <Using Include="System.IO" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\LabelStudio.Application\LabelStudio.Application.csproj" />
+  </ItemGroup>
+</Project>

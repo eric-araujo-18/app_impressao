@@ -183,7 +183,7 @@ public sealed class EditingSessionElementTests
         _session.ArrangeAutomatically();
         var boxes = _session.Document.Elements.Select(element => element.Bounds).ToList();
         var label = RectMm.FromSize(_session.Document.DesignSize);
-        Assert.Equal(7, boxes.Count);
+        Assert.Equal(ElementKindExtensions.DataFields.Count, boxes.Count);
         Assert.All(boxes, box => Assert.True(label.Contains(box)));
         for (var first = 0; first < boxes.Count; first++)
         {

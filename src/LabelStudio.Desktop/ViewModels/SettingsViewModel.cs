@@ -25,11 +25,11 @@ public sealed record CustomSizeItem(CustomLabelSize Size, string Title)
 /// <summary>Configurações do aplicativo. Cada alteração é gravada na hora.</summary>
 public sealed partial class SettingsViewModel : PageViewModel
 {
-    private static readonly FileFilter BackupFilter = new("Cópia de segurança do LabelStudio", IDatabaseMaintenance.BackupExtension);
+    private static readonly FileFilter BackupFilter = new("Cópia de segurança", IDatabaseMaintenance.BackupExtension);
 
     private readonly ISettingsService _settings;
     private readonly IDataLocation _location;
-    private readonly IDatabaseMaintenance _maintenance;
+    private readonly IBackupService _backups;
     private readonly DraftKeeper _drafts;
     private readonly AppLifetime _lifetime;
     private readonly NavigationService _navigation;
@@ -37,11 +37,13 @@ public sealed partial class SettingsViewModel : PageViewModel
     private readonly IFilePicker _files;
     private readonly NotificationService _notifications;
     private readonly ErrorReporter _errors;
+    private readonly AccessGuard _guard;
+    private readonly AccessControl _access;
 
     public SettingsViewModel(
         ISettingsService settings,
         IDataLocation location,
-        IDatabaseMaintenance maintenance,
+        IBackupService backups,
         IFontCatalog fonts,
         PrinterSelection printers,
         DraftKeeper drafts,
@@ -50,11 +52,15 @@ public sealed partial class SettingsViewModel : PageViewModel
         DialogService dialogs,
         IFilePicker files,
         NotificationService notifications,
-        ErrorReporter errors)
+        ErrorReporter errors,
+        AccessGuard guard,
+        AccessControl access)
     {
+        _guard = guard;
+        _access = access;
         _settings = settings;
         _location = location;
-        _maintenance = maintenance;
+        _backups = backups;
         _drafts = drafts;
         _lifetime = lifetime;
         _navigation = navigation;
@@ -150,6 +156,13 @@ public sealed partial class SettingsViewModel : PageViewModel
 
     public static int StoreNameMaxLength => Product.NameMaxLength;
 
+    /// <summary>Com usuários cadastrados, o nome da loja é um dado da loja e só um administrador o altera, no StockManager.</summary>
+    public bool IsStoreNameLocked => _access.IsEnforced;
+
+    public string StoreNameHint => IsStoreNameLocked
+        ? "Já vem preenchido nas etiquetas novas. Só um administrador o altera, no StockManager."
+        : "Já vem preenchido nas etiquetas novas.";
+
     public IReadOnlyList<CustomSizeItem> CustomSizes =>
     [
         .. _settings.Current.CustomSizes.Select(size => new CustomSizeItem(
@@ -210,19 +223,26 @@ public sealed partial class SettingsViewModel : PageViewModel
     }
 
     [RelayCommand]
-    private async Task ChangeFolderAsync()
+    private async Task ChangeFolderAsync() => await _guard.RunAsync(AccessRight.RestoreData, "mudar a pasta de dados", async () =>
     {
         if (_files.PickFolder("Escolher a pasta de dados", _location.DataDirectory) is { } folder)
         {
             await MoveToAsync(folder);
         }
-    }
+    });
 
     [RelayCommand]
-    private Task UseDefaultFolderAsync() => MoveToAsync(_location.DefaultDirectory);
+    private async Task UseDefaultFolderAsync() =>
+        await _guard.RunAsync(AccessRight.RestoreData, "mudar a pasta de dados", () => MoveToAsync(_location.DefaultDirectory));
 
     [RelayCommand]
-    private async Task BackUpAsync()
+    private async Task BackUpAsync() => await _guard.RunAsync(AccessRight.MakeBackups, "fazer cópias de segurança", SaveBackupAsync);
+
+    [RelayCommand]
+    private async Task RestoreAsync() => await _guard.RunAsync(AccessRight.RestoreData, "restaurar uma cópia de segurança", PickRestoreAsync);
+
+    /// <summary>Grava e confere a cópia, que entra no histórico de cópias da loja, o mesmo do StockManager.</summary>
+    private async Task SaveBackupAsync()
     {
         Directory.CreateDirectory(_location.BackupsDirectory);
         var name = $"LabelStudio {DateTime.Now:yyyy-MM-dd HH-mm}";
@@ -231,33 +251,50 @@ public sealed partial class SettingsViewModel : PageViewModel
             return;
         }
 
-        await _maintenance.BackupAsync(file);
-        _notifications.ShowSuccess("Cópia de segurança gravada.", "Abrir pasta", () => AppLifetime.OpenPath(Path.GetDirectoryName(file)!));
+        // A cópia lê o banco inteiro: fora da linha da interface, a janela continua respondendo.
+        var result = await Task.Run(() => _backups.CreateAsync(file));
+        if (result.Succeeded)
+        {
+            _notifications.ShowSuccess("Cópia de segurança gravada e conferida.", "Abrir pasta", () => AppLifetime.OpenPath(Path.GetDirectoryName(file)!));
+        }
+        else
+        {
+            _notifications.ShowError(result.ErrorMessage);
+        }
     }
 
-    [RelayCommand]
-    private async Task RestoreAsync()
+    /// <summary>A troca só é agendada com o StockManager fechado, porque os dois usam os mesmos dados.</summary>
+    private async Task PickRestoreAsync()
     {
         if (_files.PickFileToOpen("Restaurar cópia de segurança", BackupFilter) is not { } file)
         {
             return;
         }
 
-        if (!await _maintenance.IsValidBackupAsync(file))
+        if (await _backups.CheckRestoreAsync(file) is { Succeeded: false } refused)
         {
-            _notifications.ShowError("Este arquivo não é uma cópia de segurança válida do LabelStudio.");
+            _notifications.ShowError(refused.ErrorMessage);
             return;
         }
 
-        if (await _dialogs.ConfirmAsync(
+        if (!await _dialogs.ConfirmAsync(
             "Restaurar a cópia de segurança?",
-            "Produtos, modelos, impressoras, histórico e configurações atuais serão substituídos pelos da cópia. O LabelStudio será reiniciado. "
-                + "Antes da troca, os dados atuais são guardados na pasta \"Cópias de segurança\".",
+            "Produtos, modelos, impressoras, histórico e configurações atuais serão substituídos pelos da cópia, também no StockManager. "
+                + "O LabelStudio será reiniciado. Antes da troca, os dados atuais são guardados na pasta \"Cópias de segurança\".",
             "Restaurar e reiniciar",
             isDestructive: true))
         {
-            await _maintenance.ScheduleRestoreAsync(file);
+            return;
+        }
+
+        var result = await _backups.ScheduleRestoreAsync(file);
+        if (result.Succeeded)
+        {
             _lifetime.Restart();
+        }
+        else
+        {
+            _notifications.ShowError(result.ErrorMessage);
         }
     }
 

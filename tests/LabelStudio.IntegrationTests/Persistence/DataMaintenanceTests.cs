@@ -43,7 +43,7 @@ public sealed class DataMaintenanceTests : IAsyncLifetime
 
         // Nada muda enquanto o aplicativo está aberto.
         Assert.Equal(2, (await GetProductNamesAsync(_app)).Count());
-        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        _app.Close();
 
         using var reopened = new AppFixture(_app.BaseDirectory);
         var report = await reopened.Get<StartupUseCase>().ExecuteAsync(Token);

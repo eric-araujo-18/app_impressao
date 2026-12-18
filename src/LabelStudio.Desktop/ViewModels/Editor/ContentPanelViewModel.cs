@@ -37,6 +37,7 @@ public sealed partial class ContentPanelViewModel : ObservableObject
     private readonly IProductService _products;
     private readonly DialogService _dialogs;
     private readonly NotificationService _notifications;
+    private readonly AccessGuard _guard;
     private bool _isRefreshing;
 
     public ContentPanelViewModel(
@@ -44,8 +45,10 @@ public sealed partial class ContentPanelViewModel : ObservableObject
         IBarcodeEncoder encoder,
         IProductService products,
         DialogService dialogs,
-        NotificationService notifications)
+        NotificationService notifications,
+        AccessGuard guard)
     {
+        _guard = guard;
         _session = session;
         _encoder = encoder;
         _products = products;
@@ -147,11 +150,14 @@ public sealed partial class ContentPanelViewModel : ObservableObject
             Color = content.Color,
             Barcode = content.Barcode,
         };
-        if (await _dialogs.ShowAsync(new ProductDialogViewModel(product, _products)) is { } saved)
+        await _guard.RunAsync(AccessRight.EditProducts, "cadastrar produtos", async () =>
         {
-            _session.UpdateActiveContent(current => LabelContent.FromProduct(saved, current.StoreName));
-            _notifications.ShowSuccess($"{saved.Name} foi cadastrado.");
-        }
+            if (await _dialogs.ShowAsync(new ProductDialogViewModel(product, _products)) is { } saved)
+            {
+                _session.UpdateActiveContent(current => LabelContent.FromProduct(saved, current.StoreName));
+                _notifications.ShowSuccess($"{saved.Name} foi cadastrado.");
+            }
+        });
     }
 
     [RelayCommand]

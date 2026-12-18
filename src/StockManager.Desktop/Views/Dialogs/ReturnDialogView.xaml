@@ -1,0 +1,59 @@
+<UserControl x:Class="StockManager.Desktop.Views.Dialogs.ReturnDialogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:ui="clr-namespace:LabelStudio.Presentation.Controls;assembly=LabelStudio.Presentation"
+             xmlns:vm="clr-namespace:StockManager.Desktop.ViewModels.Dialogs"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:ReturnDialogViewModel}">
+    <UserControl.Resources>
+        <Style x:Key="FieldCell" TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Padding" Value="3,0" />
+        </Style>
+    </UserControl.Resources>
+    <StackPanel Margin="24,0,24,20">
+        <TextBlock Style="{StaticResource Text.Muted}" TextWrapping="Wrap"
+                   Text="Informe quanto de cada item voltou. Os itens entram no estoque; os marcados com avaria entram e saem em seguida, como perda." />
+        <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="{StaticResource Radius.Medium}" Margin="0,12,0,0">
+            <DataGrid ItemsSource="{Binding Lines}" MaxHeight="300" SelectionMode="Single" CellStyle="{StaticResource FieldCell}" CanUserSortColumns="False"
+                      KeyboardNavigation.TabNavigation="Continue" AutomationProperties.Name="Itens da venda">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Produto" Binding="{Binding Description}" Width="*" MinWidth="200" ElementStyle="{StaticResource Cell.Text}" />
+                    <DataGridTextColumn Header="Vendido" Binding="{Binding Sold}" Width="80" ElementStyle="{StaticResource Cell.Number}" HeaderStyle="{StaticResource Header.Number}" />
+                    <DataGridTextColumn Header="Pode voltar" Binding="{Binding Returnable}" Width="96" ElementStyle="{StaticResource Cell.Number}" HeaderStyle="{StaticResource Header.Number}" />
+                    <DataGridTextColumn Header="Pago" Binding="{Binding Paid}" Width="100" ElementStyle="{StaticResource Cell.Number}" HeaderStyle="{StaticResource Header.Number}" />
+                    <DataGridTemplateColumn Header="Devolver" Width="96" HeaderStyle="{StaticResource Header.Number}">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate DataType="{x:Type vm:ReturnLineViewModel}">
+                                <ui:DecimalBox Style="{StaticResource DecimalBox.Cell}" Value="{Binding Quantity}" Decimals="{Binding Decimals}" Maximum="{Binding Maximum}" ui:Ui.Watermark="0"
+                                               AutomationProperties.Name="{Binding Description, StringFormat='Quantidade devolvida, {0}'}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="Com avaria" Width="96">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate DataType="{x:Type vm:ReturnLineViewModel}">
+                                <CheckBox IsChecked="{Binding IsDamaged, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" AutomationProperties.Name="{Binding Description, StringFormat='Com avaria, {0}'}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+        <Button Content="Devolver tudo" Command="{Binding ReturnAllCommand}" HorizontalAlignment="Left" Margin="0,10,0,0" />
+        <ui:Field Label="Motivo" Margin="0,14,0,0">
+            <ComboBox IsEditable="True" ItemsSource="{Binding Source={x:Static vm:ReturnDialogViewModel.Reasons}, Mode=OneTime}" Text="{Binding Reason, UpdateSourceTrigger=PropertyChanged}" ui:Ui.Watermark="Escolha ou escreva" />
+        </ui:Field>
+        <DockPanel Margin="0,14,0,0">
+            <TextBlock DockPanel.Dock="Right" Style="{StaticResource Text.Subtitle}" Text="{Binding AmountText}" AutomationProperties.LiveSetting="Polite" />
+            <TextBlock Style="{StaticResource Text.Muted}" Text="Valor devolvido, pelo preço que o cliente pagou" VerticalAlignment="Center" />
+        </DockPanel>
+        <ui:Notice Tone="Info" Text="{Binding RefundText}" Margin="0,8,0,0" />
+        <ItemsControl ItemsSource="{Binding Issues}" ItemTemplate="{StaticResource IssueTemplate}" Focusable="False" Margin="0,10,0,0" AutomationProperties.Name="Problemas encontrados" AutomationProperties.LiveSetting="Assertive" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
+            <Button Content="Cancelar" Command="{Binding CancelCommand}" MinWidth="96" />
+            <Button Style="{StaticResource Button.Primary}" Content="Registrar devolução" Command="{Binding SaveCommand}" Margin="8,0,0,0" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

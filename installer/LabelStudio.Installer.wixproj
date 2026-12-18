@@ -1,5 +1,6 @@
 <Project Sdk="WixToolset.Sdk/5.0.2">
-  <!-- Instalador (MSI) do LabelStudio. Recebe em PublishDir a saída de "dotnet publish"; use scripts/publicar.ps1. -->
+  <!-- Instalador (MSI) do LabelStudio e do StockManager. Recebe em PublishDir a saída de "dotnet publish" dos dois aplicativos;
+       use scripts/publicar.ps1. -->
   <PropertyGroup>
     <OutputName>LabelStudio</OutputName>
     <InstallerPlatform>x64</InstallerPlatform>
@@ -15,8 +16,8 @@
     <PackageReference Include="WixToolset.UI.wixext" />
   </ItemGroup>
   <Target Name="PrepareBuild" BeforeTargets="BeforeBuild">
-    <Error Condition="!Exists('$(PublishDir)\LabelStudio.exe')"
-           Text="Publique o aplicativo antes: execute scripts/publicar.ps1, que também gera o instalador." />
+    <Error Condition="!Exists('$(PublishDir)\LabelStudio.exe') Or !Exists('$(PublishDir)\StockManager.exe')"
+           Text="Publique os dois aplicativos antes: execute scripts/publicar.ps1, que também gera o instalador." />
     <!-- O WiX não percebe que o conteúdo de PublishDir mudou e entregaria o instalador anterior: sempre gera de novo. -->
     <RemoveDir Directories="$(IntermediateOutputPath)" />
   </Target>

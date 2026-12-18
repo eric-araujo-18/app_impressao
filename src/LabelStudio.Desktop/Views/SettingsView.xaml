@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:controls="clr-namespace:LabelStudio.Desktop.Controls"
+             xmlns:controls="clr-namespace:LabelStudio.Presentation.Controls;assembly=LabelStudio.Presentation"
              xmlns:enums="clr-namespace:LabelStudio.Domain.Enums;assembly=LabelStudio.Domain"
              xmlns:vm="clr-namespace:LabelStudio.Desktop.ViewModels"
              mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:SettingsViewModel}">
@@ -60,8 +60,8 @@
             <Border Style="{StaticResource Card}" Margin="0,16,0,0" Padding="20,18,20,4">
                 <StackPanel>
                     <TextBlock Style="{StaticResource Text.Subtitle}" Text="Etiquetas novas" Margin="0,0,0,14" />
-                    <controls:Field Label="Nome da loja" Hint="Já vem preenchido nas etiquetas novas.">
-                        <TextBox Width="300" Text="{Binding StoreName, UpdateSourceTrigger=PropertyChanged, Delay=500}" MaxLength="{Binding Source={x:Static vm:SettingsViewModel.StoreNameMaxLength}, Mode=OneTime}" />
+                    <controls:Field Label="Nome da loja" Hint="{Binding StoreNameHint}">
+                        <TextBox Width="300" Text="{Binding StoreName, UpdateSourceTrigger=PropertyChanged, Delay=500}" IsReadOnly="{Binding IsStoreNameLocked}" MaxLength="{Binding Source={x:Static vm:SettingsViewModel.StoreNameMaxLength}, Mode=OneTime}" />
                     </controls:Field>
                     <controls:Field Label="Tamanho" Hint="Largura × altura.">
                         <StackPanel Orientation="Horizontal">

@@ -18,20 +18,27 @@ public sealed record LabelContent
 
     public decimal? Price { get; init; }
 
+    /// <summary>Preço de atacado; nulo quando o produto não tem.</summary>
+    public decimal? WholesalePrice { get; init; }
+
     public string Size { get; init; } = string.Empty;
 
     public string Color { get; init; } = string.Empty;
 
     public string Barcode { get; init; } = string.Empty;
 
+    public string Brand { get; init; } = string.Empty;
+
     /// <summary>Verdadeiro quando nenhum dado do produto foi informado (o nome da loja não conta).</summary>
     public bool IsProductEmpty =>
         string.IsNullOrWhiteSpace(ProductName)
         && string.IsNullOrWhiteSpace(ProductCode)
         && Price is null
+        && WholesalePrice is null
         && string.IsNullOrWhiteSpace(Size)
         && string.IsNullOrWhiteSpace(Color)
-        && string.IsNullOrWhiteSpace(Barcode);
+        && string.IsNullOrWhiteSpace(Barcode)
+        && string.IsNullOrWhiteSpace(Brand);
 
     public static LabelContent FromProduct(Product product, string? storeName = null)
     {
@@ -43,9 +50,11 @@ public sealed record LabelContent
             ProductName = product.Name,
             ProductCode = product.Code,
             Price = product.Price,
+            WholesalePrice = product.Family?.WholesalePrice,
             Size = product.Size,
             Color = product.Color,
             Barcode = product.Barcode,
+            Brand = product.Brand,
         };
     }
 

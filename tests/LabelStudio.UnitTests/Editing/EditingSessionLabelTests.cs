@@ -93,6 +93,22 @@ public sealed class EditingSessionLabelTests
     }
 
     [Fact]
+    public void Pedido_troca_todas_as_etiquetas_mesmo_quando_e_uma_so()
+    {
+        _session.SetStoreName("Loja Sol");
+        _session.FillWith([Documents.Shirt, Documents.Shirt, Documents.Pants], append: false);
+        var design = _session.Document.Elements;
+
+        _session.ReplaceContents([Documents.Pants]);
+
+        Assert.Equal([Documents.Pants.ProductName], _session.Document.Contents.Select(content => content.ProductName));
+        Assert.Equal(("Loja Sol", 1, 0), (_session.ActiveContent.StoreName, _session.PrintableDocument.LabelsPerCopy, _session.ActiveContentIndex));
+        Assert.Equal(design, _session.Document.Elements);
+        _session.Undo();
+        Assert.Equal(3, _session.Document.Contents.Count);
+    }
+
+    [Fact]
     public void Acrescentar_produtos_mantem_os_que_ja_estavam()
     {
         _session.FillWith([Documents.Shirt, Documents.Pants], append: false);

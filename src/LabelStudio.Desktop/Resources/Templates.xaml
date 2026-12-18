@@ -3,30 +3,7 @@
                     xmlns:vm="clr-namespace:LabelStudio.Desktop.ViewModels"
                     xmlns:dialogs="clr-namespace:LabelStudio.Desktop.ViewModels.Dialogs"
                     xmlns:views="clr-namespace:LabelStudio.Desktop.Views"
-                    xmlns:dialogviews="clr-namespace:LabelStudio.Desktop.Views.Dialogs"
-                    xmlns:values="clr-namespace:LabelStudio.Domain.ValueObjects;assembly=LabelStudio.Domain">
-    <!-- Problema ou aviso encontrado na etiqueta. -->
-    <DataTemplate x:Key="IssueTemplate" DataType="{x:Type values:ValidationIssue}">
-        <Border x:Name="Root" Background="{DynamicResource Brush.InfoSoft}" CornerRadius="{StaticResource Radius.Medium}" Padding="10,8" Margin="0,0,0,8">
-            <DockPanel>
-                <TextBlock x:Name="Glyph" DockPanel.Dock="Left" Style="{StaticResource Icon}" FontSize="14" Text="&#xE946;" Foreground="{DynamicResource Brush.InfoText}" VerticalAlignment="Top" Margin="0,2,8,0" />
-                <TextBlock Style="{StaticResource Text.Body}" Text="{Binding Message}" />
-            </DockPanel>
-        </Border>
-        <DataTemplate.Triggers>
-            <DataTrigger Binding="{Binding Severity}" Value="Warning">
-                <Setter TargetName="Root" Property="Background" Value="{DynamicResource Brush.WarningSoft}" />
-                <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource Brush.WarningText}" />
-                <Setter TargetName="Glyph" Property="Text" Value="&#xE7BA;" />
-            </DataTrigger>
-            <DataTrigger Binding="{Binding Severity}" Value="Error">
-                <Setter TargetName="Root" Property="Background" Value="{DynamicResource Brush.DangerSoft}" />
-                <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource Brush.DangerText}" />
-                <Setter TargetName="Glyph" Property="Text" Value="&#xE783;" />
-            </DataTrigger>
-        </DataTemplate.Triggers>
-    </DataTemplate>
-
+                    xmlns:dialogviews="clr-namespace:LabelStudio.Desktop.Views.Dialogs">
     <!-- Resultado de um envio. O texto diz só o que é sabido; "impressa" nunca aparece. -->
     <DataTemplate x:Key="OutcomeBadge" DataType="{x:Type vm:HistoryItem}">
         <Border x:Name="Root" Style="{StaticResource Badge}">
@@ -93,9 +70,6 @@
     <DataTemplate DataType="{x:Type vm:PrintersViewModel}"><views:PrintersView /></DataTemplate>
     <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><views:SettingsView /></DataTemplate>
 
-    <DataTemplate DataType="{x:Type dialogs:MessageDialogViewModel}"><dialogviews:MessageDialogView /></DataTemplate>
-    <DataTemplate DataType="{x:Type dialogs:PromptDialogViewModel}"><dialogviews:PromptDialogView /></DataTemplate>
-    <DataTemplate DataType="{x:Type dialogs:ShortcutsDialogViewModel}"><dialogviews:ShortcutsDialogView /></DataTemplate>
     <DataTemplate DataType="{x:Type dialogs:ProductDialogViewModel}"><dialogviews:ProductDialogView /></DataTemplate>
     <DataTemplate DataType="{x:Type dialogs:ProductPickerDialogViewModel}"><dialogviews:ProductPickerDialogView /></DataTemplate>
     <DataTemplate DataType="{x:Type dialogs:SaveTemplateDialogViewModel}"><dialogviews:SaveTemplateDialogView /></DataTemplate>

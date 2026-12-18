@@ -20,6 +20,8 @@ public interface ISettingsService
 public sealed class SettingsService(IApplicationSettingRepository repository) : ISettingsService, IDisposable
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
+    private readonly Lock _pendingGate = new();
+    private Dictionary<string, string> _pending = [];
 
     public event EventHandler? Changed;
 
@@ -40,6 +42,7 @@ public sealed class SettingsService(IApplicationSettingRepository repository) : 
             return;
         }
 
+        KeepChanges(AppSettingsMapper.ToValues(Current), AppSettingsMapper.ToValues(updated));
         Current = updated;
         Changed?.Invoke(this, EventArgs.Empty);
 
@@ -47,7 +50,11 @@ public sealed class SettingsService(IApplicationSettingRepository repository) : 
         await _gate.WaitAsync(cancellationToken);
         try
         {
-            await repository.SaveAsync(AppSettingsMapper.ToValues(Current), cancellationToken);
+            var changes = TakeChanges();
+            if (changes.Count > 0)
+            {
+                await repository.SaveAsync(changes, cancellationToken);
+            }
         }
         finally
         {
@@ -56,4 +63,26 @@ public sealed class SettingsService(IApplicationSettingRepository repository) : 
     }
 
     public void Dispose() => _gate.Dispose();
+
+    /// <summary>Só o que mudou é gravado: regravar tudo desfaria o que o outro aplicativo alterou nesse meio-tempo.</summary>
+    private void KeepChanges(IReadOnlyDictionary<string, string> before, IReadOnlyDictionary<string, string> after)
+    {
+        lock (_pendingGate)
+        {
+            foreach (var (key, value) in after.Where(setting => before.GetValueOrDefault(setting.Key) != setting.Value))
+            {
+                _pending[key] = value;
+            }
+        }
+    }
+
+    private Dictionary<string, string> TakeChanges()
+    {
+        lock (_pendingGate)
+        {
+            var changes = _pending;
+            _pending = [];
+            return changes;
+        }
+    }
 }

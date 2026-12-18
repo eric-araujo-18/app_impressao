@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Aplicativo de produtos, estoque, clientes e registro de vendas. Só apresentação: usa o mesmo banco e as mesmas regras do
+       LabelStudio, que ficam nos projetos LabelStudio.Domain, Application e Infrastructure. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>StockManager</AssemblyName>
+    <RootNamespace>StockManager.Desktop</RootNamespace>
+    <AssemblyTitle>StockManager</AssemblyTitle>
+    <Product>StockManager</Product>
+    <Description>Produtos, estoque, clientes e registro de vendas</Description>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Resources\StockManager.ico</ApplicationIcon>
+    <StartupObject>StockManager.Desktop.Program</StartupObject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\LabelStudio.Application\LabelStudio.Application.csproj" />
+    <ProjectReference Include="..\LabelStudio.Infrastructure\LabelStudio.Infrastructure.csproj" />
+    <ProjectReference Include="..\LabelStudio.Presentation\LabelStudio.Presentation.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- O SDK do WPF retira este namespace dos usings implícitos. -->
+    <Using Include="System.IO" />
+    <!-- Base visual comum, usada em praticamente todas as telas. -->
+    <Using Include="LabelStudio.Presentation" />
+    <Using Include="LabelStudio.Presentation.Controls" />
+    <Using Include="LabelStudio.Presentation.Services" />
+    <Using Include="LabelStudio.Presentation.ViewModels" />
+    <Using Include="LabelStudio.Presentation.ViewModels.Dialogs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Resources\StockManager.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="StockManager.UnitTests" />
+    <InternalsVisibleTo Include="StockManager.IntegrationTests" />
+  </ItemGroup>
+</Project>

@@ -22,9 +22,17 @@ public static class DependencyInjection
 {
     /// <param name="services">Coleção de serviços.</param>
     /// <param name="location">Pasta de dados a usar.</param>
-    public static IServiceCollection AddLabelStudioInfrastructure(this IServiceCollection services, IDataLocation location)
+    /// <param name="application">Aplicativo em execução: um dos nomes de <see cref="SingleInstance"/>.</param>
+    public static IServiceCollection AddLabelStudioInfrastructure(
+        this IServiceCollection services,
+        IDataLocation location,
+        string application = SingleInstance.LabelStudio)
     {
         services.AddSingleton(location);
+        services.AddSingleton(new AppIdentity(application));
+        services.AddSingleton(new CurrentUser(Environment.UserName));
+        services.AddSingleton<ICompanionApp, CompanionApp>();
+        services.AddSingleton<DataFolderLock>();
         services.AddSingleton<IDraftStore, FileDraftStore>();
         services.AddSingleton<ILoggerProvider, FileLoggerProvider>();
         services.AddLogging(logging => logging
@@ -38,7 +46,17 @@ public static class DependencyInjection
         services.AddDbContextFactory<LabelStudioDbContext>(options => DatabaseOptions.Configure(options, location.DatabaseFile));
         services.AddSingleton<IDatabaseInitializer, DatabaseInitializer>();
         services.AddSingleton<IDatabaseMaintenance, DatabaseMaintenance>();
-        services.AddSingleton<IProductRepository, ProductRepository>();
+        services.AddSingleton<IDataChangeMonitor, DataChangeMonitor>();
+        services.AddSingleton<ICatalogRepository, CatalogRepository>();
+        services.AddSingleton<ICategoryRepository, CategoryRepository>();
+        services.AddSingleton<IStockRepository, StockRepository>();
+        services.AddSingleton<ICustomerRepository, CustomerRepository>();
+        services.AddSingleton<ISaleRepository, SaleRepository>();
+        services.AddSingleton<IPictureRepository, PictureRepository>();
+        services.AddSingleton<IImportRepository, ImportRepository>();
+        services.AddSingleton<IBackupRepository, BackupRepository>();
+        services.AddSingleton<IUserRepository, UserRepository>();
+        services.AddSingleton<ILabelRequestRepository, LabelRequestRepository>();
         services.AddSingleton<ILabelTemplateRepository, LabelTemplateRepository>();
         services.AddSingleton<IPrinterConfigurationRepository, PrinterConfigurationRepository>();
         services.AddSingleton<IPrintHistoryRepository, PrintHistoryRepository>();

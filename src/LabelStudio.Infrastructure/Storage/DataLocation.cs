@@ -64,6 +64,11 @@ public sealed class DataLocation : IDataLocation
             throw new DataStoreException("Escolha uma pasta deste computador. Em pastas de rede o banco de dados pode ser danificado.");
         }
 
+        if (SingleInstance.IsOpen(SingleInstance.LabelStudio, DataDirectory) && SingleInstance.IsOpen(SingleInstance.StockManager, DataDirectory))
+        {
+            throw new DataStoreException("O LabelStudio e o StockManager usam a mesma pasta. Feche o outro programa antes de mudá-la.");
+        }
+
         try
         {
             Directory.CreateDirectory(target);

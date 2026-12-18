@@ -11,18 +11,27 @@ public sealed class EntityValidatorTests
 {
     private static readonly ElginL42ProFull Elgin = new();
 
+    /// <summary>O LabelStudio grava um produto simples, que no cadastro comum é um produto com uma única variação.</summary>
+    private static IReadOnlyList<ValidationIssue> Validate(Product product)
+    {
+        var family = ProductFamily.FromLabelData(product);
+        family.Normalize();
+        family.ApplyToVariations();
+        return ProductFamilyValidator.Validate(family);
+    }
+
     [Fact]
     public void Produto_precisa_apenas_do_nome()
     {
-        Assert.Empty(ProductValidator.Validate(new Product { Name = "Camiseta" }));
-        Assert.Equal("product.name.required", Assert.Single(ProductValidator.Validate(new Product { Name = "  " })).Code);
+        Assert.Empty(Validate(new Product { Name = "Camiseta" }));
+        Assert.Equal("product.name.required", Assert.Single(Validate(new Product { Name = "  " })).Code);
     }
 
     [Fact]
     public void Produto_com_preco_negativo_ou_texto_longo_e_recusado()
     {
         var product = new Product { Name = "Camiseta", Price = -1, Code = new string('9', Product.CodeMaxLength + 1) };
-        var codes = ProductValidator.Validate(product).Select(issue => issue.Code).ToList();
+        var codes = Validate(product).Select(issue => issue.Code).ToList();
         Assert.Contains("product.price.negative", codes);
         Assert.Contains("product.code.length", codes);
     }

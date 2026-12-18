@@ -1,0 +1,17 @@
+<UserControl x:Class="StockManager.Desktop.Controls.PeriodPicker"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:ui="clr-namespace:LabelStudio.Presentation.Controls;assembly=LabelStudio.Presentation"
+             xmlns:vm="clr-namespace:StockManager.Desktop.ViewModels"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:PeriodFilter}" Focusable="False">
+    <StackPanel Orientation="Horizontal">
+        <ComboBox Width="160" ItemsSource="{Binding Source={x:Static vm:PeriodFilter.Options}, Mode=OneTime}" SelectedItem="{Binding Option}" AutomationProperties.Name="Período" />
+        <StackPanel Orientation="Horizontal" Visibility="{Binding IsCustom, Converter={StaticResource Visible}}">
+            <ui:DateBox Date="{Binding From}" Width="140" Margin="8,0,0,0" AutomationProperties.Name="Data inicial" />
+            <TextBlock Style="{StaticResource Text.Muted}" Text="até" VerticalAlignment="Center" Margin="8,0" />
+            <ui:DateBox Date="{Binding To}" Width="140" AutomationProperties.Name="Data final" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

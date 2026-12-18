@@ -29,13 +29,7 @@ public static class DesktopServices
 
     private static IServiceCollection AddUserInterface(this IServiceCollection services)
     {
-        services.AddSingleton<ThemeService>();
-        services.AddSingleton<DialogService>();
-        services.AddSingleton<IFilePicker, FilePicker>();
-        services.AddSingleton<NotificationService>();
-        services.AddSingleton<NavigationService>();
-        services.AddSingleton<AppLifetime>();
-        services.AddSingleton<ErrorReporter>();
+        services.AddPresentation();
         services.AddSingleton<EditorLoader>();
         services.AddSingleton<DraftKeeper>();
         services.AddSingleton<PrinterSelection>();

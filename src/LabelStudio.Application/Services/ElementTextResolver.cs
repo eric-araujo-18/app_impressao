@@ -28,8 +28,10 @@ public static class ElementTextResolver
             ElementKind.ProductName => "Nome do produto",
             ElementKind.ProductCode => element.Prefix + "000000",
             ElementKind.Price => element.Prefix + "0,00",
+            ElementKind.WholesalePrice => element.Prefix + "0,00",
             ElementKind.Size => element.Prefix + "M",
             ElementKind.Color => element.Prefix + "Cor",
+            ElementKind.Brand => element.Prefix + "Marca",
             ElementKind.StaticText => "Texto livre",
             _ => string.Empty,
         };
@@ -84,8 +86,10 @@ public static class ElementTextResolver
         ElementKind.ProductName => content.ProductName,
         ElementKind.ProductCode => content.ProductCode,
         ElementKind.Price => content.Price is { } price ? FormatPrice(price) : string.Empty,
+        ElementKind.WholesalePrice => content.WholesalePrice is { } wholesale ? FormatPrice(wholesale) : string.Empty,
         ElementKind.Size => content.Size,
         ElementKind.Color => content.Color,
+        ElementKind.Brand => content.Brand,
         ElementKind.StaticText => element.Text,
         _ => string.Empty,
     };

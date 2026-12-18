@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Banco SQLite em disco, os dois aplicativos sobre os mesmos dados e a interface completa do StockManager. -->
+  <PropertyGroup>
+    <UseWPF>true</UseWPF>
+    <!-- Chamadas ao Windows geradas em tempo de compilação (LibraryImport), no apoio compartilhado. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- O SDK do WPF retira este namespace dos usings implícitos. -->
+    <Using Include="System.IO" />
+    <Using Include="LabelStudio.IntegrationTests.Support" />
+    <Using Include="LabelStudio.Presentation" />
+    <Using Include="LabelStudio.Presentation.Controls" />
+    <Using Include="LabelStudio.Presentation.Services" />
+    <Using Include="LabelStudio.Presentation.ViewModels" />
+    <Using Include="LabelStudio.Presentation.ViewModels.Dialogs" />
+    <Using Include="LabelStudio.Presentation.Views" />
+  </ItemGroup>
+  <ItemGroup Label="Apoio comum aos testes dos dois aplicativos">
+    <Compile Include="..\LabelStudio.IntegrationTests\Support\AppFixture.cs" Link="Support\AppFixture.cs" />
+    <Compile Include="..\LabelStudio.IntegrationTests\Support\TemporaryFolder.cs" Link="Support\TemporaryFolder.cs" />
+    <Compile Include="..\LabelStudio.IntegrationTests\Support\HiddenDesktop.cs" Link="Support\HiddenDesktop.cs" />
+    <Compile Include="..\LabelStudio.IntegrationTests\Support\InterfaceThread.cs" Link="Support\InterfaceThread.cs" />
+    <Compile Include="..\LabelStudio.IntegrationTests\Support\RunningWindow.cs" Link="Support\RunningWindow.cs" />
+    <Compile Include="..\LabelStudio.IntegrationTests\Support\ScreenReader.cs" Link="Support\ScreenReader.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\LabelStudio.Barcode\LabelStudio.Barcode.csproj" />
+    <ProjectReference Include="..\..\src\LabelStudio.Desktop\LabelStudio.Desktop.csproj" />
+    <ProjectReference Include="..\..\src\LabelStudio.Infrastructure\LabelStudio.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\LabelStudio.Presentation\LabelStudio.Presentation.csproj" />
+    <ProjectReference Include="..\..\src\LabelStudio.Rendering\LabelStudio.Rendering.csproj" />
+    <ProjectReference Include="..\..\src\StockManager.Desktop\StockManager.Desktop.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,24 @@
+<UserControl x:Class="LabelStudio.Presentation.Views.Dialogs.AuthorizationDialogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:controls="clr-namespace:LabelStudio.Presentation.Controls"
+             xmlns:vm="clr-namespace:LabelStudio.Presentation.ViewModels.Dialogs"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:AuthorizationDialogViewModel}">
+    <StackPanel Margin="24,0,24,20">
+        <TextBlock Style="{StaticResource Text.Body}" Text="{Binding Message, Mode=OneTime}" TextWrapping="Wrap" />
+        <controls:Field Label="Usuário de quem autoriza" Margin="0,16,0,0">
+            <TextBox Text="{Binding Login, UpdateSourceTrigger=PropertyChanged}" MaxLength="40" controls:Ui.FocusOnLoad="True" />
+        </controls:Field>
+        <controls:Field Label="Senha" Margin="0,14,0,0">
+            <PasswordBox controls:PasswordInput.Text="{Binding Password}" MaxLength="128" />
+        </controls:Field>
+        <TextBlock Style="{StaticResource Text.Muted}" Text="{Binding Note, Mode=OneTime}" TextWrapping="Wrap" Margin="0,12,0,0" />
+        <controls:Notice Tone="Danger" Text="{Binding Error}" Margin="0,12,0,0" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+            <Button Content="Cancelar" Command="{Binding CancelCommand}" MinWidth="96" />
+            <Button Style="{StaticResource Button.Primary}" Content="Autorizar" Command="{Binding ConfirmCommand}" MinWidth="96" Margin="8,0,0,0" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>
