@@ -39,7 +39,7 @@ public sealed partial class SettingsViewModel : StorePageViewModel
     private static readonly HashSet<string> FormFields =
     [
         nameof(StoreName), nameof(TradeName), nameof(Document), nameof(Phone), nameof(WhatsApp), nameof(Address),
-        nameof(MaxDiscountPercent), nameof(AllowsNegativeStock), nameof(GeneratesBarcodes), nameof(UsesCategories),
+        nameof(MaxDiscountPercent), nameof(RequiresOpenCashRegister), nameof(AllowsNegativeStock), nameof(GeneratesBarcodes), nameof(UsesCategories),
         nameof(ReceiptPaper), nameof(ReceiptMessage),
     ];
 
@@ -103,6 +103,9 @@ public sealed partial class SettingsViewModel : StorePageViewModel
 
     [ObservableProperty]
     public partial bool AllowsNegativeStock { get; set; }
+
+    [ObservableProperty]
+    public partial bool RequiresOpenCashRegister { get; set; }
 
     [ObservableProperty]
     public partial bool GeneratesBarcodes { get; set; }
@@ -194,6 +197,7 @@ public sealed partial class SettingsViewModel : StorePageViewModel
             MaxDiscountPercent = discount,
             PaymentMethods = [.. PaymentMethods.Where(option => option.IsAccepted).Select(option => option.Method)],
             AllowsNegativeStock = AllowsNegativeStock,
+            RequiresOpenCashRegister = RequiresOpenCashRegister,
             GeneratesBarcodes = GeneratesBarcodes,
             UsesCategories = UsesCategories,
             ReceiptPaper = ReceiptPaper,
@@ -323,6 +327,7 @@ public sealed partial class SettingsViewModel : StorePageViewModel
             Address = store.Address;
             MaxDiscountPercent = store.MaxDiscountPercent;
             AllowsNegativeStock = store.AllowsNegativeStock;
+            RequiresOpenCashRegister = store.RequiresOpenCashRegister;
             GeneratesBarcodes = store.GeneratesBarcodes;
             UsesCategories = store.UsesCategories;
             ReceiptPaper = store.ReceiptPaper;

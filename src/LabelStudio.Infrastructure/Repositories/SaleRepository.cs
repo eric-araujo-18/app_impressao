@@ -102,18 +102,28 @@ public sealed class SaleRepository(IDbContextFactory<LabelStudioDbContext> conte
     public async Task<OperationResult<Sale>> ChangeAsync(int id, Func<Sale, SaleChange> change, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(change);
+        var result = await ChangeManyAsync([id], sales => change(sales[0]), cancellationToken);
+        return result.Succeeded ? Operation.Success(result.Value![0]) : Operation.Failure<Sale>(result.Issues);
+    }
+
+    public async Task<OperationResult<IReadOnlyList<Sale>>> ChangeManyAsync(
+        IReadOnlyCollection<int> ids, Func<IReadOnlyList<Sale>, SaleChange> change, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+        ArgumentNullException.ThrowIfNull(change);
         await using var context = await contexts.CreateDbContextAsync(cancellationToken);
         await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
-        var sale = await WithDetails(context.Sales).FirstOrDefaultAsync(candidate => candidate.Id == id, cancellationToken);
-        if (sale is null)
+        var sales = await WithDetails(context.Sales).Where(candidate => ids.Contains(candidate.Id)).ToListAsync(cancellationToken);
+        if (sales.Count != ids.Distinct().Count())
         {
-            return Operation.Failure<Sale>("sale.missing", "Esta venda não foi encontrada.");
+            return Operation.Failure<IReadOnlyList<Sale>>("sale.missing", "Esta venda não foi encontrada.");
         }
 
-        var result = change(sale);
+        var ordered = ids.Distinct().Select(id => sales.Single(sale => sale.Id == id)).ToList();
+        var result = change(ordered);
         if (result.Issues.HasErrors())
         {
-            return Operation.Failure<Sale>(result.Issues);
+            return Operation.Failure<IReadOnlyList<Sale>>(result.Issues);
         }
 
         await context.SaveChangesAsync(cancellationToken);
@@ -124,12 +134,100 @@ public sealed class SaleRepository(IDbContextFactory<LabelStudioDbContext> conte
             var issues = await StockLedger.ApplyAsync(context, result.Movements, allowsNegative: true, cancellationToken);
             if (issues.HasErrors())
             {
-                return Operation.Failure<Sale>(issues);
+                return Operation.Failure<IReadOnlyList<Sale>>(issues);
             }
         }
 
         await transaction.CommitAsync(cancellationToken);
-        return Operation.Success((await FindAsync(id, cancellationToken))!);
+        var changed = new List<Sale>();
+        foreach (var id in ordered.Select(sale => sale.Id))
+        {
+            changed.Add((await FindAsync(id, cancellationToken))!);
+        }
+
+        return Operation.Success<IReadOnlyList<Sale>>(changed);
+    }
+
+    public async Task<IReadOnlyList<Sale>> GetReceivablesAsync(ReceivableFilter filter, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(filter);
+        await using var context = await contexts.CreateDbContextAsync(cancellationToken);
+        var query = context.Sales.AsNoTracking()
+            .MatchingText(filter.Text)
+            .Where(sale => sale.Status != SaleStatus.Cancelled)
+            .Where(sale => sale.Payments.Any(payment =>
+                payment.DueDate != null || payment.Amount > payment.ReceivedAmount || payment.Receipts.Count > 0
+                || payment.Method == PaymentMethod.BankSlip || payment.Method == PaymentMethod.Carne
+                || payment.Method == PaymentMethod.Cheque || payment.Method == PaymentMethod.StoreTab));
+        if (filter.SaleId is { } saleId)
+        {
+            query = query.Where(sale => sale.Id == saleId);
+        }
+
+        if (filter.CustomerId is { } customerId)
+        {
+            query = query.Where(sale => sale.CustomerId == customerId);
+        }
+
+        if (filter.Method is { } method)
+        {
+            query = query.Where(sale => sale.Payments.Any(payment => payment.Method == method));
+        }
+
+        // Vendas quitadas só interessam quando a tela pede as recebidas; as demais situações são de quem ainda deve.
+        if (filter.View is not (ReceivableView.Received or ReceivableView.All))
+        {
+            query = query.Where(sale => sale.PaymentStatus == PaymentStatus.Pending || sale.PaymentStatus == PaymentStatus.PartiallyPaid);
+        }
+
+        if (filter.Due.From is { } from)
+        {
+            query = query.Where(sale => sale.Payments.Any(payment => payment.DueDate == null || payment.DueDate >= from));
+        }
+
+        if (filter.Due.To is { } to)
+        {
+            query = query.Where(sale => sale.Payments.Any(payment => payment.DueDate == null || payment.DueDate <= to));
+        }
+
+        return await WithDetails(query).Include(sale => sale.Customer).ToListAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<int>> FindByReceiptAsync(Guid batchId, CancellationToken cancellationToken = default)
+    {
+        await using var context = await contexts.CreateDbContextAsync(cancellationToken);
+        return await context.PaymentReceipts
+            .Where(receipt => receipt.BatchId == batchId)
+            .Select(receipt => receipt.SaleId)
+            .Distinct()
+            .OrderBy(id => id)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<CashActivity> GetCashActivityAsync(DateTime fromUtc, DateTime? toUtc, CancellationToken cancellationToken = default)
+    {
+        await using var context = await contexts.CreateDbContextAsync(cancellationToken);
+        var end = toUtc ?? DateTime.MaxValue;
+        var sales = await context.Sales.AsNoTracking()
+            .Where(sale => sale.SoldAtUtc >= fromUtc && sale.SoldAtUtc < end)
+            .Include(sale => sale.Payments).ThenInclude(payment => payment.Receipts)
+            .AsSplitQuery()
+            .ToListAsync(cancellationToken);
+        var receipts = await context.PaymentReceipts.AsNoTracking()
+            .Where(receipt => receipt.ReversedAtUtc == null && receipt.RegisteredAtUtc >= fromUtc && receipt.RegisteredAtUtc < end)
+            .ToListAsync(cancellationToken);
+
+        // Devoluções com dinheiro de volta e cancelamentos de vendas que já tinham recebido algo.
+        var returned = await context.Set<SaleReturn>().AsNoTracking()
+            .Where(saleReturn => saleReturn.ReturnedAtUtc >= fromUtc && saleReturn.ReturnedAtUtc < end)
+            .Select(saleReturn => saleReturn.RefundAmount)
+            .ToListAsync(cancellationToken);
+        var cancelled = await context.Sales.AsNoTracking()
+            .Where(sale => sale.CancelledAtUtc >= fromUtc && sale.CancelledAtUtc < end)
+            .Select(sale => new { sale.RefundedTotal, Returned = sale.Returns.Select(saleReturn => saleReturn.RefundAmount).ToList() })
+            .ToListAsync(cancellationToken);
+        var refunds = returned.Sum() + cancelled.Sum(sale => sale.RefundedTotal - sale.Returned.Sum());
+        return new CashActivity(sales, receipts, refunds);
     }
 
     public async Task<IReadOnlyDictionary<int, DateTime>> GetLastSoldAsync(CancellationToken cancellationToken = default)
@@ -151,7 +249,7 @@ public sealed class SaleRepository(IDbContextFactory<LabelStudioDbContext> conte
 
     private static IQueryable<Sale> WithDetails(IQueryable<Sale> sales) => sales
         .Include(sale => sale.Items.OrderBy(item => item.Position))
-        .Include(sale => sale.Payments.OrderBy(payment => payment.Position))
+        .Include(sale => sale.Payments.OrderBy(payment => payment.Position)).ThenInclude(payment => payment.Receipts.OrderBy(receipt => receipt.Id))
         .Include(sale => sale.Returns.OrderBy(saleReturn => saleReturn.Id)).ThenInclude(saleReturn => saleReturn.Items)
         .AsSplitQuery();
 

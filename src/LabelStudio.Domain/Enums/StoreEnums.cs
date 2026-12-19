@@ -69,7 +69,47 @@ public enum PaymentMethod
     BankSlip = 5,
     BankTransfer = 6,
     BankDeposit = 7,
+
+    /// <summary>Parcelas mensais pagas na loja, com o carnê impresso no nome do cliente.</summary>
+    Carne = 8,
+
+    /// <summary>Cheque, à vista ou para depositar depois.</summary>
+    Cheque = 9,
+
+    /// <summary>Venda anotada na conta do cliente, para pagar depois.</summary>
+    StoreTab = 10,
+
     Other = 99,
+}
+
+/// <summary>Situação de uma parcela a receber, calculada a cada consulta.</summary>
+public enum ReceivableStatus
+{
+    /// <summary>Em aberto, com o vencimento ainda por vir ou hoje.</summary>
+    OnTime = 1,
+
+    Overdue = 2,
+
+    /// <summary>Recebida em parte; pode também estar vencida.</summary>
+    Partial = 3,
+
+    Received = 4,
+
+    /// <summary>Uma devolução tirou todo o valor, sem nada ter sido pago.</summary>
+    Waived = 5,
+}
+
+/// <summary>Lançamento no caixa além das vendas. Os números são gravados: nunca reutilize um deles.</summary>
+public enum CashEntryKind
+{
+    /// <summary>Reforço: dinheiro colocado na gaveta, como troco trazido do banco.</summary>
+    Addition = 1,
+
+    /// <summary>Sangria: dinheiro retirado da gaveta para guardar ou depositar.</summary>
+    Withdrawal = 2,
+
+    /// <summary>Despesa paga com o dinheiro da gaveta.</summary>
+    Expense = 3,
 }
 
 /// <summary>Quanto da venda o operador informou como recebido.</summary>
@@ -198,10 +238,42 @@ public static class StoreEnumExtensions
         PaymentMethod.BankSlip => "Boleto bancário",
         PaymentMethod.BankTransfer => "Transferência bancária",
         PaymentMethod.BankDeposit => "Depósito bancário",
+        PaymentMethod.Carne => "Carnê",
+        PaymentMethod.Cheque => "Cheque",
+        PaymentMethod.StoreTab => "Fiado",
         _ => "Outro",
     };
 
     public static bool IsCard(this PaymentMethod method) => method is PaymentMethod.CreditCard or PaymentMethod.DebitCard;
+
+    /// <summary>Costuma ser paga depois da venda: o recebido começa em zero e o valor vai para Contas a receber.</summary>
+    public static bool IsDeferred(this PaymentMethod method) =>
+        method is PaymentMethod.BankSlip or PaymentMethod.Carne or PaymentMethod.Cheque or PaymentMethod.StoreTab;
+
+    /// <summary>Só pode ser dada a um cliente identificado, que é quem vai pagar depois.</summary>
+    public static bool RequiresCustomer(this PaymentMethod method) => method is PaymentMethod.Carne or PaymentMethod.StoreTab;
+
+    /// <summary>Formas em que o cliente paga uma parcela: as que não são, elas mesmas, a prazo.</summary>
+    public static bool CanSettleInstallments(this PaymentMethod method) => !method.IsDeferred();
+
+    public static string ToDisplayName(this ReceivableStatus status) => status switch
+    {
+        ReceivableStatus.Overdue => "Vencida",
+        ReceivableStatus.Partial => "Paga em parte",
+        ReceivableStatus.Received => "Recebida",
+        ReceivableStatus.Waived => "Abatida",
+        _ => "No prazo",
+    };
+
+    public static string ToDisplayName(this CashEntryKind kind) => kind switch
+    {
+        CashEntryKind.Addition => "Reforço",
+        CashEntryKind.Withdrawal => "Sangria",
+        _ => "Despesa",
+    };
+
+    /// <summary>Reforços aumentam o dinheiro da gaveta; sangrias e despesas diminuem.</summary>
+    public static int Sign(this CashEntryKind kind) => kind == CashEntryKind.Addition ? 1 : -1;
 
     public static string ToDisplayName(this PaymentStatus status) => status switch
     {

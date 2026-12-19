@@ -56,6 +56,8 @@
     <DataTemplate DataType="{x:Type vm:StockViewModel}"><views:StockView /></DataTemplate>
     <DataTemplate DataType="{x:Type vm:MovementsViewModel}"><views:MovementsView /></DataTemplate>
     <DataTemplate DataType="{x:Type vm:SalesViewModel}"><views:SalesView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ReceivablesViewModel}"><views:ReceivablesView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:CashViewModel}"><views:CashView /></DataTemplate>
     <DataTemplate DataType="{x:Type vm:CustomersViewModel}"><views:CustomersView /></DataTemplate>
     <DataTemplate DataType="{x:Type vm:ReportsViewModel}"><views:ReportsView /></DataTemplate>
     <DataTemplate DataType="{x:Type vm:ExchangeViewModel}"><views:ExchangeView /></DataTemplate>
@@ -78,6 +80,10 @@
     <DataTemplate DataType="{x:Type dialogs:SaleDetailDialogViewModel}"><dialogviews:SaleDetailDialogView /></DataTemplate>
     <DataTemplate DataType="{x:Type dialogs:ReturnDialogViewModel}"><dialogviews:ReturnDialogView /></DataTemplate>
     <DataTemplate DataType="{x:Type dialogs:CancelSaleDialogViewModel}"><dialogviews:CancelSaleDialogView /></DataTemplate>
-    <DataTemplate DataType="{x:Type dialogs:ReceivePaymentDialogViewModel}"><dialogviews:ReceivePaymentDialogView /></DataTemplate>
+    <DataTemplate DataType="{x:Type dialogs:ReceiveDialogViewModel}"><dialogviews:ReceiveDialogView /></DataTemplate>
+    <DataTemplate DataType="{x:Type dialogs:ReverseReceiptDialogViewModel}"><dialogviews:ReverseReceiptDialogView /></DataTemplate>
+    <DataTemplate DataType="{x:Type dialogs:CashOpenDialogViewModel}"><dialogviews:CashOpenDialogView /></DataTemplate>
+    <DataTemplate DataType="{x:Type dialogs:CashEntryDialogViewModel}"><dialogviews:CashEntryDialogView /></DataTemplate>
+    <DataTemplate DataType="{x:Type dialogs:CashCloseDialogViewModel}"><dialogviews:CashCloseDialogView /></DataTemplate>
     <DataTemplate DataType="{x:Type dialogs:ImportDialogViewModel}"><dialogviews:ImportDialogView /></DataTemplate>
 </ResourceDictionary>

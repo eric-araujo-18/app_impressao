@@ -178,23 +178,79 @@ public sealed class SalePayment
     /// <summary>Quanto desta parte o operador informou já ter recebido.</summary>
     public decimal ReceivedAmount { get; set; }
 
-    /// <summary>Parcelas no cartão de crédito.</summary>
+    /// <summary>Parcelas no cartão de crédito, ou total de parcelas do carnê.</summary>
     public int? Installments { get; set; }
 
-    /// <summary>Vencimento do boleto ou data combinada.</summary>
+    /// <summary>Qual parcela do carnê esta parte é, de 1 a <see cref="Installments"/>. Cada parcela do carnê é uma parte do pagamento.</summary>
+    public int? InstallmentNumber { get; set; }
+
+    /// <summary>Vencimento do boleto, da parcela ou data combinada.</summary>
     public DateOnly? DueDate { get; set; }
 
-    /// <summary>Identificador do PIX ou do boleto. Nunca o número de um cartão.</summary>
+    /// <summary>Identificador do PIX, do boleto ou o número do cheque. Nunca o número de um cartão.</summary>
     public string Reference { get; set; } = string.Empty;
 
     public string Notes { get; set; } = string.Empty;
 
+    /// <summary>Recebimentos registrados depois da venda, inclusive os estornados.</summary>
+    public List<PaymentReceipt> Receipts { get; set; } = [];
+
     public decimal Outstanding => Amount - ReceivedAmount;
 
-    /// <summary>Valor aproximado de cada parcela; o exato é o da operadora.</summary>
-    public decimal? InstallmentAmount => Installments is > 1 and { } count ? Money.Round(Amount / count) : null;
+    /// <summary>Parcela de carnê.</summary>
+    public bool IsInstallment => InstallmentNumber is not null;
+
+    /// <summary>Quanto foi recebido no momento da venda; o restante veio depois, pelos recebimentos.</summary>
+    public decimal ReceivedAtSale => ReceivedAmount - Receipts.Where(receipt => receipt.IsActive).Sum(receipt => receipt.Amount);
+
+    /// <summary>Valor aproximado de cada parcela no cartão; o exato é o da operadora.</summary>
+    public decimal? InstallmentAmount => !IsInstallment && Installments is > 1 and { } count ? Money.Round(Amount / count) : null;
+
+    /// <summary>"2/3" nas parcelas do carnê; vazio nas demais.</summary>
+    public string InstallmentText => InstallmentNumber is { } number ? $"{number}/{Installments}" : string.Empty;
 
     public override string ToString() => $"{Method.ToDisplayName()}: {BrazilianFormat.Money(Amount)}";
+}
+
+/// <summary>
+/// Dinheiro de uma venda a prazo recebido depois dela, como a parcela do carnê paga no balcão. Não é apagado: um engano é estornado, e o
+/// registro continua para conferência.
+/// </summary>
+public sealed class PaymentReceipt
+{
+    public const int NotesMaxLength = 200;
+
+    public int Id { get; set; }
+
+    /// <summary>Recebimentos feitos juntos, de uma ou mais parcelas, têm o mesmo lote e saem no mesmo comprovante.</summary>
+    public Guid BatchId { get; set; }
+
+    public int SalePaymentId { get; set; }
+
+    public int SaleId { get; set; }
+
+    /// <summary>Dia em que o cliente pagou, como o operador informou; pode ser anterior ao registro.</summary>
+    public DateOnly ReceivedOn { get; set; }
+
+    /// <summary>Momento do registro. É ele que conta no caixa aberto.</summary>
+    public DateTime RegisteredAtUtc { get; set; }
+
+    public decimal Amount { get; set; }
+
+    /// <summary>Como o cliente pagou a parcela.</summary>
+    public PaymentMethod Method { get; set; }
+
+    public string Notes { get; set; } = string.Empty;
+
+    public string RegisteredBy { get; set; } = string.Empty;
+
+    public DateTime? ReversedAtUtc { get; set; }
+
+    public string ReversedBy { get; set; } = string.Empty;
+
+    public string ReversalReason { get; set; } = string.Empty;
+
+    public bool IsActive => ReversedAtUtc is null;
 }
 
 /// <summary>Devolução de itens de uma venda.</summary>

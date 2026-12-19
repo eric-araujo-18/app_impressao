@@ -6,7 +6,16 @@
              xmlns:ui="clr-namespace:LabelStudio.Presentation.Controls;assembly=LabelStudio.Presentation"
              xmlns:vm="clr-namespace:StockManager.Desktop.ViewModels.Dialogs"
              mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:SaleDoneDialogViewModel}">
-    <StackPanel Margin="24,0,24,20">
+    <!-- Os botões ficam sempre à vista; só o conteúdo rola quando a janela é baixa. -->
+    <DockPanel Margin="24,0,0,20">
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,24,0">
+            <Button Content="Imprimir carnê" ui:Ui.Glyph="&#xE787;" Command="{Binding PrintCarneCommand}" Margin="0,0,8,0" Visibility="{Binding HasCarne, Converter={StaticResource Visible}}" />
+            <Button Content="Imprimir comprovante" ui:Ui.Glyph="&#xE749;" Command="{Binding PrintCommand}" />
+            <Button Style="{StaticResource Button.Primary}" Content="Nova venda" ui:Ui.Glyph="&#xE7BF;" Command="{Binding DoneCommand}" MinWidth="120" Margin="8,0,0,0" ToolTip="Enter"
+                    ui:Ui.FocusOnLoad="True" />
+        </StackPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="0,0,24,0">
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition />
@@ -34,13 +43,10 @@
             </DockPanel>
         </Border>
         <ui:Notice Tone="Warning" Text="{Binding PendingText, Mode=OneTime}" Margin="0,12,0,0" />
+        <ui:Notice Tone="Info" Text="{Binding CarneText, Mode=OneTime}" Margin="0,8,0,0" />
         <TextBlock Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.SuccessText}" Text="{Binding PrintedText}" Margin="0,12,0,0" AutomationProperties.LiveSetting="Polite"
                    Visibility="{Binding PrintedText, Converter={StaticResource Visible}}" />
-
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
-            <Button Content="Imprimir comprovante" ui:Ui.Glyph="&#xE749;" Command="{Binding PrintCommand}" />
-            <Button Style="{StaticResource Button.Primary}" Content="Nova venda" ui:Ui.Glyph="&#xE7BF;" Command="{Binding DoneCommand}" MinWidth="120" Margin="8,0,0,0" ToolTip="Enter"
-                    ui:Ui.FocusOnLoad="True" />
         </StackPanel>
-    </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
 </UserControl>

@@ -24,6 +24,14 @@ public sealed class LabelStudioDbContext(DbContextOptions<LabelStudioDbContext> 
 
     public DbSet<SaleItem> SaleItems => Set<SaleItem>();
 
+    public DbSet<SalePayment> SalePayments => Set<SalePayment>();
+
+    public DbSet<PaymentReceipt> PaymentReceipts => Set<PaymentReceipt>();
+
+    public DbSet<CashSession> CashSessions => Set<CashSession>();
+
+    public DbSet<CashEntry> CashEntries => Set<CashEntry>();
+
     public DbSet<Picture> Pictures => Set<Picture>();
 
     public DbSet<BackupRecord> BackupRecords => Set<BackupRecord>();

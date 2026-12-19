@@ -16,9 +16,15 @@ public enum StorePage
     Settings,
     Users,
 
-    /// <summary>Caixa: a venda em andamento.</summary>
+    /// <summary>Nova venda: a venda em andamento no balcão.</summary>
     Checkout,
 
     /// <summary>Lista de etiquetas para o LabelStudio imprimir.</summary>
     Labels,
+
+    /// <summary>Contas a receber: carnê, fiado, boletos e cheques.</summary>
+    Receivables,
+
+    /// <summary>Abertura, lançamentos e fechamento do caixa.</summary>
+    Cash,
 }

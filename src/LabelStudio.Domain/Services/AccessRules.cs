@@ -18,11 +18,11 @@ public static class AccessRules
         [.. Enum.GetValues<AccessRight>().Where(permission => !permission.IsAdministratorOnly())];
 
     /// <summary>
-    /// O que um funcionário faz sem precisar de autorização, até a loja mudar: vender, cadastrar clientes, receber mercadoria e fazer
-    /// cópias de segurança. Preços, custos, cancelamentos, ajustes, relatórios e exclusões ficam com os administradores.
+    /// O que um funcionário faz sem precisar de autorização, até a loja mudar: vender, operar o caixa, cadastrar clientes, receber
+    /// mercadoria e fazer cópias de segurança. Preços, custos, cancelamentos, ajustes, relatórios e exclusões ficam com os administradores.
     /// </summary>
     public static IReadOnlyList<AccessRight> EmployeeDefaults { get; } =
-        [AccessRight.StockEntries, AccessRight.RegisterSales, AccessRight.ManageCustomers, AccessRight.MakeBackups];
+        [AccessRight.StockEntries, AccessRight.RegisterSales, AccessRight.ManageCustomers, AccessRight.MakeBackups, AccessRight.OperateCashRegister];
 
     /// <summary>Diz se o usuário pode fazer a ação.</summary>
     /// <param name="user">Usuário; nulo quando ninguém entrou.</param>

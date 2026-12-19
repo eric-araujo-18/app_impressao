@@ -45,13 +45,17 @@ Os dois usam os mesmos dados, no mesmo computador: um produto cadastrado em um a
 
 ## O que o StockManager faz
 
-**Segue o jeito que a loja já trabalhava.** Módulos no alto (Início, Produtos, Vendas, Clientes, Consultas, Etiquetas e Ajustes) e, em Produtos, a lista e o formulário na mesma tela, com Novo, Cadastrar, Alterar e Excluir, como no sistema em planilha. Cores simples, no tema claro ou escuro.
+**Segue o jeito que a loja já trabalhava.** Módulos no alto (Início, Produtos, Vendas, Clientes, A Receber, Consultas, Caixa, Etiquetas e Ajustes) e, em Produtos, a lista e o formulário na mesma tela, com Novo, Cadastrar, Alterar e Excluir, como no sistema em planilha. Cores simples, no tema claro ou escuro.
 
 **Cadastra produtos.** Código de barras, nome, unidade, marca, fornecedor, compra, % de lucro, varejo, atacado com a quantidade mínima, estoque mínimo e outras informações. Para roupas com grade, tamanhos e cores viram variações, cada uma com código, código de barras e estoque próprios. Promoção, foto e categorias opcionais.
 
 **Controla o estoque sem apagar nada.** A compra entra pelo próprio formulário, com o número da nota fiscal: estoque atual + compras = estoque final. Entradas, saídas, ajustes, vendas, devoluções e cancelamentos ficam no histórico, com o saldo depois de cada um e quem fez. Um erro se corrige com outra movimentação.
 
 **Registra vendas.** Tela de caixa com leitor de código de barras ou pesquisa, varejo ou atacado, desconto, pagamento dividido entre várias formas, troco e o que ficou para receber depois. O comprovante, sem valor fiscal, sai em bobina de 80 ou 58 mm ou em folha A4. Devoluções e cancelamentos voltam ao estoque. O StockManager só **registra** como a venda foi paga: não cobra, não gera PIX nem boleto, não passa cartão e não guarda dados de cartão.
+
+**Vende no carnê e acompanha o que falta receber.** Carnê em parcelas mensais no nome do cliente, impresso com o canhoto da loja, além de fiado, boleto e cheque para depois. Em A Receber, as parcelas no prazo, vencidas e pagas em parte, com recebimento de uma ou de várias de uma vez, estorno e comprovante.
+
+**Confere o caixa.** Abertura com o troco, reforço, sangria e despesa, e o fechamento com a contagem da gaveta: o StockManager mostra quanto deveria haver, a sobra ou a falta e o resumo por forma de pagamento.
 
 **Monta as etiquetas.** A lista de produtos e quantidades é montada no StockManager, com ou sem os preços de varejo e de atacado, e impressa pelo LabelStudio, com os modelos e as impressoras de lá.
 

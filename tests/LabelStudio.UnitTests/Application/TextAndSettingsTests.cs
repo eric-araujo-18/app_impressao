@@ -138,6 +138,7 @@ public sealed class TextAndSettingsTests
             ["Backup.Keep"] = "0",
             ["Users.EmployeePermissions"] = "ManageUsers;Voar;RegisterSales;RegisterSales",
             ["Users.LockAfterMinutes"] = "9999",
+            ["Settings.Revision"] = "2",
         });
         var defaults = new AppSettings();
         Assert.Equal(defaults.Theme, restored.Theme);
@@ -152,6 +153,33 @@ public sealed class TextAndSettingsTests
         Assert.Equal(StoreSettings.MaxLockAfterMinutes, restored.Store.LockAfterMinutes);
         Assert.Empty(AppSettingsMapper.FromValues(new Dictionary<string, string> { ["Users.EmployeePermissions"] = "" }).Store.EmployeePermissions);
         Assert.Equal(new StoreSettings().EmployeePermissions, AppSettingsMapper.FromValues(new Dictionary<string, string>()).Store.EmployeePermissions);
+    }
+
+    [Fact]
+    public void Preferencias_antigas_ganham_o_carne_e_o_caixa()
+    {
+        var old = AppSettingsMapper.FromValues(new Dictionary<string, string>
+        {
+            ["Sales.PaymentMethods"] = "Cash;Pix",
+            ["Users.EmployeePermissions"] = "RegisterSales;ManageCustomers",
+        });
+        Assert.Equal(
+            [PaymentMethod.Cash, PaymentMethod.Pix, PaymentMethod.Carne, PaymentMethod.Cheque, PaymentMethod.StoreTab],
+            old.Store.PaymentMethods);
+        Assert.Equal([AccessRight.RegisterSales, AccessRight.ManageCustomers, AccessRight.OperateCashRegister], old.Store.EmployeePermissions);
+        Assert.False(old.Store.RequiresOpenCashRegister);
+
+        // Quem não vendia continua sem abrir o caixa, e o que foi gravado depois da mudança é lido como está.
+        Assert.Equal(
+            [AccessRight.StockEntries],
+            AppSettingsMapper.FromValues(new Dictionary<string, string> { ["Users.EmployeePermissions"] = "StockEntries" }).Store.EmployeePermissions);
+        var current = AppSettingsMapper.FromValues(AppSettingsMapper.ToValues(old with
+        {
+            Store = old.Store with { PaymentMethods = [PaymentMethod.Pix], EmployeePermissions = [AccessRight.RegisterSales], RequiresOpenCashRegister = true },
+        }));
+        Assert.Equal([PaymentMethod.Pix], current.Store.PaymentMethods);
+        Assert.Equal([AccessRight.RegisterSales], current.Store.EmployeePermissions);
+        Assert.True(current.Store.RequiresOpenCashRegister);
     }
 
     [Fact]

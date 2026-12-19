@@ -52,11 +52,11 @@
                 <DataGrid x:Name="Matches" ItemsSource="{Binding Finder.Matches}" SelectedItem="{Binding Finder.Selected}" SelectionMode="Single" CanUserSortColumns="False"
                           AutomationProperties.Name="Produtos encontrados" PreviewKeyDown="OnMatchesKeyDown" MouseDoubleClick="OnMatchDoubleClick">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="Produto" Binding="{Binding Name}" Width="*" MinWidth="160" ElementStyle="{StaticResource Cell.Text}" />
-                        <DataGridTextColumn Header="Código de barras" Binding="{Binding Code}" Width="130" ElementStyle="{StaticResource Cell.Text}" />
-                        <DataGridTextColumn Header="Varejo" Binding="{Binding Price}" Width="92" ElementStyle="{StaticResource Cell.Number}" HeaderStyle="{StaticResource Header.Number}" />
-                        <DataGridTextColumn Header="Atacado" Binding="{Binding Wholesale}" Width="92" ElementStyle="{StaticResource Cell.Number}" HeaderStyle="{StaticResource Header.Number}" />
-                        <DataGridTextColumn Header="Estoque" Binding="{Binding Stock}" Width="76" ElementStyle="{StaticResource Cell.Number}" HeaderStyle="{StaticResource Header.Number}" />
+                        <DataGridTextColumn Header="Produto" Binding="{Binding Name}" Width="*" MinWidth="140" ElementStyle="{StaticResource Cell.Text}" />
+                        <DataGridTextColumn Header="Código de barras" Binding="{Binding Code}" Width="116" ElementStyle="{StaticResource Cell.Text}" />
+                        <DataGridTextColumn Header="Varejo" Binding="{Binding Price}" Width="88" ElementStyle="{StaticResource Cell.Number}" HeaderStyle="{StaticResource Header.Number}" />
+                        <DataGridTextColumn Header="Atacado" Binding="{Binding Wholesale}" Width="84" ElementStyle="{StaticResource Cell.Number}" HeaderStyle="{StaticResource Header.Number}" />
+                        <DataGridTextColumn Header="Estoque" Binding="{Binding Stock}" Width="72" ElementStyle="{StaticResource Cell.Number}" HeaderStyle="{StaticResource Header.Number}" />
                     </DataGrid.Columns>
                 </DataGrid>
             </Border>
@@ -105,7 +105,7 @@
                     <DataGrid x:Name="LabelList" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" SelectionMode="Single" CellStyle="{StaticResource FieldCell}" CanUserSortColumns="False"
                               KeyboardNavigation.TabNavigation="Continue" AutomationProperties.Name="Lista de etiquetas" PreviewKeyDown="OnLabelListKeyDown">
                         <DataGrid.Columns>
-                            <DataGridTemplateColumn Header="Produto" Width="*" MinWidth="150">
+                            <DataGridTemplateColumn Header="Produto" Width="*" MinWidth="120">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate DataType="{x:Type vm:LabelRow}">
                                         <StackPanel Margin="10,5,4,5">
@@ -117,9 +117,9 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="Varejo" Binding="{Binding PriceText}" Width="88" ElementStyle="{StaticResource Cell.Number}" HeaderStyle="{StaticResource Header.Number}" />
-                            <DataGridTextColumn Header="Atacado" Binding="{Binding WholesaleText}" Width="88" ElementStyle="{StaticResource Cell.Number}" HeaderStyle="{StaticResource Header.Number}" />
-                            <DataGridTemplateColumn Header="Qtde" Width="76" HeaderStyle="{StaticResource Header.Number}">
+                            <DataGridTextColumn Header="Varejo" Binding="{Binding PriceText}" Width="84" ElementStyle="{StaticResource Cell.Number}" HeaderStyle="{StaticResource Header.Number}" />
+                            <DataGridTextColumn Header="Atacado" Binding="{Binding WholesaleText}" Width="84" ElementStyle="{StaticResource Cell.Number}" HeaderStyle="{StaticResource Header.Number}" />
+                            <DataGridTemplateColumn Header="Qtde" Width="72" HeaderStyle="{StaticResource Header.Number}">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate DataType="{x:Type vm:LabelRow}">
                                         <ui:DecimalBox Style="{StaticResource DecimalBox.Cell}" Value="{Binding Quantity}" Decimals="0" Maximum="2000" ui:Ui.Watermark="0"
@@ -127,7 +127,7 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTemplateColumn Width="40">
+                            <DataGridTemplateColumn Width="36">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate DataType="{x:Type vm:LabelRow}">
                                         <Button Style="{StaticResource Button.Icon.Small}" ui:Ui.Glyph="&#xE74D;" ToolTip="Tirar da lista" AutomationProperties.Name="{Binding Name, StringFormat='Tirar {0} da lista'}"

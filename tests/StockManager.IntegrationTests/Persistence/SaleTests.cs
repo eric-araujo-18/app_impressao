@@ -69,8 +69,16 @@ public sealed class SaleTests : StoreTest
         Assert.Equal([null, 3, null], sale.Payments.Select(payment => payment.Installments));
         Assert.Equal((new DateOnly(2026, 12, 30), "23790.12345 60000.123456"), (sale.Payments[2].DueDate, sale.Payments[2].Reference));
 
-        Assert.Equal("sale.receive.range", (await Sales.SetReceivedAsync(sale.Id, sale.Payments[2].Id, 51, Token)).Issues[0].Code);
-        sale = (await Sales.SetReceivedAsync(sale.Id, sale.Payments[2].Id, 50, Token)).Value!;
+        // O boleto vai para Contas a receber; o Pix e o cartão já foram recebidos.
+        var receivables = App.Get<IReceivableService>();
+        var slip = Assert.Single((await receivables.SearchAsync(new ReceivableFilter { SaleId = sale.Id }, Token)).Items);
+        Assert.Equal((sale.Payments[2].Id, 50m, new DateOnly(2026, 12, 30), ReceivableStatus.OnTime), (slip.Payment.Id, slip.Open, slip.DueDate, slip.Status));
+        var today = new DateOnly(2026, 12, 14);
+        var tooMuch = new ReceiptDraft { Lines = [new ReceiptLine(sale.Id, slip.Payment.Id, 51)], ReceivedOn = today, Method = PaymentMethod.Pix };
+        Assert.Equal("receipt.range", (await receivables.ReceiveAsync(tooMuch, Token)).Issues[0].Code);
+        var received = await receivables.ReceiveAsync(tooMuch with { Lines = [new ReceiptLine(sale.Id, slip.Payment.Id, 50)] }, Token);
+        Assert.True(received.Succeeded, received.ErrorMessage);
+        sale = (await Sales.FindAsync(sale.Id, Token))!;
         Assert.Equal((PaymentStatus.Paid, 0m), (sale.PaymentStatus, sale.Outstanding));
         Assert.Equal(9, await GetStockAsync(product));
     }

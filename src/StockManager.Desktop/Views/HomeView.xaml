@@ -64,6 +64,50 @@
                 </Border>
             </UniformGrid>
 
+            <!-- Contas a receber e caixa -->
+            <TextBlock Style="{StaticResource Text.Section}" Text="Contas e caixa" Margin="0,12,0,10"
+                       Visibility="{Binding ShowsFinance, Converter={StaticResource Visible}}" />
+            <UniformGrid Columns="4" Visibility="{Binding ShowsFinance, Converter={StaticResource Visible}}">
+                <Border Style="{StaticResource Tile}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.Field}" Text="Parcelas vencidas" />
+                        <TextBlock Text="{Binding OverdueText}" Margin="0,4,0,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Subtitle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasOverdue}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource Brush.DangerText}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding OverdueCountText}" TextWrapping="Wrap" />
+                        <Button Style="{StaticResource Button.Link}" Content="Cobrar" Command="{Binding ShowOverdueCommand}" HorizontalAlignment="Left"
+                                AutomationProperties.Name="Ver as parcelas vencidas" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Tile}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.Field}" Text="Vencem em 7 dias" />
+                        <TextBlock Style="{StaticResource Text.Subtitle}" Text="{Binding DueSoonText}" Margin="0,4,0,0" />
+                        <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding DueSoonCountText}" TextWrapping="Wrap" />
+                        <Button Style="{StaticResource Button.Link}" Content="Ver parcelas" Command="{Binding ShowDueSoonCommand}" HorizontalAlignment="Left"
+                                AutomationProperties.Name="Ver as parcelas que vencem nos próximos dias" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Tile}" Visibility="{Binding CanOperateCash, Converter={StaticResource Visible}}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.Field}" Text="Caixa" />
+                        <TextBlock Style="{StaticResource Text.Subtitle}" Text="{Binding CashStatusText}" Margin="0,4,0,0" />
+                        <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding CashExpectedText}"
+                                   Visibility="{Binding IsCashOpen, Converter={StaticResource Visible}}" />
+                        <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding CashDetailText}" TextWrapping="Wrap" />
+                        <Button Style="{StaticResource Button.Link}" Content="{Binding CashActionText}" Command="{Binding OpenCashCommand}" HorizontalAlignment="Left" />
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
             <!-- Estoque e cadastros -->
             <TextBlock Style="{StaticResource Text.Section}" Text="Estoque e cadastros" Margin="0,12,0,10" />
             <UniformGrid Columns="4">

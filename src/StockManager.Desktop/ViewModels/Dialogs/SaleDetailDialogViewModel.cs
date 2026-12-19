@@ -34,19 +34,32 @@ public sealed record SaleItemRow(SaleItem Item)
 }
 
 /// <summary>Parte do pagamento de uma venda gravada.</summary>
-public sealed record PaymentRow(SalePayment Payment, bool CanReceive)
+/// <param name="Payment">Parte do pagamento.</param>
+/// <param name="Open">O que falta receber dela, já abatidas as devoluções.</param>
+/// <param name="IsActive">A venda não foi cancelada.</param>
+public sealed record PaymentRow(SalePayment Payment, decimal Open, bool IsActive)
 {
+    public bool CanReceive => IsActive && Open > 0;
+
     public string Method => SaleText.Method(Payment);
 
     public string Amount => BrazilianFormat.Money(Payment.Amount);
 
     public string Installment => Payment.InstallmentAmount is { } each ? $"{Payment.Installments} × {BrazilianFormat.Money(each)}" : string.Empty;
 
-    public string Received => $"Recebido: {BrazilianFormat.Money(Payment.ReceivedAmount)}";
+    public string Received => Payment.Receipts.Where(receipt => receipt.IsActive).MaxBy(receipt => receipt.RegisteredAtUtc) is { } last
+        ? $"Recebido: {BrazilianFormat.Money(Payment.ReceivedAmount)}, o último em {BrazilianFormat.Date(last.ReceivedOn)}"
+        : $"Recebido: {BrazilianFormat.Money(Payment.ReceivedAmount)}";
 
-    public string Status => Payment.Outstanding > 0 ? $"Falta {BrazilianFormat.Money(Payment.Outstanding)}" : "Recebido";
+    public string Status => (IsActive, Open, Payment.Outstanding) switch
+    {
+        (false, _, _) => "Venda cancelada",
+        (_, > 0, _) => $"Falta {BrazilianFormat.Money(Open)}",
+        (_, _, > 0) => "Abatido na devolução",
+        _ => "Recebido",
+    };
 
-    public BadgeTone Tone => Payment.Outstanding > 0 ? BadgeTone.Warning : BadgeTone.Success;
+    public BadgeTone Tone => !IsActive ? BadgeTone.Neutral : Open > 0 ? BadgeTone.Warning : BadgeTone.Success;
 
     /// <summary>Texto que os leitores de tela anunciam quando o item aparece em uma lista.</summary>
     public override string ToString() => $"{Method}, {Amount}, {Status}";
@@ -145,6 +158,8 @@ public sealed partial class SaleDetailDialogViewModel : DialogViewModel<bool>
 
     public bool HasReturns => Returns.Count > 0;
 
+    public bool HasCarne => FinanceDocuments.HasCarne(Sale);
+
     /// <summary>Concluídas e devolvidas em parte ainda aceitam devolução e cancelamento.</summary>
     public bool CanChange => Sale.Status is SaleStatus.Completed or SaleStatus.PartiallyReturned;
 
@@ -158,9 +173,12 @@ public sealed partial class SaleDetailDialogViewModel : DialogViewModel<bool>
         }
 
         Payments.Clear();
+
+        // O que falta de cada parte, depois das devoluções; a data só importaria para saber o que venceu.
+        var open = Receivables.Build(sale, DateOnly.MinValue, TimeZoneInfo.Local).ToDictionary(item => item.Payment.Id, item => item.Open);
         foreach (var payment in sale.Payments)
         {
-            Payments.Add(new PaymentRow(payment, sale.Status != SaleStatus.Cancelled));
+            Payments.Add(new PaymentRow(payment, open.GetValueOrDefault(payment.Id), sale.Status != SaleStatus.Cancelled));
         }
 
         Returns.Clear();
@@ -204,6 +222,9 @@ public sealed partial class SaleDetailDialogViewModel : DialogViewModel<bool>
 
     [RelayCommand]
     private async Task PrintReceiptAsync() => await _coordinator.PrintReceiptAsync(Sale.Id);
+
+    [RelayCommand]
+    private async Task PrintCarneAsync() => await _coordinator.PrintCarneAsync(Sale.Id);
 
     [RelayCommand]
     private void Done() => Close(true);

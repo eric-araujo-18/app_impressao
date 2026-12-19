@@ -12,10 +12,16 @@ namespace StockManager.Desktop.Services;
 public sealed class SalesCoordinator(
     ISaleService sales,
     ICustomerService customers,
+    IReceivableService receivables,
+    ISettingsService settings,
     ReceiptPrinter receipts,
-    PageServices services)
+    FinancePrinter finance,
+    PageServices services,
+    TimeProvider clock)
 {
     private Customer? _requestedCustomer;
+
+    private DateOnly Today => DateOnly.FromDateTime(clock.GetLocalNow().DateTime);
 
     /// <returns>O cliente cadastrado, ou nulo quando o usuário desiste.</returns>
     public Task<Customer?> AddCustomerAsync() =>
@@ -89,7 +95,7 @@ public sealed class SalesCoordinator(
     public async Task ShowSaleDoneAsync(Sale sale, decimal change)
     {
         ArgumentNullException.ThrowIfNull(sale);
-        await services.Dialogs.ShowAsync(new SaleDoneDialogViewModel(sale, change, () => receipts.PrintAsync(sale)));
+        await services.Dialogs.ShowAsync(new SaleDoneDialogViewModel(sale, change, () => receipts.PrintAsync(sale), () => finance.PrintCarne(sale)));
     }
 
     /// <summary>Imprime o comprovante da venda, com as devoluções e o cancelamento que houver.</summary>
@@ -145,30 +151,118 @@ public sealed class SalesCoordinator(
             return changed;
         });
 
-    /// <summary>Atualiza quanto já foi recebido de uma parte do pagamento.</summary>
-    /// <returns>A venda atualizada, ou nulo quando nada mudou.</returns>
-    public Task<Sale?> ReceiveAsync(int saleId, int paymentId) =>
-        services.Guard.RunAsync(AccessRight.RegisterSales, "informar recebimentos", async () =>
+    /// <summary>Recebe parcelas: o cliente pagou uma ou mais, no todo ou em parte.</summary>
+    /// <returns>O recebimento gravado, ou nulo quando nada mudou.</returns>
+    public Task<ReceiptBatch?> ReceiveAsync(IReadOnlyList<Receivable> chosen) =>
+        services.Guard.RunAsync(AccessRight.RegisterSales, "receber parcelas", async () =>
         {
-            if (await FindSaleAsync(saleId) is not { } sale)
+            var open = chosen.Where(item => item.IsOpen).ToList();
+            if (open.Count == 0)
+            {
+                services.Notifications.ShowInfo("As parcelas escolhidas já estão pagas.");
+                return null;
+            }
+
+            var dialog = new ReceiveDialogViewModel(open, settings.Current.Store.PaymentMethods, receivables, Today, services.Dialogs);
+            if (await services.Dialogs.ShowAsync(dialog) is not { } batch)
             {
                 return null;
             }
 
-            if (sale.Payments.Find(candidate => candidate.Id == paymentId) is not { } payment)
-            {
-                services.Notifications.ShowError("Esta parte do pagamento não existe mais.");
-                return null;
-            }
-
-            var changed = await services.Dialogs.ShowAsync(new ReceivePaymentDialogViewModel(sale, payment, sales, services.Dialogs));
-            if (changed is not null)
-            {
-                services.Notifications.ShowSuccess($"Recebimento da venda {changed.NumberText} atualizado.");
-            }
-
-            return changed;
+            var remaining = batch.Lines.Sum(line => line.Open);
+            services.Notifications.ShowSuccess(
+                $"Recebimento de {BrazilianFormat.Money(batch.Amount)} registrado."
+                    + (remaining > 0 ? $" Ainda falta {BrazilianFormat.Money(remaining)} nessas parcelas." : string.Empty),
+                "Imprimir comprovante",
+                () => finance.PrintReceipt(batch));
+            return batch;
         });
+
+    /// <summary>Recebe uma parte do pagamento de uma venda, a partir da venda aberta.</summary>
+    /// <returns>A venda atualizada, ou nulo quando nada mudou.</returns>
+    public async Task<Sale?> ReceiveAsync(int saleId, int paymentId)
+    {
+        var found = await receivables.SearchAsync(new ReceivableFilter { SaleId = saleId, View = ReceivableView.Open });
+        var chosen = found.Items.Where(item => item.Payment.Id == paymentId).ToList();
+        if (chosen.Count == 0)
+        {
+            services.Notifications.ShowInfo("Não há nada a receber desta parte do pagamento.");
+            return null;
+        }
+
+        return await ReceiveAsync(chosen) is null ? null : await FindSaleAsync(saleId);
+    }
+
+    /// <summary>Parcelas em aberto de um cliente, das que vencem antes às que vencem depois.</summary>
+    public Task<ReceivableList> GetOpenReceivablesAsync(int customerId) =>
+        receivables.SearchAsync(new ReceivableFilter { CustomerId = customerId, View = ReceivableView.Open });
+
+    /// <summary>Estorna um recebimento lançado por engano.</summary>
+    /// <returns>Verdadeiro quando foi estornado.</returns>
+    public async Task<bool> ReverseAsync(Receivable item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        return await services.Guard.RunAsync(AccessRight.CancelSales, "estornar recebimentos", async () =>
+        {
+            if (!item.Payment.Receipts.Exists(receipt => receipt.IsActive))
+            {
+                services.Notifications.ShowInfo("Esta parcela não tem recebimento para estornar. O que foi pago no momento da venda só sai cancelando a venda.");
+                return (bool?)null;
+            }
+
+            if (await services.Dialogs.ShowAsync(new ReverseReceiptDialogViewModel(item, receivables, services.Dialogs)))
+            {
+                services.Notifications.ShowSuccess("Recebimento estornado. A parcela voltou a ficar em aberto.");
+                return true;
+            }
+
+            return null;
+        }) == true;
+    }
+
+    /// <summary>Imprime o carnê da venda, com uma lâmina por parcela.</summary>
+    /// <returns>Verdadeiro quando foi enviado para a impressora.</returns>
+    public async Task<bool> PrintCarneAsync(int saleId)
+    {
+        if (await FindSaleAsync(saleId) is not { } sale)
+        {
+            return false;
+        }
+
+        if (!FinanceDocuments.HasCarne(sale))
+        {
+            services.Notifications.ShowInfo($"A venda {sale.NumberText} não tem carnê.");
+            return false;
+        }
+
+        if (!finance.PrintCarne(sale))
+        {
+            return false;
+        }
+
+        services.Notifications.ShowSuccess($"Carnê da venda {sale.NumberText} enviado para a impressora.");
+        return true;
+    }
+
+    /// <summary>Imprime o comprovante do último recebimento de uma parcela.</summary>
+    /// <returns>Verdadeiro quando foi enviado para a impressora.</returns>
+    public async Task<bool> PrintPaymentReceiptAsync(Receivable item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        if (item.Payment.Receipts.Where(receipt => receipt.IsActive).MaxBy(receipt => receipt.RegisteredAtUtc) is not { } last)
+        {
+            services.Notifications.ShowInfo("Esta parcela ainda não tem pagamento registrado depois da venda.");
+            return false;
+        }
+
+        if (await receivables.FindBatchAsync(last.BatchId) is not { } batch || !finance.PrintReceipt(batch))
+        {
+            return false;
+        }
+
+        services.Notifications.ShowSuccess("Comprovante de pagamento enviado para a impressora.");
+        return true;
+    }
 
     private Task<Customer?> ShowCustomerAsync(Customer customer) =>
         services.Dialogs.ShowAsync(new CustomerDialogViewModel(customer, customers, services.Dialogs));

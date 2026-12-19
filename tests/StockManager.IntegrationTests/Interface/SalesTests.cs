@@ -78,7 +78,7 @@ public sealed class SalesTests(StoreHost host)
         cash.Received = 35.90m;
         Assert.Empty(finish.BalanceText);
         Assert.Empty(finish.ChangeText);
-        Assert.Equal("Fica para receber depois: R$ 100,00.", finish.PendingText);
+        Assert.Equal("Fica para receber depois: R$ 100,00, no nome de Ana Souza. Acompanhe em A Receber.", finish.PendingText);
         app.AssertAccessible();
         finish.SaveCommand.Execute(null);
         var done = await app.DialogAsync<SaleDoneDialogViewModel>();
@@ -113,7 +113,7 @@ public sealed class SalesTests(StoreHost host)
         Assert.Equal(("Ana Souza", "Concluída", "Parcialmente pago"), (detail.Customer, detail.Status, detail.Payment));
         app.AssertAccessible();
         detail.ReceiveCommand.Execute(detail.Payments[1]);
-        var receipt = await app.DialogAsync<ReceivePaymentDialogViewModel>();
+        var receipt = await app.DialogAsync<ReceiveDialogViewModel>();
         app.AssertAccessible();
         receipt.ReceiveAllCommand.Execute(null);
         receipt.SaveCommand.Execute(null);

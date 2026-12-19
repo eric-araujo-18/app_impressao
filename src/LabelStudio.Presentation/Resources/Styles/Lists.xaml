@@ -238,10 +238,21 @@
                 <ControlTemplate TargetType="DataGridColumnHeader">
                     <Grid Background="{TemplateBinding Background}">
                         <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" />
-                        <StackPanel Orientation="Horizontal" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}">
-                            <ContentPresenter VerticalAlignment="Center" />
-                            <TextBlock x:Name="Sort" Style="{StaticResource Icon}" FontSize="9" Margin="6,1,0,0" Visibility="Collapsed" Text="&#xE70E;" Foreground="{TemplateBinding Foreground}" />
-                        </StackPanel>
+                        <!-- Coluna estreita: o título termina em reticências, em vez de ser cortado no meio de uma letra. -->
+                        <Grid Margin="{TemplateBinding Padding}" VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ContentPresenter VerticalAlignment="Center">
+                                <ContentPresenter.Resources>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                    </Style>
+                                </ContentPresenter.Resources>
+                            </ContentPresenter>
+                            <TextBlock x:Name="Sort" Grid.Column="1" Style="{StaticResource Icon}" FontSize="9" Margin="6,1,0,0" Visibility="Collapsed" Text="&#xE70E;" Foreground="{TemplateBinding Foreground}" />
+                        </Grid>
                         <Thumb x:Name="PART_RightHeaderGripper" HorizontalAlignment="Right" Width="8" Cursor="SizeWE" Opacity="0" />
                     </Grid>
                     <ControlTemplate.Triggers>
@@ -320,5 +331,6 @@
         <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel" />
         <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
         <Setter Property="RowHeaderWidth" Value="0" />
+        <Setter Property="controls:Ui.KeepsColumnWidths" Value="True" />
     </Style>
 </ResourceDictionary>

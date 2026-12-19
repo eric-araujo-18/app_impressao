@@ -50,6 +50,32 @@ public sealed class StoreSettingsTests : StoreTest
     }
 
     [Fact]
+    public async Task Configuracoes_antigas_ganham_o_carne_uma_vez_so()
+    {
+        // Banco de uma versão anterior: só PIX e dinheiro, e funcionários que vendem.
+        await using (var database = await OpenDatabaseAsync())
+        {
+            await database.Database.ExecuteSqlRawAsync("DELETE FROM ApplicationSettings WHERE Key = 'Settings.Revision'", Token);
+            await database.Database.ExecuteSqlRawAsync(
+                "INSERT OR REPLACE INTO ApplicationSettings (Key, Value, UpdatedAtUtc) VALUES ('Sales.PaymentMethods', 'Pix;Cash', '2026-01-01 00:00:00'), ('Users.EmployeePermissions', 'RegisterSales', '2026-01-01 00:00:00')",
+                Token);
+        }
+
+        await Settings.LoadAsync(Token);
+        Assert.Equal([PaymentMethod.Pix, PaymentMethod.Cash, PaymentMethod.Carne, PaymentMethod.Cheque, PaymentMethod.StoreTab], Settings.Current.Store.PaymentMethods);
+        Assert.Equal([AccessRight.RegisterSales, AccessRight.OperateCashRegister], Settings.Current.Store.EmployeePermissions);
+
+        // A loja desliga o cheque, e ele não volta ao abrir de novo.
+        var saved = await Store.SaveAsync(Current with { Profile = new StoreProfile { Name = "Moda Bela" }, PaymentMethods = [PaymentMethod.Pix, PaymentMethod.Cash, PaymentMethod.Carne] }, Token);
+        Assert.True(saved.Succeeded, saved.ErrorMessage);
+        using var other = await OpenCompanionAsync(SingleInstance.StockManager);
+        Assert.Equal([PaymentMethod.Pix, PaymentMethod.Cash, PaymentMethod.Carne], other.Get<ISettingsService>().Current.Store.PaymentMethods);
+        await Settings.LoadAsync(Token);
+        Assert.Equal([PaymentMethod.Pix, PaymentMethod.Cash, PaymentMethod.Carne], Settings.Current.Store.PaymentMethods);
+        Assert.Equal([AccessRight.RegisterSales, AccessRight.OperateCashRegister], Settings.Current.Store.EmployeePermissions);
+    }
+
+    [Fact]
     public async Task Dados_errados_sao_todos_apontados_e_nada_e_gravado()
     {
         var before = Settings.Current;

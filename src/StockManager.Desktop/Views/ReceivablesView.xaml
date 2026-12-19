@@ -1,0 +1,161 @@
+<controls:ListPageView x:Class="StockManager.Desktop.Views.ReceivablesView"
+                       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                       xmlns:ui="clr-namespace:LabelStudio.Presentation.Controls;assembly=LabelStudio.Presentation"
+                       xmlns:controls="clr-namespace:StockManager.Desktop.Controls"
+                       xmlns:vm="clr-namespace:StockManager.Desktop.ViewModels"
+                       xmlns:dialogs="clr-namespace:StockManager.Desktop.ViewModels.Dialogs"
+                       mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:ReceivablesViewModel}">
+    <DockPanel Margin="32,26,32,28">
+        <DockPanel DockPanel.Dock="Top">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBox x:Name="Search" Width="260" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=150}" ui:Ui.Glyph="&#xE721;" ui:Ui.Watermark="Cliente ou nº da venda"
+                         ui:Ui.HasClearButton="True" AutomationProperties.Name="Pesquisar parcelas" ToolTip="Nome do cliente ou número da venda (Ctrl+F)" />
+                <Button Style="{StaticResource Button.Primary}" Content="Receber" ui:Ui.Glyph="&#xE8C7;" Command="{Binding ReceiveCommand}" Margin="8,0,0,0"
+                        ToolTip="Registra o pagamento das parcelas marcadas (Enter ou dois cliques)" />
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Style="{StaticResource Text.Title}" Text="Contas a receber" />
+                <TextBlock Style="{StaticResource Text.Muted}" Text="Carnê, fiado, boletos e cheques: o que os clientes ainda vão pagar." Margin="0,2,0,0" />
+            </StackPanel>
+        </DockPanel>
+
+        <UniformGrid DockPanel.Dock="Top" Rows="1" Margin="0,20,0,0" Visibility="{Binding IsEmpty, Converter={StaticResource Visible}, ConverterParameter=not}"
+                     ToolTip="Das parcelas que atendem aos filtros, já descontadas as devoluções">
+            <Border Style="{StaticResource Card}" Padding="16,12" Margin="0,0,12,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Field}" Text="Soma das parcelas" />
+                    <TextBlock Style="{StaticResource Text.Subtitle}" Text="{Binding AmountText}" Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Padding="16,12" Margin="0,0,12,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Field}" Text="(−) Já recebido" />
+                    <TextBlock Style="{StaticResource Text.Subtitle}" Text="{Binding ReceivedText}" Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Padding="16,12" Margin="0,0,12,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Field}" Text="(=) Falta receber" />
+                    <TextBlock Style="{StaticResource Text.Subtitle}" Text="{Binding OpenText}" Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Padding="16,12">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Field}" Text="Vencido" />
+                    <TextBlock Style="{StaticResource Text.Subtitle}" Text="{Binding OverdueText}" Foreground="{DynamicResource Brush.DangerText}" Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <Border Style="{StaticResource Card}" Padding="0" Margin="0,16,0,0">
+            <Grid>
+                <DockPanel Visibility="{Binding IsEmpty, Converter={StaticResource Visible}, ConverterParameter=not}">
+                    <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" Padding="12,10">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource Text.Muted}" Text="{Binding CountText}" VerticalAlignment="Top" Margin="8,8,6,0" />
+                            <WrapPanel Margin="0,0,0,-6">
+                                <ComboBox Width="160" ItemsSource="{Binding Source={x:Static vm:ReceivablesViewModel.Views}, Mode=OneTime}" SelectedItem="{Binding ViewFilter}" AutomationProperties.Name="Situação da parcela" Margin="0,0,8,6" />
+                                <ComboBox Width="180" ItemsSource="{Binding Source={x:Static vm:ReceivablesViewModel.Methods}, Mode=OneTime}" SelectedItem="{Binding MethodFilter}" AutomationProperties.Name="Forma de pagamento" Margin="0,0,8,6" />
+                                <TextBlock Style="{StaticResource Text.Muted}" Text="Vencimento:" VerticalAlignment="Center" Margin="4,0,6,6" />
+                                <controls:PeriodPicker DataContext="{Binding Due}" Margin="0,0,8,6" />
+                            </WrapPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" Padding="10,5">
+                        <DockPanel LastChildFill="False">
+                            <Button Style="{StaticResource Button.Ghost}" Content="Receber" ui:Ui.Glyph="&#xE8C7;" Command="{Binding ReceiveCommand}" ToolTip="Marque uma ou mais parcelas do cliente" />
+                            <Button Style="{StaticResource Button.Ghost}" Content="Carnê" ui:Ui.Glyph="&#xE787;" Command="{Binding PrintCarneCommand}" ToolTip="Imprime o carnê da venda" />
+                            <Button Style="{StaticResource Button.Ghost}" Content="Comprovante" ui:Ui.Glyph="&#xE749;" Command="{Binding PrintReceiptCommand}" ToolTip="Imprime o comprovante do último pagamento da parcela" />
+                            <Button Style="{StaticResource Button.Ghost}" Content="Estornar" ui:Ui.Glyph="&#xE7A7;" Command="{Binding ReverseCommand}" ToolTip="Desfaz um pagamento lançado por engano" />
+                            <Button Style="{StaticResource Button.Ghost}" Content="Ver venda" ui:Ui.Glyph="&#xE8A5;" Command="{Binding OpenSaleCommand}" />
+                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource Text.Muted}" Text="{Binding SelectionOpenText}" VerticalAlignment="Center" Margin="8,0,6,0" />
+                        </DockPanel>
+                    </Border>
+                    <controls:PagerBar DockPanel.Dock="Bottom" DataContext="{Binding Pager}" />
+                    <Grid>
+                        <controls:ListTable ItemsSource="{Binding Items}" SelectionMode="Extended" OpenCommand="{Binding ReceiveCommand}" AutomationProperties.Name="Parcelas">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Header="Vencimento" Width="120" SortMemberPath="Item.DueDate" ClipboardContentBinding="{Binding DueDate}">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate DataType="{x:Type dialogs:ReceivableRow}">
+                                            <StackPanel Margin="0,7">
+                                                <TextBlock Text="{Binding DueDate}" FontWeight="SemiBold" />
+                                                <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding Late}" Foreground="{DynamicResource Brush.DangerText}" Visibility="{Binding Late, Converter={StaticResource Visible}}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="Cliente" Width="2*" MinWidth="150" ClipboardContentBinding="{Binding Customer}">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate DataType="{x:Type dialogs:ReceivableRow}">
+                                            <StackPanel Margin="0,7">
+                                                <TextBlock Text="{Binding Customer}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Customer}" />
+                                                <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding Sale, StringFormat='Venda {0}'}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="Forma" Width="130" ClipboardContentBinding="{Binding Method}">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate DataType="{x:Type dialogs:ReceivableRow}">
+                                            <StackPanel Margin="0,7">
+                                                <TextBlock Text="{Binding Method}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding Installment, StringFormat='Parcela {0}'}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="Valor" Width="110" HeaderStyle="{StaticResource Header.Number}" ClipboardContentBinding="{Binding Amount}">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate DataType="{x:Type dialogs:ReceivableRow}">
+                                            <StackPanel Margin="0,7,8,7" HorizontalAlignment="Right">
+                                                <TextBlock Text="{Binding Amount}" HorizontalAlignment="Right" />
+                                                <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding OriginalAmount}" HorizontalAlignment="Right" Visibility="{Binding OriginalAmount, Converter={StaticResource Visible}}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="Pago" Width="110" HeaderStyle="{StaticResource Header.Number}" ClipboardContentBinding="{Binding Received}">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate DataType="{x:Type dialogs:ReceivableRow}">
+                                            <StackPanel Margin="0,7,8,7" HorizontalAlignment="Right">
+                                                <TextBlock Text="{Binding Received}" HorizontalAlignment="Right" />
+                                                <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding LastPaidOn}" HorizontalAlignment="Right" Visibility="{Binding LastPaidOn, Converter={StaticResource Visible}}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="Falta" Binding="{Binding Open}" Width="110" HeaderStyle="{StaticResource Header.Number}" ElementStyle="{StaticResource Cell.Number}" />
+                                <DataGridTemplateColumn Header="Situação" Width="130" ClipboardContentBinding="{Binding Status}">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate DataType="{x:Type dialogs:ReceivableRow}">
+                                            <controls:StatusBadge Text="{Binding Status}" Tone="{Binding Tone}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                            <DataGrid.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="Receber" Icon="&#xE8C7;" InputGestureText="Enter" Command="{Binding ReceiveCommand}" />
+                                    <MenuItem Header="Imprimir carnê" Icon="&#xE787;" Command="{Binding PrintCarneCommand}" />
+                                    <MenuItem Header="Imprimir comprovante" Icon="&#xE749;" Command="{Binding PrintReceiptCommand}" />
+                                    <MenuItem Header="Estornar recebimento" Icon="&#xE7A7;" Command="{Binding ReverseCommand}" />
+                                    <MenuItem Header="Ver venda" Icon="&#xE8A5;" Command="{Binding OpenSaleCommand}" />
+                                </ContextMenu>
+                            </DataGrid.ContextMenu>
+                        </controls:ListTable>
+                        <ui:EmptyState Glyph="&#xE721;" Title="Nada encontrado" Description="Nenhuma parcela corresponde à pesquisa e aos filtros."
+                                       Visibility="{Binding HasNoMatches, Converter={StaticResource Visible}}">
+                            <Button Content="Limpar filtros" Command="{Binding ClearFiltersCommand}" />
+                        </ui:EmptyState>
+                    </Grid>
+                </DockPanel>
+                <ui:EmptyState Glyph="&#xE8C7;" Title="Nada a receber" Visibility="{Binding IsEmpty, Converter={StaticResource Visible}}"
+                               Description="Quando uma venda for paga no carnê, no fiado, em boleto ou em cheque, as parcelas aparecem aqui para você acompanhar e dar baixa." />
+            </Grid>
+        </Border>
+    </DockPanel>
+</controls:ListPageView>

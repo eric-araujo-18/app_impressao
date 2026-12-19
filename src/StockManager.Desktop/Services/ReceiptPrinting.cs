@@ -52,7 +52,7 @@ public static class ReceiptDocument
     private const double DevicePixelsPerInch = 96;
 
     private static readonly Brush Ink = Brushes.Black;
-    private static readonly Brush Rule = new SolidColorBrush(Color.FromRgb(0x77, 0x77, 0x77));
+    internal static readonly Brush Rule = new SolidColorBrush(Color.FromRgb(0x77, 0x77, 0x77));
 
     /// <param name="sale">Venda, com itens, pagamentos e devoluções.</param>
     /// <param name="store">Dados da loja.</param>
@@ -65,6 +65,20 @@ public static class ReceiptDocument
         ArgumentNullException.ThrowIfNull(sale);
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(message);
+        var document = NewDocument(paper);
+        AddHeader(document, store, logo, paper != ReceiptPaper.A4);
+        AddSale(document, sale);
+        AddItems(document, sale);
+        AddTotals(document, sale);
+        AddPayments(document, sale);
+        AddChanges(document, sale);
+        AddFooter(document, message, printedAt);
+        return document;
+    }
+
+    /// <summary>Documento vazio no formato do papel, para este comprovante e os demais impressos da loja.</summary>
+    internal static FlowDocument NewDocument(ReceiptPaper paper)
+    {
         var isRoll = paper != ReceiptPaper.A4;
         var document = new FlowDocument
         {
@@ -81,19 +95,33 @@ public static class ReceiptDocument
             document.MaxPageWidth = Millimeters(paper == ReceiptPaper.Roll58 ? 58 : 80);
         }
 
-        AddHeader(document, store, logo, isRoll);
-        AddSale(document, sale);
-        AddItems(document, sale);
-        AddTotals(document, sale);
-        AddPayments(document, sale);
-        AddChanges(document, sale);
-        AddFooter(document, message, printedAt);
         return document;
     }
 
-    private static double Millimeters(double value) => value / MillimetersPerInch * DevicePixelsPerInch;
+    /// <summary>Título do impresso, entre linhas, como "COMPROVANTE DE VENDA".</summary>
+    internal static Paragraph Title(string text) => new(new Run(text) { FontWeight = FontWeights.Bold })
+    {
+        TextAlignment = TextAlignment.Center,
+        Margin = new Thickness(0, 8, 0, 4),
+        Padding = new Thickness(0, 6, 0, 0),
+        BorderBrush = Rule,
+        BorderThickness = new Thickness(0, 0.75, 0, 0),
+    };
 
-    private static void AddHeader(FlowDocument document, StoreProfile store, ImageSource? logo, bool isRoll)
+    /// <summary>Tabela de pares com uma linha acima, para separar um bloco do anterior.</summary>
+    internal static Table Section()
+    {
+        var table = Pairs();
+        table.Margin = new Thickness(0, 6, 0, 0);
+        table.BorderBrush = Rule;
+        table.BorderThickness = new Thickness(0, 0.75, 0, 0);
+        table.Padding = new Thickness(0, 4, 0, 0);
+        return table;
+    }
+
+    internal static double Millimeters(double value) => value / MillimetersPerInch * DevicePixelsPerInch;
+
+    internal static void AddHeader(FlowDocument document, StoreProfile store, ImageSource? logo, bool isRoll)
     {
         var alignment = isRoll ? TextAlignment.Center : TextAlignment.Left;
         if (logo is not null)
@@ -134,15 +162,7 @@ public static class ReceiptDocument
 
     private static void AddSale(FlowDocument document, Sale sale)
     {
-        var title = new Paragraph(new Run("COMPROVANTE DE VENDA") { FontWeight = FontWeights.Bold })
-        {
-            TextAlignment = TextAlignment.Center,
-            Margin = new Thickness(0, 8, 0, 4),
-            Padding = new Thickness(0, 6, 0, 0),
-            BorderBrush = Rule,
-            BorderThickness = new Thickness(0, 0.75, 0, 0),
-        };
-        document.Blocks.Add(title);
+        document.Blocks.Add(Title("COMPROVANTE DE VENDA"));
         var details = Pairs();
         AddPair(details, $"Venda {sale.NumberText}", SaleText.Moment(sale.SoldAtUtc));
         if (sale.RegisteredBy.Length > 0)
@@ -238,14 +258,16 @@ public static class ReceiptDocument
             return;
         }
 
-        var payments = Pairs();
-        payments.Margin = new Thickness(0, 6, 0, 0);
-        payments.BorderBrush = Rule;
-        payments.BorderThickness = new Thickness(0, 0.75, 0, 0);
-        payments.Padding = new Thickness(0, 4, 0, 0);
+        var payments = Section();
         AddPair(payments, "Pagamento", string.Empty).FontWeight = FontWeights.SemiBold;
         foreach (var payment in sale.Payments)
         {
+            if (payment.IsInstallment)
+            {
+                AddInstallment(payments, sale, payment, document.FontSize);
+                continue;
+            }
+
             AddPair(payments, SaleText.Method(payment), BrazilianFormat.Money(payment.Amount));
             if (payment.InstallmentAmount is { } each)
             {
@@ -269,6 +291,19 @@ public static class ReceiptDocument
         }
 
         document.Blocks.Add(payments);
+    }
+
+    /// <summary>O carnê aparece uma vez, com o total, e cada parcela embaixo, com o vencimento.</summary>
+    private static void AddInstallment(Table payments, Sale sale, SalePayment payment, double fontSize)
+    {
+        var group = sale.Payments.Where(candidate => candidate.IsInstallment && candidate.Method == payment.Method && candidate.Installments == payment.Installments).ToList();
+        if (group[0] == payment)
+        {
+            AddPair(payments, $"{payment.Method.ToDisplayName()} em {payment.Installments}x", BrazilianFormat.Money(group.Sum(item => item.Amount)));
+        }
+
+        var state = sale.Status == SaleStatus.Cancelled ? string.Empty : payment.Outstanding <= 0 ? " · paga" : payment.ReceivedAmount > 0 ? $" · falta {BrazilianFormat.Money(payment.Outstanding)}" : string.Empty;
+        AddNote(payments, $"Parcela {payment.InstallmentText} · vence {BrazilianFormat.Date(payment.DueDate)} · {BrazilianFormat.Money(payment.Amount)}{state}", fontSize);
     }
 
     private static void AddChanges(FlowDocument document, Sale sale)
@@ -299,7 +334,7 @@ public static class ReceiptDocument
         }
     }
 
-    private static void AddFooter(FlowDocument document, string message, DateTime printedAt)
+    internal static void AddFooter(FlowDocument document, string message, DateTime printedAt)
     {
         var footer = new Paragraph
         {
@@ -322,7 +357,7 @@ public static class ReceiptDocument
     }
 
     /// <summary>Tabela de duas colunas: o texto à esquerda e o valor à direita.</summary>
-    private static Table Pairs()
+    internal static Table Pairs()
     {
         var table = new Table { CellSpacing = 0, Margin = new Thickness(0) };
         table.Columns.Add(new TableColumn { Width = new GridLength(1.7, GridUnitType.Star) });
@@ -330,7 +365,7 @@ public static class ReceiptDocument
         return table;
     }
 
-    private static TableRow AddPair(Table table, string label, string value)
+    internal static TableRow AddPair(Table table, string label, string value)
     {
         var row = new TableRow();
         row.Cells.Add(new TableCell(new Paragraph(new Run(label)) { Margin = new Thickness(0, 1, 6, 1) }));
@@ -339,7 +374,7 @@ public static class ReceiptDocument
         return row;
     }
 
-    private static void AddNote(Table table, string text, double fontSize)
+    internal static void AddNote(Table table, string text, double fontSize)
     {
         var row = new TableRow { FontSize = fontSize - 1 };
         row.Cells.Add(new TableCell(new Paragraph(new Run(text)) { Margin = new Thickness(8, 0, 0, 1) }) { ColumnSpan = 2 });

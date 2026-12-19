@@ -1,3 +1,4 @@
+using System.Windows.Input;
 using LabelStudio.Application.Services;
 using StockManager.Desktop.ViewModels;
 using StockManager.IntegrationTests.Support;
@@ -15,7 +16,9 @@ public sealed class ModulesTests(StoreHost host)
         var shell = app.Shell;
         NavigationModule Module(string title) => shell.Modules.Single(module => module.Title == title);
         IEnumerable<string> Tabs(string title) => Module(title).Pages.Where(page => page.IsVisible).Select(page => page.Title);
-        Assert.Equal(["Início", "Produtos", "Vendas", "Clientes", "Consultas", "Etiquetas", "Ajustes"], shell.Modules.Select(module => module.Title));
+        Assert.Equal(
+            ["Início", "Produtos", "Vendas", "Clientes", "A Receber", "Consultas", "Caixa", "Etiquetas", "Ajustes"],
+            shell.Modules.Select(module => module.Title));
 
         // Sem categorias, Produtos é uma tela só, sem abas.
         Assert.Equal(["Produtos"], Tabs("Produtos"));
@@ -46,6 +49,14 @@ public sealed class ModulesTests(StoreHost host)
         Assert.Equal(["Cópias de segurança"], Tabs("Ajustes"));
         Assert.False(Module("Ajustes").HasTabs);
         Assert.Equal(["Estoque atual", "Entradas e saídas"], Tabs("Consultas"));
+        Assert.Equal(["Caixa"], Tabs("Caixa"));
+
+        // A tecla Alt com o número do módulo leva a ele: Alt+7 é o Caixa.
+        Assert.True(shell.HandleShortcut(Key.D7, ModifierKeys.Alt));
+        await app.PageAsync<CashViewModel>();
+        Assert.True(shell.HandleShortcut(Key.D5, ModifierKeys.Alt));
+        await app.PageAsync<ReceivablesViewModel>();
+        app.AssertAccessible();
         shell.OpenModuleCommand.Execute(Module("Ajustes"));
         await app.PageAsync<BackupsViewModel>();
         app.AssertAccessible();

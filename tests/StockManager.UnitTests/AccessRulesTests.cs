@@ -36,7 +36,7 @@ public sealed class AccessRulesTests
     public void Funcionario_comeca_vendendo_sem_ver_custos_nem_cancelar()
     {
         Assert.Equal(
-            [AccessRight.StockEntries, AccessRight.RegisterSales, AccessRight.ManageCustomers, AccessRight.MakeBackups],
+            [AccessRight.StockEntries, AccessRight.RegisterSales, AccessRight.ManageCustomers, AccessRight.MakeBackups, AccessRight.OperateCashRegister],
             AccessRules.EmployeeDefaults);
         Assert.Equal(AccessRules.EmployeeDefaults, new StoreSettings().EmployeePermissions);
         Assert.All(Enum.GetValues<AccessRight>(), right =>

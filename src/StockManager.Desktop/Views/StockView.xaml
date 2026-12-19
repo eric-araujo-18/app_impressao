@@ -9,7 +9,7 @@
                        mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:StockViewModel}">
     <DockPanel Margin="32,26,32,28">
         <DockPanel DockPanel.Dock="Top">
-            <TextBox x:Name="Search" DockPanel.Dock="Right" Width="320" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=150}" ui:Ui.Glyph="&#xE721;" ui:Ui.Watermark="Pesquisar ou ler o código de barras"
+            <TextBox x:Name="Search" DockPanel.Dock="Right" Width="320" VerticalAlignment="Center" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=150}" ui:Ui.Glyph="&#xE721;" ui:Ui.Watermark="Pesquisar ou ler o código de barras"
                      ui:Ui.HasClearButton="True" AutomationProperties.Name="Pesquisar no estoque" ToolTip="Nome, código, código de barras, marca, tamanho ou cor (Ctrl+F)" />
             <TextBlock Style="{StaticResource Text.Title}" Text="Estoque" VerticalAlignment="Center" />
         </DockPanel>

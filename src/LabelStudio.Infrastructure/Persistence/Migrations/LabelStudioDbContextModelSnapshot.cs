@@ -67,6 +67,119 @@ namespace LabelStudio.Infrastructure.Persistence.Migrations
                     b.ToTable("BackupRecords", (string)null);
                 });
 
+            modelBuilder.Entity("LabelStudio.Domain.Entities.CashEntry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("Amount")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("AmountCents");
+
+                    b.Property<int>("CashSessionId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("OccurredAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RegisteredBy")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CashSessionId");
+
+                    b.HasIndex("OccurredAtUtc");
+
+                    b.ToTable("CashEntries", (string)null);
+                });
+
+            modelBuilder.Entity("LabelStudio.Domain.Entities.CashSession", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("ClosedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ClosedBy")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ClosingNotes")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("CountedAmount")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("CountedAmountCents");
+
+                    b.Property<long?>("ExpectedAmount")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("ExpectedAmountCents");
+
+                    b.Property<long?>("LeftInDrawer")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("LeftInDrawerCents");
+
+                    b.Property<long>("Number")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("OpenMarker")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("INTEGER")
+                        .HasComputedColumnSql("CASE WHEN \"ClosedAtUtc\" IS NULL THEN 1 END", true);
+
+                    b.Property<DateTime>("OpenedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("OpenedBy")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("OpeningAmount")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("OpeningAmountCents");
+
+                    b.Property<string>("OpeningNotes")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("OpeningSource")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Number")
+                        .IsUnique();
+
+                    b.HasIndex("OpenMarker")
+                        .IsUnique()
+                        .HasDatabaseName("IX_CashSessions_Open");
+
+                    b.HasIndex("OpenedAtUtc");
+
+                    b.ToTable("CashSessions", (string)null);
+                });
+
             modelBuilder.Entity("LabelStudio.Domain.Entities.Category", b =>
                 {
                     b.Property<int>("Id")
@@ -442,6 +555,70 @@ namespace LabelStudio.Infrastructure.Persistence.Migrations
                     b.HasKey("Name");
 
                     b.ToTable("NumberSequences", (string)null);
+                });
+
+            modelBuilder.Entity("LabelStudio.Domain.Entities.PaymentReceipt", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("Amount")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("AmountCents");
+
+                    b.Property<Guid>("BatchId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Method")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Notes")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly>("ReceivedOn")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("RegisteredAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RegisteredBy")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ReversalReason")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("ReversedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ReversedBy")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SaleId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SalePaymentId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BatchId");
+
+                    b.HasIndex("RegisteredAtUtc");
+
+                    b.HasIndex("SaleId");
+
+                    b.HasIndex("SalePaymentId");
+
+                    b.ToTable("PaymentReceipts", (string)null);
                 });
 
             modelBuilder.Entity("LabelStudio.Domain.Entities.Picture", b =>
@@ -1068,6 +1245,9 @@ namespace LabelStudio.Infrastructure.Persistence.Migrations
                     b.Property<DateOnly?>("DueDate")
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("InstallmentNumber")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int?>("Installments")
                         .HasColumnType("INTEGER");
 
@@ -1095,6 +1275,8 @@ namespace LabelStudio.Infrastructure.Persistence.Migrations
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DueDate");
 
                     b.HasIndex("SaleId");
 
@@ -1300,6 +1482,15 @@ namespace LabelStudio.Infrastructure.Persistence.Migrations
                     b.ToTable("UserAccounts", (string)null);
                 });
 
+            modelBuilder.Entity("LabelStudio.Domain.Entities.CashEntry", b =>
+                {
+                    b.HasOne("LabelStudio.Domain.Entities.CashSession", null)
+                        .WithMany("Entries")
+                        .HasForeignKey("CashSessionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("LabelStudio.Domain.Entities.Category", b =>
                 {
                     b.HasOne("LabelStudio.Domain.Entities.Category", "Parent")
@@ -1325,6 +1516,21 @@ namespace LabelStudio.Infrastructure.Persistence.Migrations
                         .WithMany("Items")
                         .HasForeignKey("LabelRequestId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("LabelStudio.Domain.Entities.PaymentReceipt", b =>
+                {
+                    b.HasOne("LabelStudio.Domain.Entities.Sale", null)
+                        .WithMany()
+                        .HasForeignKey("SaleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("LabelStudio.Domain.Entities.SalePayment", null)
+                        .WithMany("Receipts")
+                        .HasForeignKey("SalePaymentId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
@@ -1434,6 +1640,11 @@ namespace LabelStudio.Infrastructure.Persistence.Migrations
                     b.Navigation("Sale");
                 });
 
+            modelBuilder.Entity("LabelStudio.Domain.Entities.CashSession", b =>
+                {
+                    b.Navigation("Entries");
+                });
+
             modelBuilder.Entity("LabelStudio.Domain.Entities.LabelRequest", b =>
                 {
                     b.Navigation("Items");
@@ -1456,6 +1667,11 @@ namespace LabelStudio.Infrastructure.Persistence.Migrations
                     b.Navigation("Payments");
 
                     b.Navigation("Returns");
+                });
+
+            modelBuilder.Entity("LabelStudio.Domain.Entities.SalePayment", b =>
+                {
+                    b.Navigation("Receipts");
                 });
 
             modelBuilder.Entity("LabelStudio.Domain.Entities.SaleReturn", b =>

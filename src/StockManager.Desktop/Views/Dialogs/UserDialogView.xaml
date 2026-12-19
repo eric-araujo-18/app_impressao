@@ -7,31 +7,38 @@
              xmlns:entities="clr-namespace:LabelStudio.Domain.Entities;assembly=LabelStudio.Domain"
              xmlns:vm="clr-namespace:StockManager.Desktop.ViewModels.Dialogs"
              mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:UserDialogViewModel}">
-    <StackPanel Margin="24,0,24,20">
-        <ui:Field Label="Nome">
-            <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="{x:Static entities:UserAccount.NameMaxLength}" ui:Ui.FocusOnLoad="True" />
-        </ui:Field>
-        <ui:Field Label="Usuário para entrar" Hint="Letras sem acento, números, ponto, hífen ou sublinhado." Margin="0,14,0,0">
-            <TextBox Text="{Binding Login, UpdateSourceTrigger=PropertyChanged}" MaxLength="{x:Static entities:UserAccount.LoginMaxLength}" />
-        </ui:Field>
-        <ui:Field Label="Função" Margin="0,14,0,0">
-            <ComboBox ItemsSource="{x:Static vm:UserDialogViewModel.Roles}" SelectedItem="{Binding Role}" IsEnabled="{Binding CanChangeAccess, Mode=OneTime}" />
-        </ui:Field>
-        <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding Role.Description}" TextWrapping="Wrap" Margin="0,4,0,0" />
-        <ui:Field Label="{Binding PasswordLabel, Mode=OneTime}" Margin="0,14,0,0">
-            <PasswordBox ui:PasswordInput.Text="{Binding Password}" MaxLength="128" />
-        </ui:Field>
-        <ui:Field Label="Repita a senha" Margin="0,14,0,0">
-            <PasswordBox ui:PasswordInput.Text="{Binding Confirmation}" MaxLength="128" />
-        </ui:Field>
-        <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding PasswordHint, Mode=OneTime}" TextWrapping="Wrap" Margin="0,4,0,0" />
-        <CheckBox Content="Pode entrar no StockManager" IsChecked="{Binding IsUserActive}" IsEnabled="{Binding CanChangeAccess, Mode=OneTime}" Margin="0,14,0,0" />
-        <TextBlock Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="{Binding IsSelf, Mode=OneTime, Converter={StaticResource Visible}}"
-                   Text="Esta é a sua conta: você não pode desativá-la nem deixar de ser administrador. Peça a outro administrador." />
-        <ItemsControl ItemsSource="{Binding Issues}" ItemTemplate="{StaticResource IssueTemplate}" Focusable="False" Margin="0,14,0,0" AutomationProperties.Name="Problemas encontrados" AutomationProperties.LiveSetting="Assertive" />
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
-            <Button Content="Cancelar" Command="{Binding CancelCommand}" MinWidth="96" />
-            <Button Style="{StaticResource Button.Primary}" Content="Salvar" Command="{Binding SaveCommand}" MinWidth="96" Margin="8,0,0,0" />
+    <!-- Os botões ficam sempre à vista; só o conteúdo rola quando a janela é baixa. -->
+    <DockPanel Margin="24,0,0,20">
+        <StackPanel DockPanel.Dock="Bottom" Margin="0,0,24,0">
+            <ItemsControl ItemsSource="{Binding Issues}" ItemTemplate="{StaticResource IssueTemplate}" Focusable="False" Margin="0,14,0,0" AutomationProperties.Name="Problemas encontrados" AutomationProperties.LiveSetting="Assertive" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
+                <Button Content="Cancelar" Command="{Binding CancelCommand}" MinWidth="96" />
+                <Button Style="{StaticResource Button.Primary}" Content="Salvar" Command="{Binding SaveCommand}" MinWidth="96" Margin="8,0,0,0" />
+            </StackPanel>
         </StackPanel>
-    </StackPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel Margin="0,0,24,4">
+                <ui:Field Label="Nome">
+                    <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="{x:Static entities:UserAccount.NameMaxLength}" ui:Ui.FocusOnLoad="True" />
+                </ui:Field>
+                <ui:Field Label="Usuário para entrar" Hint="Letras sem acento, números, ponto, hífen ou sublinhado." Margin="0,14,0,0">
+                    <TextBox Text="{Binding Login, UpdateSourceTrigger=PropertyChanged}" MaxLength="{x:Static entities:UserAccount.LoginMaxLength}" />
+                </ui:Field>
+                <ui:Field Label="Função" Margin="0,14,0,0">
+                    <ComboBox ItemsSource="{x:Static vm:UserDialogViewModel.Roles}" SelectedItem="{Binding Role}" IsEnabled="{Binding CanChangeAccess, Mode=OneTime}" />
+                </ui:Field>
+                <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding Role.Description}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                <ui:Field Label="{Binding PasswordLabel, Mode=OneTime}" Margin="0,14,0,0">
+                    <PasswordBox ui:PasswordInput.Text="{Binding Password}" MaxLength="128" />
+                </ui:Field>
+                <ui:Field Label="Repita a senha" Margin="0,14,0,0">
+                    <PasswordBox ui:PasswordInput.Text="{Binding Confirmation}" MaxLength="128" />
+                </ui:Field>
+                <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding PasswordHint, Mode=OneTime}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                <CheckBox Content="Pode entrar no StockManager" IsChecked="{Binding IsUserActive}" IsEnabled="{Binding CanChangeAccess, Mode=OneTime}" Margin="0,14,0,0" />
+                <TextBlock Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="{Binding IsSelf, Mode=OneTime, Converter={StaticResource Visible}}"
+                           Text="Esta é a sua conta: você não pode desativá-la nem deixar de ser administrador. Peça a outro administrador." />
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
 </UserControl>

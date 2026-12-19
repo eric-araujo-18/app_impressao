@@ -9,7 +9,7 @@
                        mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:MovementsViewModel}">
     <DockPanel Margin="32,26,32,28">
         <DockPanel DockPanel.Dock="Top">
-            <TextBox x:Name="Search" DockPanel.Dock="Right" Width="320" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=150}" ui:Ui.Glyph="&#xE721;" ui:Ui.Watermark="Pesquisar movimentações"
+            <TextBox x:Name="Search" DockPanel.Dock="Right" Width="320" VerticalAlignment="Center" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=150}" ui:Ui.Glyph="&#xE721;" ui:Ui.Watermark="Pesquisar movimentações"
                      ui:Ui.HasClearButton="True" AutomationProperties.Name="Pesquisar movimentações" ToolTip="Nome, código, código de barras, tamanho ou cor do produto (Ctrl+F)" />
             <StackPanel>
                 <TextBlock Style="{StaticResource Text.Title}" Text="Movimentações" />
@@ -39,15 +39,15 @@
                     <Grid>
                         <controls:ListTable ItemsSource="{Binding Items}" SelectionMode="Single" AutomationProperties.Name="Movimentações">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="Data" Binding="{Binding OccurredAtUtc, Converter={StaticResource LocalDate}}" Width="134" ElementStyle="{StaticResource Cell.Text}" />
-                                <DataGridTemplateColumn Header="Tipo" Width="158" ClipboardContentBinding="{Binding Kind}">
+                                <DataGridTextColumn Header="Data" Binding="{Binding OccurredAtUtc, Converter={StaticResource LocalDate}}" Width="130" ElementStyle="{StaticResource Cell.Text}" />
+                                <DataGridTemplateColumn Header="Tipo" Width="150" ClipboardContentBinding="{Binding Kind}">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate DataType="{x:Type vm:MovementRow}">
                                             <controls:StatusBadge Text="{Binding Kind}" Tone="{Binding Tone}" />
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
-                                <DataGridTemplateColumn Header="Produto" Width="1.4*" MinWidth="170" ClipboardContentBinding="{Binding ProductName}">
+                                <DataGridTemplateColumn Header="Produto" Width="1.4*" MinWidth="150" ClipboardContentBinding="{Binding ProductName}">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate DataType="{x:Type vm:MovementRow}">
                                             <StackPanel Margin="0,7">
@@ -57,9 +57,9 @@
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
-                                <DataGridTextColumn Header="Quantidade" Binding="{Binding Quantity}" Width="100" ElementStyle="{StaticResource Cell.Number}" HeaderStyle="{StaticResource Header.Number}" />
-                                <DataGridTextColumn Header="Saldo" Binding="{Binding Balance}" Width="80" ElementStyle="{StaticResource Cell.Number}" HeaderStyle="{StaticResource Header.Number}" />
-                                <DataGridTemplateColumn Header="Motivo" Width="*" MinWidth="130" ClipboardContentBinding="{Binding Reason}">
+                                <DataGridTextColumn Header="Quantidade" Binding="{Binding Quantity}" Width="96" ElementStyle="{StaticResource Cell.Number}" HeaderStyle="{StaticResource Header.Number}" />
+                                <DataGridTextColumn Header="Saldo" Binding="{Binding Balance}" Width="72" ElementStyle="{StaticResource Cell.Number}" HeaderStyle="{StaticResource Header.Number}" />
+                                <DataGridTemplateColumn Header="Motivo" Width="*" MinWidth="110" ClipboardContentBinding="{Binding Reason}">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate DataType="{x:Type vm:MovementRow}">
                                             <StackPanel Margin="0,7">
@@ -69,8 +69,8 @@
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
-                                <DataGridTextColumn Header="Nº da NF" Binding="{Binding Document}" Width="104" ElementStyle="{StaticResource Cell.Text}" />
-                                <DataGridTemplateColumn Header="Origem" Width="124" ClipboardContentBinding="{Binding Origin}">
+                                <DataGridTextColumn Header="Nº da NF" Binding="{Binding Document}" Width="90" ElementStyle="{StaticResource Cell.Text}" />
+                                <DataGridTemplateColumn Header="Origem" Width="120" ClipboardContentBinding="{Binding Origin}">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate DataType="{x:Type vm:MovementRow}">
                                             <StackPanel Margin="0,7">

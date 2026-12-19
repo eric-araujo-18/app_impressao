@@ -28,15 +28,15 @@ public interface ISaleService
 
     Task<OperationResult<Sale>> ReturnAsync(
         int id, IReadOnlyList<ReturnLine> lines, string reason, CancellationToken cancellationToken = default);
-
-    /// <summary>Atualiza quanto já foi recebido de uma parte do pagamento.</summary>
-    Task<OperationResult<Sale>> SetReceivedAsync(int id, int paymentId, decimal amount, CancellationToken cancellationToken = default);
 }
 
 /// <inheritdoc cref="ISaleService"/>
 public sealed class SaleService(
-    ISaleRepository sales, ISettingsService settings, StoreEvents events, AccessControl access, TimeProvider clock) : ISaleService
+    ISaleRepository sales, ICashRepository cash, ISettingsService settings, StoreEvents events, AccessControl access, TimeProvider clock)
+    : ISaleService
 {
+    public const string ClosedRegisterCode = "sale.cash.closed";
+
     private DateTime Now => clock.GetUtcNow().UtcDateTime;
 
     private string RecordName => access.RecordName(Sale.PersonMaxLength);
@@ -59,6 +59,11 @@ public sealed class SaleService(
             return Operation.Failure<Sale>(denied.Issues);
         }
 
+        if (Store.RequiresOpenCashRegister && await cash.GetOpenAsync(cancellationToken) is null)
+        {
+            return Operation.Failure<Sale>(ClosedRegisterCode, "O caixa está fechado. Abra o caixa antes de registrar vendas.");
+        }
+
         var result = await sales.RegisterAsync(
             new SaleRegistration(
                 draft.PublicId,
@@ -77,9 +82,6 @@ public sealed class SaleService(
     public Task<OperationResult<Sale>> ReturnAsync(
         int id, IReadOnlyList<ReturnLine> lines, string reason, CancellationToken cancellationToken = default) =>
         ChangeAsync(AccessRight.CancelSales, id, sale => SaleOperations.Return(sale, lines, reason, Now, RecordName), cancellationToken);
-
-    public Task<OperationResult<Sale>> SetReceivedAsync(int id, int paymentId, decimal amount, CancellationToken cancellationToken = default) =>
-        ChangeAsync(AccessRight.RegisterSales, id, sale => SaleOperations.SetReceived(sale, paymentId, amount), cancellationToken);
 
     private static decimal GetSalePrice(Product product, SaleDraftItem item, DateOnly today) =>
         product.Family?.GetSalePrice(product, today, item.Quantity, item.IsWholesaleChosen) ?? product.Price ?? 0;
@@ -108,13 +110,13 @@ public sealed class SaleService(
     /// <summary>Monta a venda com os preços do cadastro, nunca com os que vieram da tela.</summary>
     private OperationResult<Sale> Create(SaleDraft draft, SaleContext context)
     {
-        if (CheckItems(draft, context) is { Count: > 0 } unavailable)
+        var now = clock.GetLocalNow();
+        var today = DateOnly.FromDateTime(now.DateTime);
+        if (CheckItems(draft, context, today) is { Count: > 0 } unavailable)
         {
             return Operation.Failure<Sale>(unavailable);
         }
 
-        var now = clock.GetLocalNow();
-        var today = DateOnly.FromDateTime(now.DateTime);
         var lines = draft.Items
             .Select(item => (Item: item, Product: context.Products[item.ProductId]))
             .Select(pair => new SaleLine(pair.Item.Quantity, pair.Product.Price ?? 0, GetSalePrice(pair.Product, pair.Item, today), pair.Item.Discount))
@@ -156,14 +158,14 @@ public sealed class SaleService(
             DiscountAuthorizedBy = authorizedBy,
             RegisteredBy = RecordName,
             Items = [.. draft.Items.Select((item, index) => CreateItem(index, item, context.Products[item.ProductId], lines[index], totals.Lines[index]))],
-            Payments = [.. draft.Payments.Select(CreatePayment)],
+            Payments = [.. draft.Payments.SelectMany(payment => CreatePayments(payment, today)).Select((payment, index) => Number(payment, index))],
         };
         sale.UpdatePaymentStatus();
         var problems = SaleValidator.Validate(sale);
         return problems.HasErrors() ? Operation.Failure<Sale>(problems) : Operation.Success(sale);
     }
 
-    private List<ValidationIssue> CheckItems(SaleDraft draft, SaleContext context)
+    private List<ValidationIssue> CheckItems(SaleDraft draft, SaleContext context, DateOnly today)
     {
         var issues = new List<ValidationIssue>();
         foreach (var item in draft.Items.DistinctBy(item => item.ProductId))
@@ -191,6 +193,26 @@ public sealed class SaleService(
             .Where(payment => !Store.PaymentMethods.Contains(payment.Method))
             .Select(payment => ValidationIssue.Error(
                 "payment.method.disabled", $"{payment.Method.ToDisplayName()} não está entre as modalidades aceitas em Configurações.")));
+        if (draft.Payments.FirstOrDefault(payment => payment.Method.RequiresCustomer()) is { } deferred && context.Customer is null)
+        {
+            issues.Add(ValidationIssue.Error(
+                "payment.customer.required",
+                $"Para vender no {deferred.Method.ToDisplayName().ToLowerInvariant()}, escolha o cliente: é no nome dele que a dívida fica."));
+        }
+
+        foreach (var payment in draft.Payments.Where(payment => payment.Method == PaymentMethod.Carne))
+        {
+            if (payment.Installments is not (>= 1 and <= SalePayment.MaxInstallments))
+            {
+                issues.Add(ValidationIssue.Error("payment.installments.range", $"O carnê pode ter de 1 a {SalePayment.MaxInstallments} parcelas."));
+            }
+
+            if (payment.DueDate < today)
+            {
+                issues.Add(ValidationIssue.Error("payment.due.past", "O primeiro vencimento do carnê não pode ser antes de hoje."));
+            }
+        }
+
         return issues;
     }
 
@@ -215,15 +237,38 @@ public sealed class SaleService(
         Total = totals.Total,
     };
 
-    private static SalePayment CreatePayment(SalePayment payment, int index) => new()
+    /// <summary>
+    /// Parte do pagamento como é gravada. O carnê vira uma parte por parcela, com o vencimento de cada uma; o que fica para depois sem
+    /// vencimento combinado vence no dia da venda.
+    /// </summary>
+    private static IEnumerable<SalePayment> CreatePayments(SalePayment payment, DateOnly today)
     {
-        Position = index,
-        Method = payment.Method,
-        Amount = Money.Round(payment.Amount),
-        ReceivedAmount = Money.Round(payment.ReceivedAmount),
-        Installments = payment.Method == PaymentMethod.CreditCard ? payment.Installments ?? 1 : null,
-        DueDate = payment.DueDate,
-        Reference = TextCleaner.Line(payment.Reference),
-        Notes = TextCleaner.Line(payment.Notes),
-    };
+        var created = new SalePayment
+        {
+            Method = payment.Method,
+            Amount = Money.Round(payment.Amount),
+            ReceivedAmount = Money.Round(payment.ReceivedAmount),
+            Installments = payment.Method is PaymentMethod.CreditCard or PaymentMethod.Carne ? payment.Installments ?? 1 : null,
+            DueDate = payment.DueDate,
+            Reference = TextCleaner.Line(payment.Reference),
+            Notes = TextCleaner.Line(payment.Notes),
+        };
+        if (created.Method == PaymentMethod.Carne)
+        {
+            return Receivables.SplitInstallments(created, created.DueDate ?? today.AddMonths(1));
+        }
+
+        if (created.Outstanding > 0 && created.DueDate is null)
+        {
+            created.DueDate = today;
+        }
+
+        return [created];
+    }
+
+    private static SalePayment Number(SalePayment payment, int index)
+    {
+        payment.Position = index;
+        return payment;
+    }
 }

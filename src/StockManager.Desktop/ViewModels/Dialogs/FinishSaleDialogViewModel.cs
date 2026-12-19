@@ -21,7 +21,9 @@ public sealed record FinishSaleData(IReadOnlyList<SaleLineViewModel> Lines, Cust
 
 /// <summary>Serviços usados pela finalização.</summary>
 /// <param name="RefreshPrices">Relê os preços dos itens, quando um deles mudou no cadastro durante a venda.</param>
-public sealed record FinishSaleServices(ISaleService Sales, AccessGuard Guard, AccessControl Access, Func<Task> RefreshPrices);
+/// <param name="PickCustomer">Escolhe ou cadastra o cliente, para o carnê e o fiado; nulo quando o operador desiste.</param>
+public sealed record FinishSaleServices(
+    ISaleService Sales, AccessGuard Guard, AccessControl Access, Func<Task> RefreshPrices, Func<Task<Customer?>> PickCustomer, TimeProvider Clock);
 
 /// <summary>
 /// Finalização da venda: desconto no total, a forma de pagamento e, em dinheiro, o valor entregue e o troco. O pagamento acontece fora do
@@ -31,6 +33,7 @@ public sealed partial class FinishSaleDialogViewModel : EditorDialogViewModel<Sa
 {
     private readonly FinishSaleData _data;
     private readonly FinishSaleServices _services;
+    private readonly DateOnly _today;
 
     public FinishSaleDialogViewModel(FinishSaleData data, FinishSaleServices services, DialogService dialogs)
         : base(dialogs)
@@ -39,12 +42,14 @@ public sealed partial class FinishSaleDialogViewModel : EditorDialogViewModel<Sa
         ArgumentNullException.ThrowIfNull(services);
         _data = data;
         _services = services;
+        _today = DateOnly.FromDateTime(services.Clock.GetLocalNow().DateTime);
+        Customer = data.Customer;
         Methods = [.. data.Store.PaymentMethods.Order().Select(method => new Choice<PaymentMethod>(method, method.ToDisplayName()))];
         DiscountType = DiscountTypes[0];
         Payments.CollectionChanged += OnPaymentsChanged;
         if (Methods.Count > 0)
         {
-            Payments.Add(new PaymentLineViewModel(Methods, Methods[0], 0));
+            Payments.Add(new PaymentLineViewModel(Methods, Methods[0], 0, _today));
         }
 
         Recalculate();
@@ -71,7 +76,19 @@ public sealed partial class FinishSaleDialogViewModel : EditorDialogViewModel<Sa
     /// <summary>O cliente paga com mais de uma forma: cada uma aparece com o seu valor.</summary>
     public bool IsSplit => Payments.Count > 1;
 
-    public string CustomerText => _data.Customer?.Name ?? Sale.UnidentifiedCustomer;
+    /// <summary>Cliente da venda; pode ser escolhido aqui, como quando o pagamento é no carnê.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CustomerText), nameof(HasCustomer), nameof(CustomerWarning))]
+    public partial Customer? Customer { get; private set; }
+
+    public string CustomerText => Customer?.Name ?? Sale.UnidentifiedCustomer;
+
+    public bool HasCustomer => Customer is not null;
+
+    /// <summary>Carnê e fiado sem cliente: a venda não pode ser concluída.</summary>
+    public string CustomerWarning => Customer is null && Payments.FirstOrDefault(payment => payment.RequiresCustomer) is { } payment
+        ? $"{payment.Method.Name} fica no nome do cliente. Escolha o cliente para concluir a venda."
+        : string.Empty;
 
     public string ItemsText
     {
@@ -136,10 +153,15 @@ public sealed partial class FinishSaleDialogViewModel : EditorDialogViewModel<Sa
             return Operation.Failure<Sale>("sale.items.required", "Inclua pelo menos um produto na venda.");
         }
 
+        if (CustomerWarning.Length > 0)
+        {
+            return Operation.Failure<Sale>("payment.customer.required", CustomerWarning);
+        }
+
         var draft = new SaleDraft
         {
             PublicId = _data.PublicId,
-            CustomerId = _data.Customer?.Id,
+            CustomerId = Customer?.Id,
             Items = [.. _data.Lines.Select(line => line.ToDraft())],
             Discount = SaleDiscount,
             Payments = [.. Payments.Select(payment => payment.ToPayment())],
@@ -224,7 +246,13 @@ public sealed partial class FinishSaleDialogViewModel : EditorDialogViewModel<Sa
         Change = Payments.Sum(payment => payment.Change);
         ChangeText = Change > 0 ? BrazilianFormat.Money(Change) : string.Empty;
         var pending = Payments.Sum(payment => payment.Pending);
-        PendingText = pending > 0 ? $"Fica para receber depois: {BrazilianFormat.Money(pending)}." : string.Empty;
+        PendingText = pending switch
+        {
+            <= 0 => string.Empty,
+            _ when Customer is { } customer => $"Fica para receber depois: {BrazilianFormat.Money(pending)}, no nome de {customer.Name}. Acompanhe em A Receber.",
+            _ => $"Fica para receber depois: {BrazilianFormat.Money(pending)}. Acompanhe em A Receber.",
+        };
+        OnPropertyChanged(nameof(CustomerWarning));
     }
 
     private void OnPaymentsChanged(object? sender, NotifyCollectionChangedEventArgs e)
@@ -273,7 +301,18 @@ public sealed partial class FinishSaleDialogViewModel : EditorDialogViewModel<Sa
         var remaining = Math.Max(0, Total - Payments.Sum(payment => payment.Amount ?? 0));
         var used = Payments.Select(payment => payment.Method.Value).ToHashSet();
         var method = Methods.FirstOrDefault(choice => !used.Contains(choice.Value)) ?? Methods[0];
-        Payments.Add(new PaymentLineViewModel(Methods, method, remaining));
+        Payments.Add(new PaymentLineViewModel(Methods, method, remaining, _today));
+    }
+
+    /// <summary>Escolhe o cliente da venda, ou cadastra um na hora.</summary>
+    [RelayCommand]
+    private async Task ChooseCustomerAsync()
+    {
+        if (await _services.PickCustomer() is { } customer)
+        {
+            Customer = customer;
+            UpdateBalance();
+        }
     }
 
     private bool CanRemovePayment => Payments.Count > 1;
