@@ -226,8 +226,10 @@ O módulo **Caixa** confere o dinheiro da gaveta, como no sistema em planilha.
 3. **Fechar.** Clique em **Fechar o caixa**, conte o dinheiro e informe o total. A janela mostra se sobrou ou faltou, e quanto
    fica na gaveta para o dia seguinte. **Imprimir resumo** imprime a conferência.
 
-Os caixas anteriores ficam listados embaixo, com o esperado, o contado e a diferença. Só um caixa fica aberto por vez, e caixas e
-lançamentos não são apagados. Uma devolução em dinheiro não sai sozinha da conta da gaveta: lance uma sangria com o valor devolvido.
+Os caixas anteriores ficam guardados para consulta e listados embaixo, do mais recente ao mais antigo, com o esperado, o contado e a
+diferença; **Mostrar mais caixas** traz os mais antigos. **Ver detalhes** (ou clique duplo) abre um caixa fechado com a conta da
+gaveta, o que entrou em cada forma de pagamento, os lançamentos e as observações, e **Imprimir resumo** imprime de novo a conferência.
+Só um caixa fica aberto por vez, e caixas e lançamentos não são apagados. Uma devolução em dinheiro não sai sozinha da conta da gaveta: lance uma sangria com o valor devolvido.
 
 Para que nenhuma venda fique fora da conferência, ligue **Vender só com o caixa aberto** em **Ajustes > Configurações**. Com ela
 ligada, a tela de venda avisa quando o caixa está fechado e leva até ele.

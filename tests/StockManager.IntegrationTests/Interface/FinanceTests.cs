@@ -110,6 +110,34 @@ public sealed class FinanceTests(StoreHost host)
         await app.WaitForAsync(() => cash.IsClosed && cash.History.Count == 1, "fechar o caixa");
         Assert.Equal((195m, 100m), (cash.History[0].Session.CountedAmount, cash.History[0].Session.LeftInDrawer));
 
+        // O caixa fechado fica guardado para consulta, com a conta, a contagem e os lançamentos.
+        cash.SelectedSession = cash.History[0];
+        cash.OpenSessionCommand.Execute(null);
+        var detail = await app.DialogAsync<CashSessionDialogViewModel>();
+        Assert.Equal(("Caixa 000001", "R$ 200,00", "R$ 195,00", "R$ 100,00"), (detail.Title, detail.ExpectedText, detail.CountedText, detail.LeftText));
+        Assert.Equal(("R$ 150,00", "R$ 50,00"), (detail.CashReceiptsText, detail.WithdrawalsText));
+        Assert.Equal(["Abertura", "Sangria", "Fechamento"], detail.Events.Select(row => row.Kind));
+        Assert.Contains("5,00", detail.DifferenceText, StringComparison.Ordinal);
+        app.AssertAccessible();
+        detail.PrintCommand.Execute(null);
+        await app.WaitForAsync(() => app.Desk.Printed.Count == printed + 2, "imprimir o resumo do caixa");
+        detail.DoneCommand.Execute(null);
+        await app.DialogsClosedAsync();
+
+        // Todos os caixas continuam guardados; a lista mostra os mais recentes e busca os outros quando pedidos.
+        var service = app.Get<ICashService>();
+        for (var day = 0; day < 30; day++)
+        {
+            Assert.True((await service.OpenAsync(0, string.Empty, string.Empty)).Succeeded);
+            Assert.True((await service.CloseAsync(0, 0, string.Empty)).Succeeded);
+        }
+
+        Assert.True(cash.HandleShortcut(System.Windows.Input.Key.F5, System.Windows.Input.ModifierKeys.None));
+        await app.WaitForAsync(() => cash.HistoryTotal == 31 && cash.History.Count == 30 && cash.HasMoreHistory, "listar os 30 caixas mais recentes");
+        cash.ShowMoreHistoryCommand.Execute(null);
+        await app.WaitForAsync(() => cash.History.Count == 31 && !cash.HasMoreHistory, "mostrar o caixa mais antigo");
+        Assert.Equal("000001", cash.History[^1].Number);
+
         // A tela inicial mostra o que falta receber e o caixa fechado.
         await app.GoToAsync(StorePage.Home);
         var home = Assert.IsType<HomeViewModel>(app.Shell.CurrentPage);

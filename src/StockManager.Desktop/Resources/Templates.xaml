@@ -85,5 +85,6 @@
     <DataTemplate DataType="{x:Type dialogs:CashOpenDialogViewModel}"><dialogviews:CashOpenDialogView /></DataTemplate>
     <DataTemplate DataType="{x:Type dialogs:CashEntryDialogViewModel}"><dialogviews:CashEntryDialogView /></DataTemplate>
     <DataTemplate DataType="{x:Type dialogs:CashCloseDialogViewModel}"><dialogviews:CashCloseDialogView /></DataTemplate>
+    <DataTemplate DataType="{x:Type dialogs:CashSessionDialogViewModel}"><dialogviews:CashSessionDialogView /></DataTemplate>
     <DataTemplate DataType="{x:Type dialogs:ImportDialogViewModel}"><dialogviews:ImportDialogView /></DataTemplate>
 </ResourceDictionary>

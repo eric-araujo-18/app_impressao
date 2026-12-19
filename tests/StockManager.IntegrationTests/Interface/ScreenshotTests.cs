@@ -174,6 +174,9 @@ public sealed class ScreenshotTests(StoreHost host)
         Save(app, $"{suffix}-pagina-Cash-fechado");
         register.OpenCashCommand.Execute(null);
         await CaptureDialogAsync<CashOpenDialogViewModel>(app, $"{suffix}-dialogo-abrir-caixa");
+        register.SelectedSession = register.History[0];
+        register.OpenSessionCommand.Execute(null);
+        await CaptureDialogAsync<CashSessionDialogViewModel>(app, $"{suffix}-dialogo-caixa-anterior");
 
         await app.GoToAsync(StorePage.Home);
         await Task.Delay(300);

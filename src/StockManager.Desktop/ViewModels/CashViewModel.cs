@@ -72,7 +72,9 @@ public sealed record CashSessionRow(CashSession Session)
 /// </summary>
 public sealed partial class CashViewModel(ICashService cash, FinancePrinter printer, PageServices services) : StorePageViewModel(services)
 {
-    private const int HistorySize = 30;
+    private const int HistoryPage = 30;
+
+    private int _historySize = HistoryPage;
 
     private CashState _state = new(null, null, null);
 
@@ -121,17 +123,26 @@ public sealed partial class CashViewModel(ICashService cash, FinancePrinter prin
     public ObservableCollection<CashSessionRow> History { get; } = [];
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(PrintSessionCommand))]
+    [NotifyCanExecuteChangedFor(nameof(PrintSessionCommand), nameof(OpenSessionCommand))]
     public partial CashSessionRow? SelectedSession { get; set; }
 
     public bool HasHistory => History.Count > 0;
+
+    /// <summary>Quantos caixas já foram fechados, para saber se há mais para mostrar.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasMoreHistory), nameof(HistoryCountText))]
+    public partial int HistoryTotal { get; private set; }
+
+    public bool HasMoreHistory => History.Count < HistoryTotal;
+
+    public string HistoryCountText => HistoryTotal == 1 ? "1 caixa fechado" : $"{HistoryTotal:N0} caixas fechados, do mais recente ao mais antigo";
 
     private bool HasSelectedSession => SelectedSession is not null;
 
     protected override async Task LoadAsync()
     {
         _state = await cash.GetStateAsync();
-        var history = await cash.GetHistoryAsync(new PageRequest(0, HistorySize));
+        var history = await cash.GetHistoryAsync(new PageRequest(0, _historySize + 1));
         IsOpen = _state.IsOpen;
         ShowSummary(_state.Open, _state.Summary);
         LastClosedText = _state.LastClosed is { ClosedAtUtc: { } closedAt } last
@@ -139,13 +150,15 @@ public sealed partial class CashViewModel(ICashService cash, FinancePrinter prin
             : "Nenhum caixa foi aberto ainda. Abra o caixa no começo do dia, com o troco que está na gaveta.";
         var selected = SelectedSession?.Session.Id;
         History.Clear();
-        foreach (var session in history.Items.Where(session => !session.IsOpen))
+        foreach (var session in history.Items.Where(session => !session.IsOpen).Take(_historySize))
         {
             History.Add(new CashSessionRow(session));
         }
 
         SelectedSession = History.FirstOrDefault(row => row.Session.Id == selected);
+        HistoryTotal = history.TotalCount - (_state.IsOpen ? 1 : 0);
         OnPropertyChanged(nameof(HasHistory));
+        OnPropertyChanged(nameof(HasMoreHistory));
     }
 
     private void ShowSummary(CashSession? session, CashSummary? summary)
@@ -168,30 +181,52 @@ public sealed partial class CashViewModel(ICashService cash, FinancePrinter prin
         ReceivedText = BrazilianFormat.Money(summary.Received);
         DeferredText = BrazilianFormat.Money(summary.Deferred);
         RefundsText = summary.Refunds > 0 ? BrazilianFormat.Money(summary.Refunds) : string.Empty;
-        Events.Add(new CashEventRow(
+        foreach (var row in EventsOf(session))
+        {
+            Events.Add(row);
+        }
+
+        foreach (var row in MethodsOf(summary))
+        {
+            Methods.Add(row);
+        }
+    }
+
+    /// <summary>Abertura, reforços, sangrias, despesas e, no caixa fechado, o fechamento, na ordem em que aconteceram.</summary>
+    internal static IEnumerable<CashEventRow> EventsOf(CashSession session)
+    {
+        yield return new CashEventRow(
             Time(session.OpenedAtUtc),
             "Abertura",
             session.OpeningSource.Length > 0 ? session.OpeningSource : "Troco inicial",
             BrazilianFormat.Money(session.OpeningAmount),
             session.OpenedBy,
-            BadgeTone.Info));
-        foreach (var entry in session.Entries)
+            BadgeTone.Info);
+        foreach (var entry in session.Entries.OrderBy(entry => entry.OccurredAtUtc))
         {
-            Events.Add(new CashEventRow(
+            yield return new CashEventRow(
                 Time(entry.OccurredAtUtc),
                 entry.Kind.ToDisplayName(),
                 entry.Description.Length > 0 ? entry.Description : "—",
                 (entry.Kind == CashEntryKind.Addition ? "+ " : "− ") + BrazilianFormat.Money(entry.Amount),
                 entry.RegisteredBy,
-                entry.Kind == CashEntryKind.Addition ? BadgeTone.Success : BadgeTone.Warning));
+                entry.Kind == CashEntryKind.Addition ? BadgeTone.Success : BadgeTone.Warning);
         }
 
-        foreach (var method in summary.Methods)
+        if (session.ClosedAtUtc is { } closedAt)
         {
-            Methods.Add(new CashMethodRow(
-                method.Method.ToDisplayName(), BrazilianFormat.Money(method.AtSales), BrazilianFormat.Money(method.Receipts), BrazilianFormat.Money(method.Total)));
+            yield return new CashEventRow(
+                Time(closedAt),
+                "Fechamento",
+                "Dinheiro contado na gaveta",
+                BrazilianFormat.Money(session.CountedAmount),
+                session.ClosedBy,
+                BadgeTone.Neutral);
         }
     }
+
+    internal static IEnumerable<CashMethodRow> MethodsOf(CashSummary summary) => summary.Methods.Select(method => new CashMethodRow(
+        method.Method.ToDisplayName(), BrazilianFormat.Money(method.AtSales), BrazilianFormat.Money(method.Receipts), BrazilianFormat.Money(method.Total)));
 
     private static string Time(DateTime utc) => SaleText.Moment(utc)[11..];
 
@@ -249,6 +284,27 @@ public sealed partial class CashViewModel(ICashService cash, FinancePrinter prin
 
     [RelayCommand(CanExecute = nameof(HasSelectedSession))]
     private async Task PrintSessionAsync() => await PrintAsync(SelectedSession!.Session);
+
+    /// <summary>Abre um caixa já fechado, para consulta: o resumo, os lançamentos e a contagem.</summary>
+    [RelayCommand(CanExecute = nameof(HasSelectedSession))]
+    private async Task OpenSessionAsync()
+    {
+        if (await cash.FindAsync(SelectedSession!.Session.Id) is not { } session)
+        {
+            Refresh();
+            return;
+        }
+
+        var summary = await cash.SummarizeAsync(session);
+        await Services.Dialogs.ShowAsync(new CashSessionDialogViewModel(session, summary, () => printer.PrintCashSummary(session, summary)));
+    }
+
+    [RelayCommand]
+    private void ShowMoreHistory()
+    {
+        _historySize += HistoryPage;
+        Refresh();
+    }
 
     private async Task PrintAsync(CashSession session)
     {
