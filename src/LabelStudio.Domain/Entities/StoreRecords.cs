@@ -18,6 +18,7 @@ public sealed class NumberSequence
     public const string ProductCode = "ProductCode";
     public const string Barcode = "Barcode";
     public const string Sale = "Sale";
+    public const string CashSession = "CashSession";
 
     public string Name { get; set; } = string.Empty;
 

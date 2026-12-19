@@ -83,9 +83,53 @@ public interface ISaleRepository
     /// <summary>Altera uma venda e o estoque correspondente na mesma transação, a partir do que está gravado.</summary>
     Task<OperationResult<Sale>> ChangeAsync(int id, Func<Sale, SaleChange> change, CancellationToken cancellationToken = default);
 
+    /// <summary>Altera várias vendas na mesma transação, como no recebimento de parcelas de mais de uma venda.</summary>
+    Task<OperationResult<IReadOnlyList<Sale>>> ChangeManyAsync(
+        IReadOnlyCollection<int> ids, Func<IReadOnlyList<Sale>, SaleChange> change, CancellationToken cancellationToken = default);
+
     /// <summary>Quando cada variação foi vendida pela última vez, sem contar as vendas canceladas.</summary>
     /// <returns>O momento, em UTC, por <see cref="Product.Id"/>; as nunca vendidas ficam de fora.</returns>
     Task<IReadOnlyDictionary<int, DateTime>> GetLastSoldAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Vendas não canceladas com alguma parte do pagamento a prazo, com os pagamentos e os recebimentos. O filtro é aplicado pelo que dá
+    /// para saber no banco; a situação de cada parcela é calculada depois.
+    /// </summary>
+    Task<IReadOnlyList<Sale>> GetReceivablesAsync(ReceivableFilter filter, CancellationToken cancellationToken = default);
+
+    /// <summary>Vendas pagas, ao menos em parte, por um recebimento.</summary>
+    Task<IReadOnlyList<int>> FindByReceiptAsync(Guid batchId, CancellationToken cancellationToken = default);
+
+    /// <summary>Vendas, recebimentos e devoluções de dinheiro registrados em um período, para o caixa.</summary>
+    /// <param name="fromUtc">Início do período.</param>
+    /// <param name="toUtc">Fim do período, excluído; nulo até agora.</param>
+    Task<CashActivity> GetCashActivityAsync(DateTime fromUtc, DateTime? toUtc, CancellationToken cancellationToken = default);
+}
+
+/// <summary>Aberturas e fechamentos do caixa. Nada é apagado.</summary>
+public interface ICashRepository
+{
+    /// <summary>Caixa aberto, com os lançamentos; nulo quando está fechado.</summary>
+    Task<CashSession?> GetOpenAsync(CancellationToken cancellationToken = default);
+
+    Task<CashSession?> GetLastClosedAsync(CancellationToken cancellationToken = default);
+
+    Task<CashSession?> FindAsync(int id, CancellationToken cancellationToken = default);
+
+    /// <summary>Do mais recente para o mais antigo, com os lançamentos.</summary>
+    Task<PagedResult<CashSession>> GetHistoryAsync(PageRequest page, CancellationToken cancellationToken = default);
+
+    /// <summary>Abre o caixa e o numera, desde que nenhum esteja aberto.</summary>
+    Task<OperationResult<CashSession>> OpenAsync(CashSession session, CancellationToken cancellationToken = default);
+
+    /// <summary>Lança um reforço, uma sangria ou uma despesa no caixa indicado, desde que ainda esteja aberto.</summary>
+    Task<OperationResult<CashSession>> AddEntryAsync(CashEntry entry, CancellationToken cancellationToken = default);
+
+    /// <summary>Fecha o caixa indicado, desde que ainda esteja aberto.</summary>
+    /// <param name="id">Caixa.</param>
+    /// <param name="close">Preenche os dados do fechamento.</param>
+    /// <param name="cancellationToken">Cancelamento.</param>
+    Task<OperationResult<CashSession>> CloseAsync(int id, Action<CashSession> close, CancellationToken cancellationToken = default);
 }
 
 /// <summary>Imagens avulsas guardadas no banco, como o logotipo da loja. As fotos dos produtos são gravadas com o produto.</summary>

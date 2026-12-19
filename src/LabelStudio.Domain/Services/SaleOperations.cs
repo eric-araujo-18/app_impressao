@@ -109,38 +109,6 @@ public static class SaleOperations
         return SaleChange.Done(movements);
     }
 
-    /// <summary>Atualiza quanto o operador informa já ter recebido de uma parte do pagamento.</summary>
-    public static SaleChange SetReceived(Sale sale, int paymentId, decimal receivedAmount)
-    {
-        ArgumentNullException.ThrowIfNull(sale);
-        if (sale.Status == SaleStatus.Cancelled)
-        {
-            return SaleChange.Refused("sale.receive.cancelled", "Esta venda foi cancelada.");
-        }
-
-        if (sale.Payments.FirstOrDefault(candidate => candidate.Id == paymentId) is not { } payment)
-        {
-            return SaleChange.Refused("sale.receive.missing", "Esta parte do pagamento não existe mais.");
-        }
-
-        var amount = Money.Round(receivedAmount);
-        if (amount < 0 || amount > payment.Amount)
-        {
-            return SaleChange.Refused("sale.receive.range", $"Informe um valor entre R$ 0,00 e {BrazilianFormat.Money(payment.Amount)}.");
-        }
-
-        if (sale.NetReceived - payment.ReceivedAmount + amount > sale.NetTotal)
-        {
-            return SaleChange.Refused(
-                "sale.receive.returned",
-                $"Com as devoluções, a venda passou a valer {BrazilianFormat.Money(sale.NetTotal)}. O recebido não pode passar desse valor.");
-        }
-
-        payment.ReceivedAmount = amount;
-        sale.UpdatePaymentStatus();
-        return SaleChange.Done([]);
-    }
-
     private static SaleChange? Validate(Sale sale, List<ReturnLine> lines, string reason)
     {
         if (sale.Status == SaleStatus.Cancelled)

@@ -24,6 +24,7 @@ public sealed partial class CheckoutViewModel : StorePageViewModel
 {
     private readonly ICatalogService _catalog;
     private readonly ISaleService _sales;
+    private readonly ICashService _cash;
     private readonly ISettingsService _settings;
     private readonly SalesCoordinator _coordinator;
     private readonly TimeProvider _clock;
@@ -32,6 +33,7 @@ public sealed partial class CheckoutViewModel : StorePageViewModel
     public CheckoutViewModel(
         ICatalogService catalog,
         ISaleService sales,
+        ICashService cash,
         ISettingsService settings,
         SalesCoordinator coordinator,
         PageServices services,
@@ -40,6 +42,7 @@ public sealed partial class CheckoutViewModel : StorePageViewModel
     {
         _catalog = catalog;
         _sales = sales;
+        _cash = cash;
         _settings = settings;
         _coordinator = coordinator;
         _clock = clock;
@@ -166,7 +169,18 @@ public sealed partial class CheckoutViewModel : StorePageViewModel
     /// <returns>Verdadeiro quando um produto entrou na venda.</returns>
     public async Task<bool> AddTypedAsync() => await Finder.FindTypedAsync() is { } product && Add(product);
 
-    protected override Task LoadAsync() => Finder.RefreshAsync();
+    /// <summary>Aviso de que a loja só vende com o caixa aberto e ele está fechado.</summary>
+    [ObservableProperty]
+    public partial bool IsCashClosed { get; private set; }
+
+    protected override async Task LoadAsync()
+    {
+        IsCashClosed = _settings.Current.Store.RequiresOpenCashRegister && !(await _cash.GetStateAsync()).IsOpen;
+        await Finder.RefreshAsync();
+    }
+
+    [RelayCommand]
+    private void OpenCash() => Services.Navigation.GoTo(StorePage.Cash);
 
     private bool Add(Product product)
     {
@@ -377,9 +391,13 @@ public sealed partial class CheckoutViewModel : StorePageViewModel
         {
             var dialog = new FinishSaleDialogViewModel(
                 new FinishSaleData([.. Items], Customer, store, _publicId),
-                new FinishSaleServices(_sales, Services.Guard, Services.Access, RefreshPricesAsync),
+                new FinishSaleServices(_sales, Services.Guard, Services.Access, RefreshPricesAsync, _coordinator.PickCustomerAsync, _clock),
                 Services.Dialogs);
-            if (await Services.Dialogs.ShowAsync(dialog) is not { } sale)
+            var sale = await Services.Dialogs.ShowAsync(dialog);
+
+            // O cliente escolhido na finalização, como para o carnê, continua na venda se o operador voltar a ela.
+            Customer = dialog.Customer;
+            if (sale is null)
             {
                 return;
             }

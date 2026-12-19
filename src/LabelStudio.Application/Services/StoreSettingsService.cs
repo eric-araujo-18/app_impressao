@@ -19,6 +19,9 @@ public sealed record StoreOptions
 
     public bool AllowsNegativeStock { get; init; }
 
+    /// <summary>Só deixa registrar vendas com o caixa aberto.</summary>
+    public bool RequiresOpenCashRegister { get; init; }
+
     public bool GeneratesBarcodes { get; init; }
 
     public bool UsesCategories { get; init; }
@@ -36,6 +39,7 @@ public sealed record StoreOptions
             MaxDiscountPercent = settings.Store.MaxDiscountPercent,
             PaymentMethods = settings.Store.PaymentMethods,
             AllowsNegativeStock = settings.Store.AllowsNegativeStock,
+            RequiresOpenCashRegister = settings.Store.RequiresOpenCashRegister,
             GeneratesBarcodes = settings.Store.GeneratesBarcodes,
             UsesCategories = settings.Store.UsesCategories,
             ReceiptPaper = settings.Store.ReceiptPaper,
@@ -110,6 +114,7 @@ public sealed class StoreSettingsService(
                     MaxDiscountPercent = prepared.MaxDiscountPercent,
                     PaymentMethods = prepared.PaymentMethods,
                     AllowsNegativeStock = prepared.AllowsNegativeStock,
+                    RequiresOpenCashRegister = prepared.RequiresOpenCashRegister,
                     GeneratesBarcodes = prepared.GeneratesBarcodes,
                     UsesCategories = prepared.UsesCategories,
                     ReceiptPaper = prepared.ReceiptPaper,

@@ -28,6 +28,10 @@
                 <TextBlock Style="{StaticResource Text.Title}" Text="Nova venda" />
                 <TextBlock Style="{StaticResource Text.Muted}" Margin="0,2,0,0" TextWrapping="Wrap"
                            Text="Leia o código de barras ou pesquise o produto e tecle Enter. F2 finaliza a venda." />
+                <DockPanel Margin="0,12,0,0" Visibility="{Binding IsCashClosed, Converter={StaticResource Visible}}">
+                    <Button DockPanel.Dock="Right" Content="Abrir o caixa" ui:Ui.Glyph="&#xE8EF;" Command="{Binding OpenCashCommand}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                    <ui:Notice Tone="Warning" Text="O caixa está fechado. A loja só registra vendas com o caixa aberto." />
+                </DockPanel>
             </StackPanel>
 
             <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="14,12" Margin="0,14,0,0">
@@ -38,15 +42,16 @@
                     <DockPanel Margin="0,10,0,0">
                         <Button DockPanel.Dock="Right" Style="{StaticResource Button.Primary}" Content="Adicionar" ui:Ui.Glyph="&#xE710;" Command="{Binding AddTypedProductCommand}" MinWidth="120"
                                 ToolTip="Acrescenta o produto à lista da venda (Enter)" />
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Style="{StaticResource Text.Field}" Text="Quantidade" VerticalAlignment="Center" />
-                            <ui:DecimalBox Value="{Binding Quantity}" Decimals="3" Width="90" Margin="8,0,0,0" AutomationProperties.Name="Quantidade" ui:Ui.Watermark="1"
+                        <!-- A conta do próximo item fica com o espaço que sobra e termina em reticências, sem passar por baixo do botão. -->
+                        <DockPanel VerticalAlignment="Center">
+                            <TextBlock DockPanel.Dock="Left" Style="{StaticResource Text.Field}" Text="Quantidade" VerticalAlignment="Center" />
+                            <ui:DecimalBox DockPanel.Dock="Left" Value="{Binding Quantity}" Decimals="3" Width="90" Margin="8,0,0,0" AutomationProperties.Name="Quantidade" ui:Ui.Watermark="1"
                                            PreviewKeyDown="OnQuantityKeyDown" />
-                            <CheckBox Content="Atacado" IsChecked="{Binding IsWholesaleChosen}" VerticalAlignment="Center" Margin="16,0,0,0"
+                            <CheckBox DockPanel.Dock="Left" Content="Atacado" IsChecked="{Binding IsWholesaleChosen}" VerticalAlignment="Center" Margin="16,0,0,0"
                                       ToolTip="Usa o preço de atacado do produto. Sem marcar, o atacado vale a partir da quantidade mínima do cadastro." />
                             <TextBlock Style="{StaticResource Text.Body}" FontWeight="SemiBold" Text="{Binding EntryText}" VerticalAlignment="Center" Margin="16,0,12,0"
-                                       AutomationProperties.LiveSetting="Polite" />
-                        </StackPanel>
+                                       TextTrimming="CharacterEllipsis" ToolTip="{Binding EntryText}" AutomationProperties.LiveSetting="Polite" />
+                        </DockPanel>
                     </DockPanel>
                     <TextBlock Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.WarningText}" Text="{Binding Finder.Message}" TextWrapping="Wrap" Margin="0,8,0,0"
                                AutomationProperties.LiveSetting="Polite" Visibility="{Binding Finder.Message, Converter={StaticResource Visible}}" />
@@ -57,11 +62,11 @@
                 <DataGrid x:Name="Matches" ItemsSource="{Binding Finder.Matches}" SelectedItem="{Binding Finder.Selected}" SelectionMode="Single" CanUserSortColumns="False"
                           AutomationProperties.Name="Produtos encontrados" PreviewKeyDown="OnMatchesKeyDown" MouseDoubleClick="OnMatchDoubleClick">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="Produto" Binding="{Binding Name}" Width="*" MinWidth="160" ElementStyle="{StaticResource Cell.Text}" />
-                        <DataGridTextColumn Header="Código de barras" Binding="{Binding Code}" Width="130" ElementStyle="{StaticResource Cell.Text}" />
-                        <DataGridTextColumn Header="Varejo" Binding="{Binding Price}" Width="92" ElementStyle="{StaticResource Cell.Number}" HeaderStyle="{StaticResource Header.Number}" />
-                        <DataGridTextColumn Header="Atacado" Binding="{Binding Wholesale}" Width="92" ElementStyle="{StaticResource Cell.Number}" HeaderStyle="{StaticResource Header.Number}" />
-                        <DataGridTextColumn Header="Estoque" Binding="{Binding Stock}" Width="76" ElementStyle="{StaticResource Cell.Number}" HeaderStyle="{StaticResource Header.Number}" />
+                        <DataGridTextColumn Header="Produto" Binding="{Binding Name}" Width="*" MinWidth="140" ElementStyle="{StaticResource Cell.Text}" />
+                        <DataGridTextColumn Header="Código de barras" Binding="{Binding Code}" Width="116" ElementStyle="{StaticResource Cell.Text}" />
+                        <DataGridTextColumn Header="Varejo" Binding="{Binding Price}" Width="88" ElementStyle="{StaticResource Cell.Number}" HeaderStyle="{StaticResource Header.Number}" />
+                        <DataGridTextColumn Header="Atacado" Binding="{Binding Wholesale}" Width="84" ElementStyle="{StaticResource Cell.Number}" HeaderStyle="{StaticResource Header.Number}" />
+                        <DataGridTextColumn Header="Estoque" Binding="{Binding Stock}" Width="72" ElementStyle="{StaticResource Cell.Number}" HeaderStyle="{StaticResource Header.Number}" />
                     </DataGrid.Columns>
                 </DataGrid>
             </Border>
@@ -115,7 +120,7 @@
                     <DataGrid x:Name="Lines" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedLine}" SelectionMode="Single" CellStyle="{StaticResource FieldCell}" CanUserSortColumns="False"
                               KeyboardNavigation.TabNavigation="Continue" AutomationProperties.Name="Itens da venda" PreviewKeyDown="OnLinesKeyDown">
                         <DataGrid.Columns>
-                            <DataGridTemplateColumn Header="Produto" Width="*" MinWidth="150">
+                            <DataGridTemplateColumn Header="Produto" Width="*" MinWidth="130">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate DataType="{x:Type dialogs:SaleLineViewModel}">
                                         <StackPanel Margin="10,5,4,5">
@@ -128,14 +133,14 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTemplateColumn Header="Qtde" Width="76" HeaderStyle="{StaticResource Header.Number}">
+                            <DataGridTemplateColumn Header="Qtde" Width="72" HeaderStyle="{StaticResource Header.Number}">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate DataType="{x:Type dialogs:SaleLineViewModel}">
                                         <ui:DecimalBox Style="{StaticResource DecimalBox.Cell}" Value="{Binding Quantity}" Decimals="{Binding QuantityDecimals}" AutomationProperties.Name="{Binding Description, StringFormat='Quantidade, {0}'}" />
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTemplateColumn Header="Atacado" Width="66">
+                            <DataGridTemplateColumn Header="Atacado" Width="72">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate DataType="{x:Type dialogs:SaleLineViewModel}">
                                         <CheckBox IsChecked="{Binding IsWholesaleChosen}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding HasWholesale, Converter={StaticResource Visible}}"
@@ -143,14 +148,14 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTemplateColumn Header="Subtotal" Width="96" HeaderStyle="{StaticResource Header.Number}">
+                            <DataGridTemplateColumn Header="Subtotal" Width="92" HeaderStyle="{StaticResource Header.Number}">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate DataType="{x:Type dialogs:SaleLineViewModel}">
                                         <TextBlock Style="{StaticResource Cell.Number}" Text="{Binding TotalText}" FontWeight="SemiBold" Margin="0,0,8,0" />
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTemplateColumn Width="40">
+                            <DataGridTemplateColumn Width="36">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate DataType="{x:Type dialogs:SaleLineViewModel}">
                                         <Button Style="{StaticResource Button.Icon.Small}" ui:Ui.Glyph="&#xE74D;" ToolTip="Tirar da venda" AutomationProperties.Name="{Binding Description, StringFormat='Tirar {0} da venda'}"

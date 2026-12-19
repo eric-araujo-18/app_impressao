@@ -21,11 +21,17 @@ public sealed record TopSellerRow(int Position, TopSeller Seller)
     public override string ToString() => $"{Position}º, {Name}: {Quantity}, {Total}";
 }
 
+/// <summary>Parcelas vencidas e as que vencem nos próximos dias, para a tela inicial.</summary>
+public sealed record HomeReceivables(ReceivableList Overdue, ReceivableList DueSoon);
+
 /// <summary>Tela inicial: como está o estoque e, para quem pode ver relatórios, como vão as vendas do dia e do mês.</summary>
 public sealed partial class HomeViewModel(
     IReportService reports,
     ISettingsService settings,
+    IReceivableService receivables,
+    ICashService cash,
     StockViewModel stock,
+    ReceivablesViewModel receivablesPage,
     SalesCoordinator sales,
     TimeProvider clock,
     PageServices services) : StorePageViewModel(services)
@@ -49,6 +55,25 @@ public sealed partial class HomeViewModel(
     [NotifyCanExecuteChangedFor(nameof(ShowLowStockCommand))]
     [NotifyCanExecuteChangedFor(nameof(ShowOutOfStockCommand))]
     public partial StoreDashboard? Dashboard { get; private set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasOverdue))]
+    [NotifyPropertyChangedFor(nameof(HasDueSoon))]
+    [NotifyPropertyChangedFor(nameof(OverdueText))]
+    [NotifyPropertyChangedFor(nameof(OverdueCountText))]
+    [NotifyPropertyChangedFor(nameof(DueSoonText))]
+    [NotifyPropertyChangedFor(nameof(DueSoonCountText))]
+    [NotifyCanExecuteChangedFor(nameof(ShowOverdueCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ShowDueSoonCommand))]
+    public partial HomeReceivables? Receivables { get; private set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CashStatusText))]
+    [NotifyPropertyChangedFor(nameof(CashDetailText))]
+    [NotifyPropertyChangedFor(nameof(CashExpectedText))]
+    [NotifyPropertyChangedFor(nameof(IsCashOpen))]
+    [NotifyPropertyChangedFor(nameof(CashActionText))]
+    public partial CashState? Cash { get; private set; }
 
     [ObservableProperty]
     public partial string Greeting { get; private set; } = string.Empty;
@@ -95,6 +120,55 @@ public sealed partial class HomeViewModel(
 
     public bool HasTopSellers => TopSellers.Count > 0;
 
+    public bool HasOverdue => Receivables?.Overdue.Items.Count > 0;
+
+    public bool HasDueSoon => Receivables?.DueSoon.Items.Count > 0;
+
+    public string OverdueText => BrazilianFormat.Money(Receivables?.Overdue.Open ?? 0);
+
+    public string OverdueCountText => Receivables?.Overdue.Items.Count switch
+    {
+        null => string.Empty,
+        0 => "Nenhuma parcela vencida",
+        1 => "1 parcela vencida",
+        var count => $"{count:N0} parcelas vencidas",
+    };
+
+    public string DueSoonText => BrazilianFormat.Money(Receivables?.DueSoon.Open ?? 0);
+
+    public string DueSoonCountText => Receivables?.DueSoon.Items.Count switch
+    {
+        null => string.Empty,
+        0 => "Nada vence nos próximos 7 dias",
+        1 => "1 parcela nos próximos 7 dias",
+        var count => $"{count:N0} parcelas nos próximos 7 dias",
+    };
+
+    public bool IsCashOpen => Cash?.IsOpen == true;
+
+    public string CashStatusText => Cash switch
+    {
+        null => string.Empty,
+        { IsOpen: true } => "Aberto",
+        _ => "Fechado",
+    };
+
+    public string CashDetailText => Cash switch
+    {
+        { Open: { } open } => $"Caixa {open.NumberText}, desde {SaleText.Moment(open.OpenedAtUtc)}, por {open.OpenedBy}",
+        { LastClosed: { ClosedAtUtc: { } closed } } => $"Último fechamento em {SaleText.Moment(closed)}",
+        { } => "O caixa ainda não foi aberto nenhuma vez",
+        null => string.Empty,
+    };
+
+    public string CashExpectedText => Cash?.Summary is { } summary ? $"{BrazilianFormat.Money(summary.Expected)} na gaveta" : string.Empty;
+
+    public string CashActionText => IsCashOpen ? "Ver o caixa" : "Abrir o caixa";
+
+    public bool ShowsFinance => CanSell || CanOperateCash;
+
+    public bool CanOperateCash => Services.Access.UserHas(AccessRight.OperateCashRegister);
+
     public bool CanSell => Services.Access.UserHas(AccessRight.RegisterSales);
 
     public bool CanSeeReports => Services.Access.UserHas(AccessRight.ViewReports);
@@ -116,13 +190,25 @@ public sealed partial class HomeViewModel(
         DateText = string.Join(" · ", new[] { store.TradeName.Length > 0 ? store.TradeName : store.Name, day }.Where(part => part.Length > 0));
         OnPropertyChanged(nameof(CanSell));
         OnPropertyChanged(nameof(CanSeeReports));
+        OnPropertyChanged(nameof(CanOperateCash));
+        OnPropertyChanged(nameof(ShowsFinance));
         Dashboard = await reports.GetDashboardAsync();
+        var today = DateOnly.FromDateTime(now);
+        Receivables = new HomeReceivables(
+            await receivables.SearchAsync(new ReceivableFilter { View = ReceivableView.Overdue }),
+            await receivables.SearchAsync(new ReceivableFilter { View = ReceivableView.OnTime, Due = new DateRange(today, today.AddDays(7)) }));
+        Cash = CanOperateCash ? await cash.GetStateAsync() : null;
     }
 
     protected override bool ReloadsForEachUser => true;
 
     /// <summary>Quem entra depois não vê, nem por um instante, os valores de quem saiu.</summary>
-    public override void Abandon() => Dashboard = null;
+    public override void Abandon()
+    {
+        Dashboard = null;
+        Receivables = null;
+        Cash = null;
+    }
 
     private static string Count(int? count, string singular, string plural) => count switch
     {
@@ -135,11 +221,21 @@ public sealed partial class HomeViewModel(
 
     private bool HasOutOfStock() => Dashboard is { OutOfStock: > 0 };
 
+
     [RelayCommand(CanExecute = nameof(HasLowStock))]
     private void ShowLowStock() => stock.ShowLevel(StockLevel.Low);
 
     [RelayCommand(CanExecute = nameof(HasOutOfStock))]
     private void ShowOutOfStock() => stock.ShowLevel(StockLevel.Out);
+
+    [RelayCommand(CanExecute = nameof(HasOverdue))]
+    private void ShowOverdue() => receivablesPage.ShowView(ReceivableView.Overdue);
+
+    [RelayCommand(CanExecute = nameof(HasDueSoon))]
+    private void ShowDueSoon() => receivablesPage.ShowView(ReceivableView.OnTime);
+
+    [RelayCommand]
+    private void OpenCash() => Services.Navigation.GoTo(StorePage.Cash);
 
     [RelayCommand]
     private void NewSale() => sales.NewSale();

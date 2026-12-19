@@ -29,7 +29,12 @@ public static class SaleText
     public static string Method(SalePayment payment)
     {
         ArgumentNullException.ThrowIfNull(payment);
-        var name = payment.Installments is > 1 and { } count ? $"{payment.Method.ToDisplayName()} em {count} parcelas" : payment.Method.ToDisplayName();
+        var name = payment switch
+        {
+            { IsInstallment: true } => $"{payment.Method.ToDisplayName()}, parcela {payment.InstallmentText}",
+            { Installments: > 1 and var count } => $"{payment.Method.ToDisplayName()} em {count} parcelas",
+            _ => payment.Method.ToDisplayName(),
+        };
         List<string> parts = [name];
         if (payment.DueDate is { } due)
         {
@@ -42,6 +47,17 @@ public static class SaleText
         }
 
         return string.Join(" · ", parts);
+    }
+
+    /// <summary>Formas de pagamento da venda numa linha; o carnê aparece uma vez, com as parcelas.</summary>
+    public static string Payments(Sale sale)
+    {
+        ArgumentNullException.ThrowIfNull(sale);
+        return string.Join("; ", sale.Payments
+            .Where(payment => payment.InstallmentNumber is null or 1)
+            .Select(payment => payment.IsInstallment
+                ? $"{payment.Method.ToDisplayName()} em {payment.Installments}x, {BrazilianFormat.Money(sale.Payments.Where(part => part.IsInstallment && part.Installments == payment.Installments).Sum(part => part.Amount))}"
+                : $"{Method(payment)}, {BrazilianFormat.Money(payment.Amount)}"));
     }
 
     public static BadgeTone Tone(SaleStatus status) => status switch

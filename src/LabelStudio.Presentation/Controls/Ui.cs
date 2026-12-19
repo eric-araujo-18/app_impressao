@@ -51,6 +51,13 @@ public static class Ui
     public static readonly DependencyProperty OpensMenuProperty = DependencyProperty.RegisterAttached(
         "OpensMenu", typeof(bool), typeof(Ui), new FrameworkPropertyMetadata(false, OnOpensMenuChanged));
 
+    /// <summary>
+    /// Nas tabelas, as colunas de largura fixa não encolhem quando falta espaço: um valor como "R$ 1.234,56" cortado no meio engana. Sem
+    /// espaço, a tabela rola para o lado.
+    /// </summary>
+    public static readonly DependencyProperty KeepsColumnWidthsProperty = DependencyProperty.RegisterAttached(
+        "KeepsColumnWidths", typeof(bool), typeof(Ui), new FrameworkPropertyMetadata(false, OnKeepsColumnWidthsChanged));
+
     public static RoutedCommand ClearTextCommand { get; } = new(nameof(ClearTextCommand), typeof(Ui));
 
     static Ui()
@@ -101,6 +108,10 @@ public static class Ui
 
     public static void SetIsInDropDown(DependencyObject element, bool value) => element.SetValue(IsInDropDownProperty, value);
 
+    public static bool GetKeepsColumnWidths(DependencyObject element) => (bool)element.GetValue(KeepsColumnWidthsProperty);
+
+    public static void SetKeepsColumnWidths(DependencyObject element, bool value) => element.SetValue(KeepsColumnWidthsProperty, value);
+
     public static bool GetOpensMenu(DependencyObject element) => (bool)element.GetValue(OpensMenuProperty);
 
     public static void SetOpensMenu(DependencyObject element, bool value) => element.SetValue(OpensMenuProperty, value);
@@ -123,6 +134,29 @@ public static class Ui
             && box.Items.IndexOf(item) is >= 0 and var index)
         {
             box.SetCurrentValue(Selector.SelectedIndexProperty, index);
+        }
+    }
+
+    private static void OnKeepsColumnWidthsChanged(DependencyObject element, DependencyPropertyChangedEventArgs e)
+    {
+        if (element is not DataGrid grid || !(bool)e.NewValue)
+        {
+            return;
+        }
+
+        // As colunas chegam depois do estilo; na primeira medida elas já estão todas lá, inclusive as escondidas.
+        grid.Loaded += (_, _) => KeepColumnWidths(grid);
+        grid.Columns.CollectionChanged += (_, _) => KeepColumnWidths(grid);
+    }
+
+    private static void KeepColumnWidths(DataGrid grid)
+    {
+        foreach (var column in grid.Columns)
+        {
+            if (column.Width.IsAbsolute && column.MinWidth < column.Width.Value)
+            {
+                column.MinWidth = column.Width.Value;
+            }
         }
     }
 

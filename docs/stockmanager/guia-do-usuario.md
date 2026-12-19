@@ -12,6 +12,8 @@ O StockManager **registra** como cada venda foi paga. Ele não cobra, não gera 
 - [Etiquetas](#etiquetas)
 - [Vendas](#vendas)
 - [Clientes](#clientes)
+- [Contas a receber e carnê](#contas-a-receber-e-carnê)
+- [Caixa](#caixa)
 - [Início e consultas](#início-e-consultas)
 - [Planilhas](#planilhas)
 - [Cópias de segurança](#cópias-de-segurança)
@@ -21,8 +23,8 @@ O StockManager **registra** como cada venda foi paga. Ele não cobra, não gera 
 ## A janela
 
 A barra do alto tem os módulos na ordem do sistema em planilha que a loja usava: **Início**, **Produtos**, **Vendas**, **Clientes**,
-**Consultas**, **Etiquetas** e **Ajustes**. <kbd>Alt</kbd>+<kbd>1</kbd> a <kbd>Alt</kbd>+<kbd>7</kbd> abrem cada um. Os módulos com
-mais de uma tela mostram abas logo abaixo:
+**A Receber**, **Consultas**, **Caixa**, **Etiquetas** e **Ajustes**. <kbd>Alt</kbd>+<kbd>1</kbd> a <kbd>Alt</kbd>+<kbd>9</kbd> abrem
+cada um. Os módulos com mais de uma tela mostram abas logo abaixo:
 
 | Módulo | Abas |
 | --- | --- |
@@ -55,8 +57,8 @@ Em **Ajustes > Usuários**, ou em **Usuários e permissões** no menu do usuári
 | Quem | O que pode |
 | --- | --- |
 | Administrador | Tudo, inclusive configurações, usuários, restauração de cópias e mudança da pasta de dados |
-| Funcionário, desde o início | Registrar vendas e recebimentos, entradas de estoque, cadastrar clientes e fazer cópias de segurança |
-| Funcionário, se a loja liberar | Ver custos e margens, alterar produtos e categorias, desativar e excluir produtos, saídas e ajustes de estoque, devoluções e cancelamentos, descontos acima do limite, excluir clientes, relatórios, importar e exportar |
+| Funcionário, desde o início | Registrar vendas e recebimentos, abrir e fechar o caixa, entradas de estoque, cadastrar clientes e fazer cópias de segurança |
+| Funcionário, se a loja liberar | Ver custos e margens, alterar produtos e categorias, desativar e excluir produtos, saídas e ajustes de estoque, devoluções, cancelamentos e estornos de recebimento, descontos acima do limite, excluir clientes, relatórios, importar e exportar |
 
 Marque o que liberar e clique em **Salvar permissões**. Quando alguém tenta algo que não pode, a tela pede o usuário e a senha de quem
 pode. A autorização vale só para aquela ação e fica registrada com os dois nomes, por exemplo "Davi, autorizado por Carla".
@@ -149,23 +151,29 @@ e na ficha do cliente.
 4. Clique em **Finalizar** (<kbd>F2</kbd>). Na janela **Finalizar venda**:
    - escolha a forma de pagamento;
    - no dinheiro, digite o **Valor entregue pelo cliente** para ver o **Troco**;
-   - no cartão de crédito, escolha as **Parcelas**; no boleto, o **Vencimento**;
+   - no cartão de crédito, escolha as **Parcelas**; no boleto e no fiado, o **Vencimento**; no cheque, o **Bom para** e se já foi
+     recebido;
+   - no **Carnê**, escolha as **Parcelas do carnê** e o **Primeiro vencimento**. A janela mostra o valor de cada parcela e as datas,
+     uma por mês. Carnê e fiado ficam no nome do cliente: se a venda ainda não tiver cliente, clique em **Escolher cliente**;
    - para pagar com mais de uma forma, clique em **Dividir o pagamento em mais de uma forma**. Cada forma tem o valor e o quanto já
      foi recebido; o que faltar fica para receber depois;
    - o **Desconto na venda** pode ser em porcentagem ou em reais. Acima do limite da loja (10%, se não for mudado em
      Configurações), a venda pede a autorização de quem pode conceder.
 5. Clique em **Concluir venda**. O estoque baixa na hora.
 
-A janela **Venda N concluída** mostra o total e o troco. **Imprimir comprovante** imprime pela janela de impressão do Windows, em
+A janela **Venda N concluída** mostra o total e o troco. Numa venda no carnê, **Imprimir carnê** imprime as parcelas para o cliente
+levar; na folha A4, cada parcela tem o canhoto que fica na loja. O mesmo botão está no detalhe da venda e em **A Receber**. **Imprimir comprovante** imprime pela janela de impressão do Windows, em
 qualquer impressora ou em PDF. O comprovante é um documento sem valor fiscal. **Nova venda** começa outra. Depois, **Imprimir o
 comprovante**, na tela do caixa, imprime de novo o da última venda. O papel (bobina de 80 mm, bobina de 58 mm ou folha A4) e a
 mensagem no fim do comprovante são escolhidos em **Ajustes > Configurações**.
 
-Formas aceitas: PIX, dinheiro, cartão de crédito e de débito, boleto, transferência e depósito, além de outras. Nas que não são
+Formas aceitas: PIX, dinheiro, cartão de crédito e de débito, boleto, transferência, depósito, carnê, cheque e fiado, além de outras.
+Quais aparecem na venda é escolhido em **Ajustes > Configurações**. Nas que não são
 cartão nem dinheiro, há um campo para o identificador, como o do PIX. De cartão, só a forma e, no crédito, as parcelas são anotadas:
 o número do cartão nunca é pedido nem guardado.
 
-**Receber o que ficou pendente.** Abra a venda ou a ficha do cliente e use o recebimento na linha do pagamento.
+**Receber o que ficou pendente.** Use o módulo **A Receber**, explicado abaixo, ou o botão **Receber** no detalhe da venda e na ficha
+do cliente.
 
 **Devolução, cancelamento e comprovante.** Em **Vendas > Vendas realizadas**, selecione a venda:
 
@@ -184,9 +192,50 @@ cadastrado duas vezes. A **Ficha** mostra as compras, o total comprado e o que f
 Se um cliente pedir para ter os dados apagados, selecione-o e clique em **Excluir**. Sem compras, o cadastro some. Com compras, os
 dados pessoais são apagados e as vendas ficam como "Cliente removido". Isso não pode ser desfeito.
 
+## Contas a receber e carnê
+
+O módulo **A Receber** lista cada parcela que ficou para depois: as do carnê, o fiado, o boleto, o cheque para depois e o que faltou
+receber numa venda. Os quadros do alto somam as parcelas, o que já foi recebido, o que falta e o que está vencido.
+
+- **Filtrar.** Pesquise pelo nome do cliente ou pelo número da venda. Os filtros separam por situação (em aberto, no prazo, vencidas,
+  pagas em parte, recebidas ou todas), pela forma de pagamento e pelo período de vencimento.
+- **Receber.** Marque uma ou mais parcelas e clique em **Receber**. Informe o **Valor pago**, o dia e a forma. Um valor menor que o
+  total paga primeiro as parcelas que vencem antes, e o que sobra fica como pagamento parcial; a janela explica o que o valor quita
+  antes de gravar. Depois, o aviso oferece **Imprimir comprovante**. O dinheiro recebido entra no caixa aberto.
+- **Estornar.** Se um recebimento foi lançado por engano, selecione a parcela, clique em **Estornar** e informe o motivo. O
+  recebimento continua registrado, marcado como estornado, e a parcela volta a ficar em aberto. Estornar pede a mesma permissão de
+  cancelar vendas.
+- **Carnê**, **Comprovante** e **Ver venda** imprimem o carnê, imprimem o comprovante do último recebimento da parcela e abrem a
+  venda.
+
+Se uma devolução diminuir o valor de uma venda a prazo, a diferença sai das últimas parcelas: o cliente termina de pagar antes.
+Recebimentos não são apagados, nem por fora do programa.
+
+## Caixa
+
+O módulo **Caixa** confere o dinheiro da gaveta, como no sistema em planilha.
+
+1. **Abrir.** Clique em **Abrir o caixa**, conte o troco que está na gaveta e diga de onde veio, por exemplo "Sobra do caixa
+   anterior". O valor que ficou no último fechamento já vem preenchido.
+2. **Durante o dia.** As vendas e os recebimentos entram sozinhos. Lance à parte o que mexe na gaveta:
+   - **Reforço**: dinheiro posto na gaveta, como troco trazido do banco;
+   - **Sangria**: dinheiro tirado da gaveta para guardar ou depositar;
+   - **Despesa**: conta paga com o dinheiro da gaveta, com a descrição.
+   Os quadros mostram o troco inicial, as entradas e saídas em dinheiro e quanto **deve haver na gaveta**. Ao lado, o que entrou em
+   cada forma de pagamento, as vendas e o que foi vendido a prazo.
+3. **Fechar.** Clique em **Fechar o caixa**, conte o dinheiro e informe o total. A janela mostra se sobrou ou faltou, e quanto
+   fica na gaveta para o dia seguinte. **Imprimir resumo** imprime a conferência.
+
+Os caixas anteriores ficam listados embaixo, com o esperado, o contado e a diferença. Só um caixa fica aberto por vez, e caixas e
+lançamentos não são apagados. Uma devolução em dinheiro não sai sozinha da conta da gaveta: lance uma sangria com o valor devolvido.
+
+Para que nenhuma venda fique fora da conferência, ligue **Vender só com o caixa aberto** em **Ajustes > Configurações**. Com ela
+ligada, a tela de venda avisa quando o caixa está fechado e leva até ele.
+
 ## Início e consultas
 
-O **Início** mostra os produtos, o que está abaixo do mínimo e sem estoque e os clientes. Para quem pode ver relatórios, mostra
+O **Início** mostra os produtos, o que está abaixo do mínimo e sem estoque e os clientes, as parcelas vencidas e as que vencem nos
+próximos 7 dias e, para quem opera o caixa, se ele está aberto e quanto deve haver na gaveta. Para quem pode ver relatórios, mostra
 também as vendas do dia e do mês, os descontos, o que falta receber e os mais vendidos do mês.
 
 Em **Consultas > Relatórios** há doze relatórios:
@@ -236,7 +285,7 @@ esses dados.
 
 | Tecla | O que faz |
 | --- | --- |
-| <kbd>Alt</kbd>+<kbd>1</kbd> a <kbd>Alt</kbd>+<kbd>7</kbd> | Abre um módulo, na ordem da barra do alto |
+| <kbd>Alt</kbd>+<kbd>1</kbd> a <kbd>Alt</kbd>+<kbd>9</kbd> | Abre um módulo, na ordem da barra do alto |
 | <kbd>Ctrl</kbd>+<kbd>N</kbd> | Novo cadastro; em Produtos, limpa o formulário para um produto novo |
 | <kbd>Ctrl</kbd>+<kbd>F</kbd> | Pesquisar |
 | <kbd>Enter</kbd> | Abrir o registro selecionado, confirmar a janela aberta ou, no caixa e em Etiquetas, acrescentar o produto |

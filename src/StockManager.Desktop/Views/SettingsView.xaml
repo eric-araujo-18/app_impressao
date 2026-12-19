@@ -103,7 +103,7 @@
                         </ui:Field>
                         <TextBlock Style="{StaticResource Text.Body}" Text="Formas de pagamento aceitas" />
                         <TextBlock Style="{StaticResource Text.Caption}" Text="Só as marcadas aparecem ao registrar uma venda. As vendas já registradas não mudam." TextWrapping="Wrap" Margin="0,2,0,0" />
-                        <ItemsControl ItemsSource="{Binding PaymentMethods}" Focusable="False" AutomationProperties.Name="Formas de pagamento aceitas" Margin="0,8,0,6">
+                        <ItemsControl ItemsSource="{Binding PaymentMethods}" Focusable="False" AutomationProperties.Name="Formas de pagamento aceitas" Margin="0,8,0,14">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <WrapPanel />
@@ -115,6 +115,10 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
+                        <ui:Field Style="{StaticResource Setting}" Label="Vender só com o caixa aberto"
+                                  Hint="Ligado, o StockManager recusa vendas enquanto o caixa estiver fechado, para que todo o dinheiro do dia entre na conferência. Abra o caixa no módulo Caixa.">
+                            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding RequiresOpenCashRegister}" />
+                        </ui:Field>
                     </StackPanel>
                 </Border>
 

@@ -29,7 +29,21 @@ public sealed class SettingsService(IApplicationSettingRepository repository) : 
 
     public async Task LoadAsync(CancellationToken cancellationToken = default)
     {
-        Current = AppSettingsMapper.FromValues(await repository.GetAllAsync(cancellationToken));
+        var stored = await repository.GetAllAsync(cancellationToken);
+        Current = AppSettingsMapper.FromValues(stored);
+        if (AppSettingsMapper.Upgrade(stored, Current) is { Count: > 0 } upgrade)
+        {
+            await _gate.WaitAsync(cancellationToken);
+            try
+            {
+                await repository.SaveAsync(upgrade, cancellationToken);
+            }
+            finally
+            {
+                _gate.Release();
+            }
+        }
+
         Changed?.Invoke(this, EventArgs.Empty);
     }
 

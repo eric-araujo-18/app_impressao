@@ -47,14 +47,16 @@ public sealed class ShellViewModel(
             new(StorePage.Sales, "Vendas realizadas", "\uE81C", null),
         ]),
         new("Clientes", "\uE716", 4, [new(StorePage.Customers, "Clientes", "\uE716", null)]),
-        new("Consultas", "\uE9D9", 5,
+        new("A Receber", "\uE787", 5, [new(StorePage.Receivables, "Contas a receber", "\uE787", null)]),
+        new("Consultas", "\uE9D9", 6,
         [
             new(StorePage.Stock, "Estoque atual", "\uF156", null),
             new(StorePage.Movements, "Entradas e saídas", "\uE81C", null),
             new(StorePage.Reports, "Relatórios", "\uE9D9", null, AccessRight.ViewReports),
         ]),
-        new("Etiquetas", "\uE8EC", 6, [new(StorePage.Labels, "Etiquetas", "\uE8EC", null)]),
-        new("Ajustes", "\uE713", 7,
+        new("Caixa", "\uE8EF", 7, [new(StorePage.Cash, "Caixa", "\uE8EF", null, AccessRight.OperateCashRegister)]),
+        new("Etiquetas", "\uE8EC", 8, [new(StorePage.Labels, "Etiquetas", "\uE8EC", null)]),
+        new("Ajustes", "\uE713", 9,
         [
             new(StorePage.Settings, "Configurações", "\uE713", null, AccessRight.ManageSettings),
             new(StorePage.Users, "Usuários", "\uE716", null, AccessRight.ManageUsers),
@@ -84,6 +86,8 @@ public sealed class ShellViewModel(
         StorePage.Users => services.GetRequiredService<UsersViewModel>(),
         StorePage.Checkout => services.GetRequiredService<CheckoutViewModel>(),
         StorePage.Labels => services.GetRequiredService<LabelsViewModel>(),
+        StorePage.Receivables => services.GetRequiredService<ReceivablesViewModel>(),
+        StorePage.Cash => services.GetRequiredService<CashViewModel>(),
         _ => throw new ArgumentOutOfRangeException(nameof(page), page, "Tela desconhecida."),
     };
 

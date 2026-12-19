@@ -1,0 +1,182 @@
+<UserControl x:Class="StockManager.Desktop.Views.CashView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:ui="clr-namespace:LabelStudio.Presentation.Controls;assembly=LabelStudio.Presentation"
+             xmlns:enums="clr-namespace:LabelStudio.Domain.Enums;assembly=LabelStudio.Domain"
+             xmlns:controls="clr-namespace:StockManager.Desktop.Controls"
+             xmlns:vm="clr-namespace:StockManager.Desktop.ViewModels"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:CashViewModel}">
+    <UserControl.Resources>
+        <Style x:Key="Tile" TargetType="Border" BasedOn="{StaticResource Card}">
+            <Setter Property="Padding" Value="16,12" />
+            <Setter Property="Margin" Value="0,0,12,0" />
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="32,26,32,28">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource Button.Primary}" Content="Abrir o caixa" ui:Ui.Glyph="&#xE785;" Command="{Binding OpenCashCommand}"
+                            Visibility="{Binding IsClosed, Converter={StaticResource Visible}}" />
+                    <Button Content="Imprimir resumo" ui:Ui.Glyph="&#xE749;" Command="{Binding PrintSummaryCommand}" Visibility="{Binding IsOpen, Converter={StaticResource Visible}}" />
+                    <Button Style="{StaticResource Button.Primary}" Content="Fechar o caixa" ui:Ui.Glyph="&#xE72E;" Command="{Binding CloseCashCommand}" Margin="8,0,0,0"
+                            Visibility="{Binding IsOpen, Converter={StaticResource Visible}}" />
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Title}" Text="Caixa" />
+                    <TextBlock Style="{StaticResource Text.Muted}" Text="{Binding StatusText}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                </StackPanel>
+            </DockPanel>
+
+            <!-- Caixa fechado -->
+            <Border Style="{StaticResource Card}" Padding="20,18" Margin="0,20,0,0" Visibility="{Binding IsClosed, Converter={StaticResource Visible}}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" FontFamily="{StaticResource Font.Icon}" Text="&#xE8EF;" FontSize="32" Foreground="{DynamicResource Brush.TextMuted}" VerticalAlignment="Top" Margin="0,2,18,0" />
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.Subtitle}" Text="O caixa está fechado" />
+                        <TextBlock Style="{StaticResource Text.Muted}" Text="{Binding LastClosedText}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                        <TextBlock Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,8,0,0"
+                                   Text="Ao abrir, informe o troco que está na gaveta. Durante o dia, lance os reforços, as sangrias e as despesas pagas com o dinheiro do caixa. No fechamento, conte a gaveta: o StockManager mostra quanto deveria haver e a diferença." />
+                        <Button Style="{StaticResource Button.Primary}" Content="Abrir o caixa" ui:Ui.Glyph="&#xE785;" Command="{Binding OpenCashCommand}" HorizontalAlignment="Left" Margin="0,12,0,0" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Caixa aberto -->
+            <StackPanel Visibility="{Binding IsOpen, Converter={StaticResource Visible}}">
+                <UniformGrid Rows="1" Margin="0,20,0,0">
+                    <Border Style="{StaticResource Tile}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.Field}" Text="Troco inicial" />
+                            <TextBlock Style="{StaticResource Text.Subtitle}" Text="{Binding OpeningText}" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Tile}" ToolTip="Vendas e parcelas pagas em dinheiro, mais os reforços">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.Field}" Text="(+) Entradas em dinheiro" />
+                            <TextBlock Style="{StaticResource Text.Subtitle}" Text="{Binding CashInText}" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Tile}" ToolTip="Sangrias e despesas">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.Field}" Text="(−) Saídas" />
+                            <TextBlock Style="{StaticResource Text.Subtitle}" Text="{Binding CashOutText}" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}" Padding="16,12" Background="{DynamicResource Brush.AccentSoft}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.Field}" Text="(=) Deve haver na gaveta" />
+                            <TextBlock Style="{StaticResource Text.Subtitle}" Text="{Binding ExpectedText}" Foreground="{DynamicResource Brush.AccentText}" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+
+                <Grid Margin="0,16,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="300" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Movimento da gaveta -->
+                    <Border Style="{StaticResource Card}" Padding="0">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" Padding="10,6">
+                                <WrapPanel>
+                                    <Button Style="{StaticResource Button.Ghost}" Content="Reforço" ui:Ui.Glyph="&#xE710;" Command="{Binding AddEntryCommand}" CommandParameter="{x:Static enums:CashEntryKind.Addition}"
+                                            ToolTip="Dinheiro colocado na gaveta, como troco trazido do banco" />
+                                    <Button Style="{StaticResource Button.Ghost}" Content="Sangria" ui:Ui.Glyph="&#xE738;" Command="{Binding AddEntryCommand}" CommandParameter="{x:Static enums:CashEntryKind.Withdrawal}"
+                                            ToolTip="Dinheiro retirado da gaveta para guardar ou depositar" />
+                                    <Button Style="{StaticResource Button.Ghost}" Content="Despesa" ui:Ui.Glyph="&#xE8C7;" Command="{Binding AddEntryCommand}" CommandParameter="{x:Static enums:CashEntryKind.Expense}"
+                                            ToolTip="Conta paga com o dinheiro da gaveta" />
+                                </WrapPanel>
+                            </Border>
+                            <DataGrid ItemsSource="{Binding Events}" AutomationProperties.Name="Lançamentos do caixa" MinHeight="160">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Hora" Binding="{Binding Time}" Width="70" ElementStyle="{StaticResource Cell.Text}" />
+                                    <DataGridTemplateColumn Header="Tipo" Width="110">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate DataType="{x:Type vm:CashEventRow}">
+                                                <controls:StatusBadge Text="{Binding Kind}" Tone="{Binding Tone}" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="Descrição" Binding="{Binding Description}" Width="*" MinWidth="120" ElementStyle="{StaticResource Cell.Text}" />
+                                    <DataGridTextColumn Header="Valor" Binding="{Binding Amount}" Width="110" HeaderStyle="{StaticResource Header.Number}" ElementStyle="{StaticResource Cell.Number}" />
+                                    <DataGridTextColumn Header="Por" Binding="{Binding User}" Width="120" ElementStyle="{StaticResource Cell.Text}" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Recebido por forma -->
+                    <Border Grid.Column="2" Style="{StaticResource Card}" Padding="16,12">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.Section}" Text="Recebido neste caixa" />
+                            <ItemsControl ItemsSource="{Binding Methods}" Focusable="False" Margin="0,8,0,0" AutomationProperties.Name="Recebido por forma de pagamento">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:CashMethodRow}">
+                                        <DockPanel Margin="0,3">
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Total}" FontWeight="SemiBold" />
+                                            <TextBlock Style="{StaticResource Text.Body}" Text="{Binding Method}" TextTrimming="CharacterEllipsis" />
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Style="{StaticResource Text.Caption}" Text="Nada recebido ainda." Margin="0,4,0,0"
+                                       Visibility="{Binding Methods.Count, Converter={StaticResource Visible}, ConverterParameter=not}" />
+                            <DockPanel Margin="0,8,0,0">
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding ReceivedText}" FontWeight="Bold" />
+                                <TextBlock Style="{StaticResource Text.Body}" Text="Total recebido" FontWeight="SemiBold" />
+                            </DockPanel>
+                            <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0" Margin="0,10,0,8" />
+                            <DockPanel Margin="0,2">
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding SalesText}" />
+                                <TextBlock Style="{StaticResource Text.Muted}" Text="Vendas" />
+                            </DockPanel>
+                            <DockPanel Margin="0,2" ToolTip="Carnê, fiado, boleto e cheque para depois: vão para Contas a receber">
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding DeferredText}" />
+                                <TextBlock Style="{StaticResource Text.Muted}" Text="Vendido a prazo" />
+                            </DockPanel>
+                            <DockPanel Margin="0,2" Visibility="{Binding RefundsText, Converter={StaticResource Visible}}"
+                                       ToolTip="Devoluções e cancelamentos. Se o dinheiro saiu da gaveta, lance uma sangria.">
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding RefundsText}" />
+                                <TextBlock Style="{StaticResource Text.Muted}" Text="Devolvido a clientes" />
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </StackPanel>
+
+            <!-- Caixas anteriores -->
+            <DockPanel Margin="0,24,0,10" Visibility="{Binding HasHistory, Converter={StaticResource Visible}}">
+                <Button DockPanel.Dock="Right" Style="{StaticResource Button.Ghost}" Content="Imprimir resumo" ui:Ui.Glyph="&#xE749;" Command="{Binding PrintSessionCommand}"
+                        ToolTip="Imprime o resumo do caixa escolhido na lista" />
+                <TextBlock Style="{StaticResource Text.Section}" Text="Caixas anteriores" VerticalAlignment="Center" />
+            </DockPanel>
+            <Border Style="{StaticResource Card}" Padding="0" Visibility="{Binding HasHistory, Converter={StaticResource Visible}}">
+                <DataGrid ItemsSource="{Binding History}" SelectedItem="{Binding SelectedSession}" SelectionMode="Single" AutomationProperties.Name="Caixas anteriores">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Caixa" Binding="{Binding Number}" Width="80" ElementStyle="{StaticResource Cell.Text}" />
+                        <DataGridTextColumn Header="Aberto em" Binding="{Binding Opened}" Width="130" ElementStyle="{StaticResource Cell.Text}" />
+                        <DataGridTextColumn Header="Fechado em" Binding="{Binding Closed}" Width="130" ElementStyle="{StaticResource Cell.Text}" />
+                        <DataGridTextColumn Header="Por" Binding="{Binding OpenedBy}" Width="*" MinWidth="100" ElementStyle="{StaticResource Cell.Text}" />
+                        <DataGridTextColumn Header="Troco" Binding="{Binding Opening}" Width="100" HeaderStyle="{StaticResource Header.Number}" ElementStyle="{StaticResource Cell.Number}" />
+                        <DataGridTextColumn Header="Esperado" Binding="{Binding Expected}" Width="110" HeaderStyle="{StaticResource Header.Number}" ElementStyle="{StaticResource Cell.Number}" />
+                        <DataGridTextColumn Header="Contado" Binding="{Binding Counted}" Width="110" HeaderStyle="{StaticResource Header.Number}" ElementStyle="{StaticResource Cell.Number}" />
+                        <DataGridTemplateColumn Header="Diferença" Width="150">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="{x:Type vm:CashSessionRow}">
+                                    <controls:StatusBadge Text="{Binding Difference}" Tone="{Binding Tone}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

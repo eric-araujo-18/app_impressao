@@ -11,6 +11,15 @@ public static class AppSettingsMapper
     private const char ItemSeparator = ';';
     private const char FieldSeparator = 'x';
 
+    /// <summary>
+    /// Versão das listas gravadas. Quem gravou antes de uma versão não conhecia o que ela trouxe: carnê, cheque e fiado entram nas formas
+    /// de pagamento aceitas, e operar o caixa nas permissões dos funcionários, como para quem começa agora.
+    /// </summary>
+    private const int Revision = 2;
+    private const string RevisionKey = "Settings.Revision";
+
+    private static readonly PaymentMethod[] MethodsSinceRevision2 = [PaymentMethod.Carne, PaymentMethod.Cheque, PaymentMethod.StoreTab];
+
     public static IReadOnlyDictionary<string, string> ToValues(AppSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
@@ -47,6 +56,8 @@ public static class AppSettingsMapper
             ["Backup.Keep"] = settings.Store.BackupsToKeep.ToString(CultureInfo.InvariantCulture),
             ["Users.EmployeePermissions"] = string.Join(ItemSeparator, settings.Store.EmployeePermissions),
             ["Users.LockAfterMinutes"] = settings.Store.LockAfterMinutes.ToString(CultureInfo.InvariantCulture),
+            ["Cash.RequiresOpen"] = settings.Store.RequiresOpenCashRegister.ToString(),
+            [RevisionKey] = Revision.ToString(CultureInfo.InvariantCulture),
         };
     }
 
@@ -74,7 +85,47 @@ public static class AppSettingsMapper
         };
     }
 
-    private static StoreSettings ReadStore(IReadOnlyDictionary<string, string> values, StoreSettings defaults) => new()
+    /// <summary>
+    /// O que regravar depois de ler configurações de uma versão anterior, para que a conversão aconteça uma vez só: sem isso, a forma de
+    /// pagamento que a loja desligasse depois voltaria a cada abertura. Vazio quando as configurações já estão na versão atual.
+    /// </summary>
+    /// <param name="stored">Valores lidos do banco.</param>
+    /// <param name="settings">Configurações já convertidas a partir deles.</param>
+    public static IReadOnlyDictionary<string, string> Upgrade(IReadOnlyDictionary<string, string> stored, AppSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(stored);
+        ArgumentNullException.ThrowIfNull(settings);
+        if (IsCurrent(stored))
+        {
+            return new Dictionary<string, string>();
+        }
+
+        return ToValues(settings)
+            .Where(setting => setting.Key == RevisionKey || (stored.TryGetValue(setting.Key, out var value) && value != setting.Value))
+            .ToDictionary();
+    }
+
+    private static bool IsCurrent(IReadOnlyDictionary<string, string> values) => (ReadInteger(values, RevisionKey) ?? 1) >= Revision;
+
+    private static StoreSettings ReadStore(IReadOnlyDictionary<string, string> values, StoreSettings defaults)
+    {
+        var store = ReadSavedStore(values, defaults);
+        if (IsCurrent(values))
+        {
+            return store;
+        }
+
+        // Configurações gravadas antes do carnê e do caixa: as formas novas passam a ser aceitas e quem já vendia passa a abrir o caixa.
+        return store with
+        {
+            PaymentMethods = values.ContainsKey("Sales.PaymentMethods") ? [.. store.PaymentMethods.Union(MethodsSinceRevision2)] : store.PaymentMethods,
+            EmployeePermissions = store.EmployeePermissions.Contains(AccessRight.RegisterSales)
+                ? [.. store.EmployeePermissions.Union([AccessRight.OperateCashRegister])]
+                : store.EmployeePermissions,
+        };
+    }
+
+    private static StoreSettings ReadSavedStore(IReadOnlyDictionary<string, string> values, StoreSettings defaults) => new()
     {
         TradeName = values.GetValueOrDefault("Store.TradeName", string.Empty),
         Document = values.GetValueOrDefault("Store.Document", string.Empty),
@@ -96,6 +147,7 @@ public static class AppSettingsMapper
         BackupsToKeep = Math.Clamp(ReadInteger(values, "Backup.Keep") ?? defaults.BackupsToKeep, 1, StoreSettings.MaxBackupsToKeep),
         EmployeePermissions = ReadPermissions(values, "Users.EmployeePermissions", defaults.EmployeePermissions),
         LockAfterMinutes = Math.Clamp(ReadInteger(values, "Users.LockAfterMinutes") ?? defaults.LockAfterMinutes, 0, StoreSettings.MaxLockAfterMinutes),
+        RequiresOpenCashRegister = ReadBoolean(values, "Cash.RequiresOpen", defaults.RequiresOpenCashRegister),
     };
 
     /// <summary>Uma lista vazia é válida: a loja pode não liberar nada aos funcionários. Só a falta da configuração usa o padrão.</summary>

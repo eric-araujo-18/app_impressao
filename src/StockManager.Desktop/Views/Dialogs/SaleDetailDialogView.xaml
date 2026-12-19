@@ -20,6 +20,7 @@
     <DockPanel Margin="24,0,24,20">
         <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
             <Button Content="Imprimir comprovante" ui:Ui.Glyph="&#xE749;" Command="{Binding PrintReceiptCommand}" Margin="0,0,8,0" />
+            <Button Content="Imprimir carnê" ui:Ui.Glyph="&#xE787;" Command="{Binding PrintCarneCommand}" Margin="0,0,8,0" Visibility="{Binding HasCarne, Converter={StaticResource Visible}}" />
             <Button Content="Registrar devolução" ui:Ui.Glyph="&#xE7A7;" Command="{Binding ReturnItemsCommand}" />
             <Button Content="Cancelar venda" ui:Ui.Glyph="&#xE711;" Command="{Binding CancelSaleCommand}" Margin="8,0,0,0" />
             <Button Style="{StaticResource Button.Primary}" Content="Fechar" Command="{Binding DoneCommand}" MinWidth="96" HorizontalAlignment="Right" />
@@ -96,9 +97,9 @@
                                 <DataTemplate DataType="{x:Type vm:PaymentRow}">
                                     <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="{StaticResource Radius.Medium}" Padding="12,8" Margin="0,0,0,8">
                                         <DockPanel>
-                                            <Button DockPanel.Dock="Right" Content="Informar recebimento" VerticalAlignment="Center" Margin="8,0,0,0"
+                                            <Button DockPanel.Dock="Right" Content="Receber" ui:Ui.Glyph="&#xE8C7;" VerticalAlignment="Center" Margin="8,0,0,0"
                                                     Command="{Binding DataContext.ReceiveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
-                                                    AutomationProperties.Name="{Binding Method, StringFormat='Informar recebimento em {0}'}"
+                                                    AutomationProperties.Name="{Binding Method, StringFormat='Receber {0}'}"
                                                     Visibility="{Binding CanReceive, Converter={StaticResource Visible}}" />
                                             <StackPanel>
                                                 <DockPanel>
@@ -108,7 +109,7 @@
                                                 <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding Installment}" Visibility="{Binding Installment, Converter={StaticResource Visible}}" />
                                                 <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
                                                     <controls:StatusBadge Text="{Binding Status}" Tone="{Binding Tone}" Margin="0,0,8,0" />
-                                                    <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding Received}" VerticalAlignment="Center" />
+                                                    <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding Received}" VerticalAlignment="Center" TextWrapping="Wrap" />
                                                 </StackPanel>
                                             </StackPanel>
                                         </DockPanel>

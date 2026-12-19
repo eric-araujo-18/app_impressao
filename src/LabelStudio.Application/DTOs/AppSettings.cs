@@ -81,6 +81,9 @@ public sealed record StoreSettings
 
     public bool AllowsNegativeStock { get; init; }
 
+    /// <summary>Só deixa registrar vendas com o caixa aberto.</summary>
+    public bool RequiresOpenCashRegister { get; init; }
+
     /// <summary>Numera com código interno os produtos sem código de barras.</summary>
     public bool GeneratesBarcodes { get; init; } = true;
 

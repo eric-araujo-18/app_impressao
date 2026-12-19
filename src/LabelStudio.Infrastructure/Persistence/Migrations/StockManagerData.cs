@@ -113,4 +113,18 @@ internal static class StockManagerData
         CREATE TRIGGER "TR_Sales_NoDelete" BEFORE DELETE ON "Sales"
         BEGIN SELECT RAISE(ABORT, 'Vendas não podem ser apagadas.'); END;
         """);
+
+    /// <summary>
+    /// Recebimentos, caixas e lançamentos do caixa não são apagados: um engano é estornado ou explicado no fechamento.
+    /// </summary>
+    public static void ProtectCashAndReceipts(MigrationBuilder migrationBuilder) => migrationBuilder.Sql("""
+        CREATE TRIGGER "TR_PaymentReceipts_NoDelete" BEFORE DELETE ON "PaymentReceipts"
+        BEGIN SELECT RAISE(ABORT, 'Recebimentos não podem ser apagados.'); END;
+
+        CREATE TRIGGER "TR_CashSessions_NoDelete" BEFORE DELETE ON "CashSessions"
+        BEGIN SELECT RAISE(ABORT, 'Caixas não podem ser apagados.'); END;
+
+        CREATE TRIGGER "TR_CashEntries_NoDelete" BEFORE DELETE ON "CashEntries"
+        BEGIN SELECT RAISE(ABORT, 'Lançamentos do caixa não podem ser apagados.'); END;
+        """);
 }

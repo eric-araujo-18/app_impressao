@@ -49,7 +49,7 @@ public sealed record SaleHistoryEntry(Sale Sale)
         }
     }
 
-    public string Payments => "Pagamento: " + string.Join("; ", Sale.Payments.Select(payment => $"{SaleText.Method(payment)}, {BrazilianFormat.Money(payment.Amount)}"));
+    public string Payments => "Pagamento: " + SaleText.Payments(Sale);
 
     /// <summary>Devoluções e cancelamento, na ordem em que aconteceram.</summary>
     public IReadOnlyList<string> Events
@@ -135,6 +135,16 @@ public sealed partial class CustomerFileDialogViewModel : DialogViewModel<bool>
     [ObservableProperty]
     public partial string LastPurchaseText { get; private set; } = string.Empty;
 
+    /// <summary>Parcelas vencidas, como "2 parcelas vencidas, R$ 66,67".</summary>
+    [ObservableProperty]
+    public partial string OverdueText { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ReceiveCommand))]
+    public partial bool HasOpen { get; private set; }
+
+    private ReceivableList _open = ReceivableList.Empty;
+
     [ObservableProperty]
     public partial bool HasNoSales { get; private set; }
 
@@ -150,6 +160,16 @@ public sealed partial class CustomerFileDialogViewModel : DialogViewModel<bool>
         BoughtText = BrazilianFormat.Money(summary.Total);
         OutstandingText = BrazilianFormat.Money(summary.Outstanding);
         LastPurchaseText = summary.LastSaleAtUtc is { } last ? SaleText.Day(last) : "—";
+        _open = await _coordinator.GetOpenReceivablesAsync(Customer.Id);
+        HasOpen = _open.Items.Count > 0;
+        var overdue = _open.Items.Count(item => item.IsOverdue);
+        OverdueText = overdue switch
+        {
+            0 when HasOpen => $"Nada vencido. Próximo vencimento: {BrazilianFormat.Date(_open.Items.Min(item => item.DueDate))}",
+            0 => string.Empty,
+            1 => $"1 parcela vencida, {BrazilianFormat.Money(_open.Overdue)}",
+            _ => $"{overdue} parcelas vencidas, {BrazilianFormat.Money(_open.Overdue)}",
+        };
         History.Clear();
         await LoadMoreAsync();
     }
@@ -168,6 +188,16 @@ public sealed partial class CustomerFileDialogViewModel : DialogViewModel<bool>
 
         HasMore = History.Count < found.TotalCount;
         HasNoSales = History.Count == 0;
+    }
+
+    /// <summary>Recebe as parcelas em aberto do cliente; o valor pago quita primeiro as que vencem antes.</summary>
+    [RelayCommand(CanExecute = nameof(HasOpen))]
+    private async Task ReceiveAsync()
+    {
+        if (await _coordinator.ReceiveAsync(_open.Items) is not null)
+        {
+            await LoadAsync();
+        }
     }
 
     [RelayCommand]

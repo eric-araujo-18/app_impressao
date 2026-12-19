@@ -6,17 +6,24 @@
              xmlns:ui="clr-namespace:LabelStudio.Presentation.Controls;assembly=LabelStudio.Presentation"
              xmlns:vm="clr-namespace:StockManager.Desktop.ViewModels.Dialogs"
              mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:CancelSaleDialogViewModel}">
-    <StackPanel Margin="24,0,24,20">
-        <TextBlock Style="{StaticResource Text.Body}" TextWrapping="Wrap" Text="{x:Static vm:CancelSaleDialogViewModel.Explanation}" />
-        <ui:Notice Tone="Warning" Text="{Binding RefundText, Mode=OneTime}" Margin="0,12,0,0" />
-        <ui:Field Label="Motivo do cancelamento" Margin="0,14,0,0">
-            <ComboBox IsEditable="True" ItemsSource="{Binding Source={x:Static vm:CancelSaleDialogViewModel.Reasons}, Mode=OneTime}" Text="{Binding Reason, UpdateSourceTrigger=PropertyChanged}"
-                      ui:Ui.Watermark="Escolha ou escreva" ui:Ui.FocusOnLoad="True" />
-        </ui:Field>
-        <ItemsControl ItemsSource="{Binding Issues}" ItemTemplate="{StaticResource IssueTemplate}" Focusable="False" Margin="0,10,0,0" AutomationProperties.Name="Problemas encontrados" AutomationProperties.LiveSetting="Assertive" />
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
-            <Button Content="Voltar" Command="{Binding CancelCommand}" MinWidth="96" />
-            <Button Style="{StaticResource Button.Danger}" Content="Cancelar a venda" Command="{Binding SaveCommand}" Margin="8,0,0,0" />
+    <!-- Os botões ficam sempre à vista; só o conteúdo rola quando a janela é baixa. -->
+    <DockPanel Margin="24,0,0,20">
+        <StackPanel DockPanel.Dock="Bottom" Margin="0,0,24,0">
+            <ItemsControl ItemsSource="{Binding Issues}" ItemTemplate="{StaticResource IssueTemplate}" Focusable="False" Margin="0,10,0,0" AutomationProperties.Name="Problemas encontrados" AutomationProperties.LiveSetting="Assertive" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
+                <Button Content="Voltar" Command="{Binding CancelCommand}" MinWidth="96" />
+                <Button Style="{StaticResource Button.Danger}" Content="Cancelar a venda" Command="{Binding SaveCommand}" Margin="8,0,0,0" />
+            </StackPanel>
         </StackPanel>
-    </StackPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel Margin="0,0,24,4">
+                <TextBlock Style="{StaticResource Text.Body}" TextWrapping="Wrap" Text="{x:Static vm:CancelSaleDialogViewModel.Explanation}" />
+                <ui:Notice Tone="Warning" Text="{Binding RefundText, Mode=OneTime}" Margin="0,12,0,0" />
+                <ui:Field Label="Motivo do cancelamento" Margin="0,14,0,0">
+                    <ComboBox IsEditable="True" ItemsSource="{Binding Source={x:Static vm:CancelSaleDialogViewModel.Reasons}, Mode=OneTime}" Text="{Binding Reason, UpdateSourceTrigger=PropertyChanged}"
+                              ui:Ui.Watermark="Escolha ou escreva" ui:Ui.FocusOnLoad="True" />
+                </ui:Field>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
 </UserControl>

@@ -8,45 +8,52 @@
              xmlns:controls="clr-namespace:StockManager.Desktop.Controls"
              xmlns:vm="clr-namespace:StockManager.Desktop.ViewModels.Dialogs"
              mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:StockEntryDialogViewModel}">
-    <StackPanel Margin="24,0,24,20">
-        <ui:Field Label="Item" Visibility="{Binding HasSeveralProducts, Converter={StaticResource Visible}}">
-            <ComboBox ItemsSource="{Binding Products, Mode=OneTime}" SelectedItem="{Binding Product}" ui:Ui.Watermark="Escolha o tamanho e a cor" />
-        </ui:Field>
-        <StackPanel Visibility="{Binding HasSeveralProducts, Converter={StaticResource Visible}, ConverterParameter=not}">
-            <TextBlock Style="{StaticResource Text.Body}" FontWeight="SemiBold" Text="{Binding Product.FullName, FallbackValue=''}" />
-            <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding Product.Code, FallbackValue=''}" />
-        </StackPanel>
-        <ui:Field Label="Tipo" Margin="0,14,0,0" Visibility="{Binding IsAdjustment, Converter={StaticResource Visible}, ConverterParameter=not}">
-            <ComboBox ItemsSource="{Binding KindOptions, Mode=OneTime}" SelectedItem="{Binding Kind}" />
-        </ui:Field>
-        <controls:FormRow Margin="0,14,0,0">
-            <StackPanel>
-                <TextBlock Style="{StaticResource Text.Field}" Text="Saldo atual" />
-                <TextBlock Style="{StaticResource Text.Body}" FontWeight="SemiBold" Text="{Binding BalanceText}" Margin="0,8,0,0" />
+    <!-- Os botões ficam sempre à vista; só o conteúdo rola quando a janela é baixa. -->
+    <DockPanel Margin="24,0,0,20">
+        <StackPanel DockPanel.Dock="Bottom" Margin="0,0,24,0">
+            <ItemsControl ItemsSource="{Binding Issues}" ItemTemplate="{StaticResource IssueTemplate}" Focusable="False" Margin="0,14,0,0" AutomationProperties.Name="Problemas encontrados" AutomationProperties.LiveSetting="Assertive" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
+                <Button Content="Cancelar" Command="{Binding CancelCommand}" MinWidth="96" />
+                <Button Style="{StaticResource Button.Primary}" Content="{Binding SaveText, Mode=OneTime}" Command="{Binding SaveCommand}" Margin="8,0,0,0" />
             </StackPanel>
-            <ui:Field Label="{Binding QuantityLabel, Mode=OneTime}">
-                <ui:DecimalBox Value="{Binding Quantity}" Decimals="{Binding QuantityDecimals}" ui:Ui.Watermark="0" ui:Ui.FocusOnLoad="True" />
-            </ui:Field>
-            <StackPanel controls:FormRow.Weight="1.4">
-                <TextBlock Style="{StaticResource Text.Field}" Text="Saldo depois" />
-                <TextBlock Style="{StaticResource Text.Body}" FontWeight="SemiBold" Text="{Binding ResultText}" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite" />
-            </StackPanel>
-        </controls:FormRow>
-        <controls:FormRow Margin="0,14,0,0">
-            <ui:Field Label="Motivo" controls:FormRow.Weight="2">
-                <ComboBox IsEditable="True" ItemsSource="{Binding Reasons}" Text="{Binding Reason, UpdateSourceTrigger=PropertyChanged}" ui:Ui.Watermark="Escolha ou escreva" />
-            </ui:Field>
-            <ui:Field Label="Nº da nota fiscal" Visibility="{Binding IsEntry, Converter={StaticResource Visible}, Mode=OneTime}">
-                <TextBox Text="{Binding Document, UpdateSourceTrigger=PropertyChanged}" MaxLength="{x:Static entities:StockMovement.DocumentMaxLength}" ui:Ui.Watermark="Opcional" />
-            </ui:Field>
-        </controls:FormRow>
-        <ui:Field Label="Observações" Margin="0,14,0,0">
-            <TextBox Style="{StaticResource TextBox.Multiline}" Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" MaxLength="{x:Static entities:StockMovement.NotesMaxLength}" ui:Ui.Watermark="Opcional: fornecedor, quem retirou" />
-        </ui:Field>
-        <ItemsControl ItemsSource="{Binding Issues}" ItemTemplate="{StaticResource IssueTemplate}" Focusable="False" Margin="0,14,0,0" AutomationProperties.Name="Problemas encontrados" AutomationProperties.LiveSetting="Assertive" />
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
-            <Button Content="Cancelar" Command="{Binding CancelCommand}" MinWidth="96" />
-            <Button Style="{StaticResource Button.Primary}" Content="{Binding SaveText, Mode=OneTime}" Command="{Binding SaveCommand}" Margin="8,0,0,0" />
         </StackPanel>
-    </StackPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel Margin="0,0,24,4">
+                <ui:Field Label="Item" Visibility="{Binding HasSeveralProducts, Converter={StaticResource Visible}}">
+                    <ComboBox ItemsSource="{Binding Products, Mode=OneTime}" SelectedItem="{Binding Product}" ui:Ui.Watermark="Escolha o tamanho e a cor" />
+                </ui:Field>
+                <StackPanel Visibility="{Binding HasSeveralProducts, Converter={StaticResource Visible}, ConverterParameter=not}">
+                    <TextBlock Style="{StaticResource Text.Body}" FontWeight="SemiBold" Text="{Binding Product.FullName, FallbackValue=''}" />
+                    <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding Product.Code, FallbackValue=''}" />
+                </StackPanel>
+                <ui:Field Label="Tipo" Margin="0,14,0,0" Visibility="{Binding IsAdjustment, Converter={StaticResource Visible}, ConverterParameter=not}">
+                    <ComboBox ItemsSource="{Binding KindOptions, Mode=OneTime}" SelectedItem="{Binding Kind}" />
+                </ui:Field>
+                <controls:FormRow Margin="0,14,0,0">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.Field}" Text="Saldo atual" />
+                        <TextBlock Style="{StaticResource Text.Body}" FontWeight="SemiBold" Text="{Binding BalanceText}" Margin="0,8,0,0" />
+                    </StackPanel>
+                    <ui:Field Label="{Binding QuantityLabel, Mode=OneTime}">
+                        <ui:DecimalBox Value="{Binding Quantity}" Decimals="{Binding QuantityDecimals}" ui:Ui.Watermark="0" ui:Ui.FocusOnLoad="True" />
+                    </ui:Field>
+                    <StackPanel controls:FormRow.Weight="1.4">
+                        <TextBlock Style="{StaticResource Text.Field}" Text="Saldo depois" />
+                        <TextBlock Style="{StaticResource Text.Body}" FontWeight="SemiBold" Text="{Binding ResultText}" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite" />
+                    </StackPanel>
+                </controls:FormRow>
+                <controls:FormRow Margin="0,14,0,0">
+                    <ui:Field Label="Motivo" controls:FormRow.Weight="2">
+                        <ComboBox IsEditable="True" ItemsSource="{Binding Reasons}" Text="{Binding Reason, UpdateSourceTrigger=PropertyChanged}" ui:Ui.Watermark="Escolha ou escreva" />
+                    </ui:Field>
+                    <ui:Field Label="Nº da nota fiscal" Visibility="{Binding IsEntry, Converter={StaticResource Visible}, Mode=OneTime}">
+                        <TextBox Text="{Binding Document, UpdateSourceTrigger=PropertyChanged}" MaxLength="{x:Static entities:StockMovement.DocumentMaxLength}" ui:Ui.Watermark="Opcional" />
+                    </ui:Field>
+                </controls:FormRow>
+                <ui:Field Label="Observações" Margin="0,14,0,0">
+                    <TextBox Style="{StaticResource TextBox.Multiline}" Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" MaxLength="{x:Static entities:StockMovement.NotesMaxLength}" ui:Ui.Watermark="Opcional: fornecedor, quem retirou" />
+                </ui:Field>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
 </UserControl>

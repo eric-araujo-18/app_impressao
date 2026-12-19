@@ -129,12 +129,17 @@ public sealed class UpgradeTests : IDisposable
     }
 
     [Fact]
-    public async Task Movimentacoes_e_vendas_nao_podem_ser_apagadas_nem_por_fora_do_programa()
+    public async Task Movimentacoes_vendas_e_caixa_nao_podem_ser_apagados_nem_por_fora_do_programa()
     {
         await _app.Get<StartupUseCase>().ExecuteAsync(Token);
         await using var context = await OpenAsync();
         var triggers = await context.Database.SqlQueryRaw<string>("SELECT name FROM sqlite_master WHERE type = 'trigger' ORDER BY name").ToListAsync(Token);
-        Assert.Equal(["TR_Sales_NoDelete", "TR_StockMovements_NoDelete", "TR_StockMovements_NoUpdate"], triggers);
+        Assert.Equal(
+            [
+                "TR_CashEntries_NoDelete", "TR_CashSessions_NoDelete", "TR_PaymentReceipts_NoDelete",
+                "TR_Sales_NoDelete", "TR_StockMovements_NoDelete", "TR_StockMovements_NoUpdate",
+            ],
+            triggers);
     }
 
     /// <summary>Colunas, chaves e índices em texto, sem depender da ordem em que foram criados.</summary>

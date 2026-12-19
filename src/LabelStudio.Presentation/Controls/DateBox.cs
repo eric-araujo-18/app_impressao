@@ -34,6 +34,14 @@ public sealed class DateBox : DatePicker
     public override void OnApplyTemplate()
     {
         base.OnApplyTemplate();
+
+        // O controle do WPF põe "Mostrar Calendário" como texto do botão, que tem só o ícone: o texto aparecia cortado ao lado da data.
+        // O nome para os leitores de tela já vem do modelo.
+        if (GetTemplateChild("PART_Button") is Button button)
+        {
+            button.Content = null;
+        }
+
         if (GetTemplateChild("PART_TextBox") is DatePickerTextBox box)
         {
             // Quem recebe o foco é o campo de dentro: é ele que precisa dizer o nome aos leitores de tela.

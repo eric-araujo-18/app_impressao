@@ -29,6 +29,7 @@ public enum AccessRight
     ViewReports = 11,
     ExchangeData = 12,
     MakeBackups = 13,
+    OperateCashRegister = 14,
 
     ManageSettings = 50,
     ManageUsers = 51,
@@ -60,6 +61,7 @@ public static class AccessText
         AccessRight.ViewReports => "Ver relatórios e os valores de vendas do painel",
         AccessRight.ExchangeData => "Importar e exportar planilhas",
         AccessRight.MakeBackups => "Fazer cópias de segurança",
+        AccessRight.OperateCashRegister => "Abrir e fechar o caixa, lançar reforços, sangrias e despesas",
         AccessRight.ManageSettings => "Mudar as configurações da loja",
         AccessRight.ManageUsers => "Cadastrar usuários e definir permissões",
         AccessRight.RestoreData => "Restaurar cópias de segurança e mudar a pasta de dados",
@@ -78,6 +80,7 @@ public static class AccessText
         AccessRight.RemoveCustomers => "Apaga os dados pessoais, como pede a LGPD; as vendas permanecem.",
         AccessRight.ViewReports => "Inclui o faturamento do dia e do mês.",
         AccessRight.ExchangeData => "As planilhas exportadas podem conter dados pessoais de clientes.",
+        AccessRight.OperateCashRegister => "Quem fecha o caixa vê quanto deveria haver na gaveta.",
         _ => string.Empty,
     };
 

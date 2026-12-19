@@ -179,19 +179,22 @@ public sealed class SaleRulesTests
         Assert.Equal(("ana", "Cliente desistiu", Now), (sale.CancelledBy, sale.CancellationReason, sale.CancelledAtUtc));
         Assert.Equal("sale.cancel.repeated", SaleOperations.Cancel(sale, "De novo", Now, "ana").Issues[0].Code);
         Assert.Equal("sale.return.cancelled", SaleOperations.Return(sale, [new ReturnLine(1, 1)], "x", Now, "ana").Issues[0].Code);
-        Assert.Equal("sale.receive.cancelled", SaleOperations.SetReceived(sale, 1, 10).Issues[0].Code);
+        Assert.Equal("receipt.cancelled", Receive(sale, 1, 10).Issues[0].Code);
+        Assert.Empty(Receivables.Build(sale, new DateOnly(2026, 12, 14), TimeZoneInfo.Utc));
     }
 
     [Fact]
     public void Recebimento_posterior_atualiza_a_situacao()
     {
         var sale = CreateSale(received: 0);
-        Assert.Empty(SaleOperations.SetReceived(sale, 1, 30).Issues);
-        Assert.Equal(PaymentStatus.PartiallyPaid, sale.PaymentStatus);
-        Assert.Empty(SaleOperations.SetReceived(sale, 1, 100).Issues);
-        Assert.Equal(PaymentStatus.Paid, sale.PaymentStatus);
-        Assert.Equal("sale.receive.range", SaleOperations.SetReceived(sale, 1, 100.01m).Issues[0].Code);
-        Assert.Equal("sale.receive.missing", SaleOperations.SetReceived(sale, 9, 1).Issues[0].Code);
+        Assert.Empty(Receive(sale, 1, 30).Issues);
+        Assert.Equal((PaymentStatus.PartiallyPaid, 70m), (sale.PaymentStatus, sale.Outstanding));
+        Assert.Equal("receipt.range", Receive(sale, 1, 70.01m).Issues[0].Code);
+        Assert.Equal("receipt.missing", Receive(sale, 9, 1).Issues[0].Code);
+        Assert.Empty(Receive(sale, 1, 70).Issues);
+        Assert.Equal((PaymentStatus.Paid, 0m), (sale.PaymentStatus, sale.Outstanding));
+        Assert.Equal([30m, 70m], sale.Payments[0].Receipts.Select(receipt => receipt.Amount));
+        Assert.Equal("receipt.range", Receive(sale, 1, 1).Issues[0].Code);
     }
 
     [Fact]
@@ -199,10 +202,16 @@ public sealed class SaleRulesTests
     {
         var sale = CreateSale(received: 0);
         SaleOperations.Return(sale, [new ReturnLine(1, 2)], "Troca", Now, "ana");
-        Assert.Equal("sale.receive.returned", SaleOperations.SetReceived(sale, 1, 11).Issues[0].Code);
-        Assert.Empty(SaleOperations.SetReceived(sale, 1, 10).Issues);
+        Assert.Equal("receipt.range", Receive(sale, 1, 11).Issues[0].Code);
+        Assert.Empty(Receive(sale, 1, 10).Issues);
         Assert.Equal(PaymentStatus.Paid, sale.PaymentStatus);
     }
+
+    private static SaleChange Receive(Sale sale, int paymentId, decimal amount) => Receivables.Receive(
+        [sale],
+        [new ReceiptLine(sale.Id, paymentId, amount)],
+        new ReceiptDetails(Guid.NewGuid(), new DateOnly(2026, 12, 14), PaymentMethod.Cash, string.Empty, Now, new DateOnly(2026, 12, 14), "ana"),
+        TimeZoneInfo.Utc);
 
     [Fact]
     public void Parcela_e_informativa()

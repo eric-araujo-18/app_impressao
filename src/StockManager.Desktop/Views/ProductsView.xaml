@@ -70,17 +70,17 @@
                                 <FrameworkElement x:Name="CostVisibility" Visibility="{Binding Form.ShowsCosts, Converter={StaticResource Visible}}" />
                                 <controls:ListTable ItemsSource="{Binding Items}" OpenCommand="{Binding EditCommand}" RemoveCommand="{Binding DeleteCommand}" AutomationProperties.Name="Produtos">
                                     <DataGrid.Columns>
-                                        <DataGridTextColumn Header="Código de barras" Binding="{Binding Barcode}" Width="128" ElementStyle="{StaticResource Cell.Text}" />
-                                        <DataGridTextColumn Header="Produto" Binding="{Binding Name}" Width="2*" MinWidth="170" ElementStyle="{StaticResource Cell.Text}" />
-                                        <DataGridTextColumn Header="Marca" Binding="{Binding Brand}" Width="*" MinWidth="80" ElementStyle="{StaticResource Cell.Text}" />
-                                        <DataGridTextColumn Header="Fornecedor" Binding="{Binding Supplier}" Width="*" MinWidth="90" ElementStyle="{StaticResource Cell.Text}" />
-                                        <DataGridTextColumn Header="Categoria" Binding="{Binding Category}" Width="*" MinWidth="100" ElementStyle="{StaticResource Cell.Text}"
+                                        <DataGridTextColumn Header="Código de barras" Binding="{Binding Barcode}" Width="116" ElementStyle="{StaticResource Cell.Text}" />
+                                        <DataGridTextColumn Header="Produto" Binding="{Binding Name}" Width="2*" MinWidth="150" ElementStyle="{StaticResource Cell.Text}" />
+                                        <DataGridTextColumn Header="Marca" Binding="{Binding Brand}" Width="*" MinWidth="70" ElementStyle="{StaticResource Cell.Text}" />
+                                        <DataGridTextColumn Header="Fornecedor" Binding="{Binding Supplier}" Width="*" MinWidth="80" ElementStyle="{StaticResource Cell.Text}" />
+                                        <DataGridTextColumn Header="Categoria" Binding="{Binding Category}" Width="*" MinWidth="90" ElementStyle="{StaticResource Cell.Text}"
                                                             Visibility="{Binding Visibility, Source={x:Reference CategoryFilter}}" />
-                                        <DataGridTextColumn Header="Estoque" Binding="{Binding Stock}" Width="78" ElementStyle="{StaticResource Cell.Number}" HeaderStyle="{StaticResource Header.Number}" />
-                                        <DataGridTextColumn Header="Un." Binding="{Binding Unit}" Width="50" ElementStyle="{StaticResource Cell.Text}" />
+                                        <DataGridTextColumn Header="Estoque" Binding="{Binding Stock}" Width="72" ElementStyle="{StaticResource Cell.Number}" HeaderStyle="{StaticResource Header.Number}" />
+                                        <DataGridTextColumn Header="Un." Binding="{Binding Unit}" Width="46" ElementStyle="{StaticResource Cell.Text}" />
                                         <DataGridTextColumn Header="Compra" Binding="{Binding Cost}" Width="92" ElementStyle="{StaticResource Cell.Number}" HeaderStyle="{StaticResource Header.Number}"
                                                             Visibility="{Binding Visibility, Source={x:Reference CostVisibility}}" />
-                                        <DataGridTemplateColumn Header="Varejo" Width="124" HeaderStyle="{StaticResource Header.Number}" ClipboardContentBinding="{Binding Price}">
+                                        <DataGridTemplateColumn Header="Varejo" Width="104" HeaderStyle="{StaticResource Header.Number}" ClipboardContentBinding="{Binding Price}">
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate DataType="{x:Type vm:ProductRow}">
                                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
@@ -92,7 +92,7 @@
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
                                         <DataGridTextColumn Header="Atacado" Binding="{Binding Wholesale}" Width="92" ElementStyle="{StaticResource Cell.Number}" HeaderStyle="{StaticResource Header.Number}" />
-                                        <DataGridTemplateColumn Header="Situação" Width="132" ClipboardContentBinding="{Binding Status}">
+                                        <DataGridTemplateColumn Header="Situação" Width="110" ClipboardContentBinding="{Binding Status}">
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate DataType="{x:Type vm:ProductRow}">
                                                     <controls:StatusBadge Text="{Binding Status}" Tone="{Binding Tone}" />

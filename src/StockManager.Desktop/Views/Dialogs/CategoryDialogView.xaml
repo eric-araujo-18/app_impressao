@@ -7,19 +7,26 @@
              xmlns:entities="clr-namespace:LabelStudio.Domain.Entities;assembly=LabelStudio.Domain"
              xmlns:vm="clr-namespace:StockManager.Desktop.ViewModels.Dialogs"
              mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:CategoryDialogViewModel}">
-    <StackPanel Margin="24,0,24,20">
-        <ui:Field Label="Nome">
-            <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="{x:Static entities:Category.NameMaxLength}" ui:Ui.FocusOnLoad="True" />
-        </ui:Field>
-        <ui:Field Label="Categoria principal" Margin="0,14,0,0">
-            <ComboBox ItemsSource="{Binding Parents, Mode=OneTime}" SelectedItem="{Binding Parent}" IsEnabled="{Binding HasChildren, Converter={StaticResource Not}, Mode=OneWay}" />
-        </ui:Field>
-        <TextBlock Style="{StaticResource Text.Caption}" Text="Esta categoria tem subcategorias e, por isso, continua sendo principal." Margin="0,4,0,0" Visibility="{Binding HasChildren, Converter={StaticResource Visible}}" />
-        <CheckBox Content="Oferecer esta categoria no cadastro de produtos" IsChecked="{Binding IsCategoryActive}" Margin="0,14,0,0" />
-        <ItemsControl ItemsSource="{Binding Issues}" ItemTemplate="{StaticResource IssueTemplate}" Focusable="False" Margin="0,14,0,0" AutomationProperties.Name="Problemas encontrados" AutomationProperties.LiveSetting="Assertive" />
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
-            <Button Content="Cancelar" Command="{Binding CancelCommand}" MinWidth="96" />
-            <Button Style="{StaticResource Button.Primary}" Content="Salvar" Command="{Binding SaveCommand}" MinWidth="96" Margin="8,0,0,0" />
+    <!-- Os botões ficam sempre à vista; só o conteúdo rola quando a janela é baixa. -->
+    <DockPanel Margin="24,0,0,20">
+        <StackPanel DockPanel.Dock="Bottom" Margin="0,0,24,0">
+            <ItemsControl ItemsSource="{Binding Issues}" ItemTemplate="{StaticResource IssueTemplate}" Focusable="False" Margin="0,14,0,0" AutomationProperties.Name="Problemas encontrados" AutomationProperties.LiveSetting="Assertive" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
+                <Button Content="Cancelar" Command="{Binding CancelCommand}" MinWidth="96" />
+                <Button Style="{StaticResource Button.Primary}" Content="Salvar" Command="{Binding SaveCommand}" MinWidth="96" Margin="8,0,0,0" />
+            </StackPanel>
         </StackPanel>
-    </StackPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel Margin="0,0,24,4">
+                <ui:Field Label="Nome">
+                    <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="{x:Static entities:Category.NameMaxLength}" ui:Ui.FocusOnLoad="True" />
+                </ui:Field>
+                <ui:Field Label="Categoria principal" Margin="0,14,0,0">
+                    <ComboBox ItemsSource="{Binding Parents, Mode=OneTime}" SelectedItem="{Binding Parent}" IsEnabled="{Binding HasChildren, Converter={StaticResource Not}, Mode=OneWay}" />
+                </ui:Field>
+                <TextBlock Style="{StaticResource Text.Caption}" Text="Esta categoria tem subcategorias e, por isso, continua sendo principal." Margin="0,4,0,0" Visibility="{Binding HasChildren, Converter={StaticResource Visible}}" />
+                <CheckBox Content="Oferecer esta categoria no cadastro de produtos" IsChecked="{Binding IsCategoryActive}" Margin="0,14,0,0" />
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
 </UserControl>

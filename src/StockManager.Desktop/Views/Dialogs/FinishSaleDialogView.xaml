@@ -50,7 +50,9 @@
             </StackPanel>
         </StackPanel>
 
-        <Grid>
+        <!-- Os botões ficam sempre à vista; só o conteúdo rola quando a janela é baixa. -->
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Margin="0,0,-24,0">
+        <Grid Margin="0,0,24,4">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition />
                 <ColumnDefinition Width="28" />
@@ -60,7 +62,23 @@
             <!-- Total e desconto -->
             <StackPanel>
                 <TextBlock Style="{StaticResource Text.Caption}" Text="Cliente" />
-                <TextBlock Style="{StaticResource Text.Body}" FontWeight="SemiBold" Text="{Binding CustomerText, Mode=OneTime}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                <DockPanel Margin="0,2,0,0">
+                    <Button DockPanel.Dock="Right" Command="{Binding ChooseCustomerCommand}" Margin="8,0,0,0" VerticalAlignment="Center"
+                            ToolTip="Escolher ou cadastrar o cliente desta venda">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource Button.Link}">
+                                <Setter Property="Content" Value="Escolher cliente" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasCustomer}" Value="True">
+                                        <Setter Property="Content" Value="Trocar" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <TextBlock Style="{StaticResource Text.Body}" FontWeight="SemiBold" Text="{Binding CustomerText}" TextTrimming="CharacterEllipsis" ToolTip="{Binding CustomerText}" VerticalAlignment="Center" />
+                </DockPanel>
+                <ui:Notice Tone="Warning" Text="{Binding CustomerWarning}" Margin="0,8,0,0" />
 
                 <Grid Margin="0,14,0,0">
                     <Grid.ColumnDefinitions>
@@ -132,10 +150,19 @@
                         <ui:DecimalBox Value="{Binding Received}" IsMoney="True" AutomationProperties.Name="Valor entregue pelo cliente" />
                     </ui:Field>
                     <ui:Field Label="Parcelas" Margin="0,6,0,0" Visibility="{Binding IsCredit, Converter={StaticResource Visible}}">
-                        <ComboBox ItemsSource="{Binding Source={x:Static vm:PaymentLineViewModel.InstallmentChoices}, Mode=OneTime}" SelectedItem="{Binding Installments}" />
+                        <ComboBox ItemsSource="{Binding Source={x:Static vm:PaymentLineViewModel.InstallmentChoices}, Mode=OneTime}" SelectedItem="{Binding Installments}" AutomationProperties.Name="Parcelas no cartão" />
                     </ui:Field>
-                    <ui:Field Label="Vencimento" Margin="0,6,0,0" Visibility="{Binding IsBankSlip, Converter={StaticResource Visible}}">
-                        <ui:DateBox Date="{Binding DueDate}" />
+                    <controls:FormRow Margin="0,6,0,0" Visibility="{Binding HasDueDate, Converter={StaticResource Visible}}">
+                        <ui:Field Label="Parcelas do carnê" Visibility="{Binding IsCarne, Converter={StaticResource Visible}}">
+                            <ComboBox ItemsSource="{Binding Source={x:Static vm:PaymentLineViewModel.CarneChoices}, Mode=OneTime}" SelectedItem="{Binding CarneInstallments}" AutomationProperties.Name="Parcelas do carnê" />
+                        </ui:Field>
+                        <ui:Field Label="{Binding DueDateLabel}">
+                            <ui:DateBox Date="{Binding DueDate}" AutomationProperties.Name="{Binding DueDateLabel}" />
+                        </ui:Field>
+                    </controls:FormRow>
+                    <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding Schedule}" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="{Binding Schedule, Converter={StaticResource Visible}}" />
+                    <ui:Field Label="Já recebido" Hint="Deixe zero se o cheque será depositado depois." Margin="0,6,0,0" Visibility="{Binding IsCheque, Converter={StaticResource Visible}}">
+                        <ui:DecimalBox Value="{Binding Received}" IsMoney="True" AutomationProperties.Name="Já recebido" />
                     </ui:Field>
                     <ui:Field Label="{Binding ReferenceLabel}" Hint="Opcional." Margin="0,6,0,0" Visibility="{Binding HasReference, Converter={StaticResource Visible}}">
                         <TextBox Text="{Binding Reference, UpdateSourceTrigger=PropertyChanged}" MaxLength="{x:Static entities:SalePayment.ReferenceMaxLength}" />
@@ -158,16 +185,20 @@
                                         <ui:Field Label="Valor">
                                             <ui:DecimalBox Value="{Binding Amount}" IsMoney="True" />
                                         </ui:Field>
-                                        <ui:Field Label="{Binding ReceivedLabel}">
+                                        <ui:Field Label="{Binding ReceivedLabel}" Visibility="{Binding ShowsReceived, Converter={StaticResource Visible}}">
                                             <ui:DecimalBox Value="{Binding Received}" IsMoney="True" />
+                                        </ui:Field>
+                                        <ui:Field Label="Parcelas do carnê" Visibility="{Binding IsCarne, Converter={StaticResource Visible}}">
+                                            <ComboBox ItemsSource="{Binding Source={x:Static vm:PaymentLineViewModel.CarneChoices}, Mode=OneTime}" SelectedItem="{Binding CarneInstallments}" AutomationProperties.Name="Parcelas do carnê" />
                                         </ui:Field>
                                     </controls:FormRow>
                                     <ui:Field Label="Parcelas" Margin="0,8,0,0" Visibility="{Binding IsCredit, Converter={StaticResource Visible}}">
-                                        <ComboBox ItemsSource="{Binding Source={x:Static vm:PaymentLineViewModel.InstallmentChoices}, Mode=OneTime}" SelectedItem="{Binding Installments}" />
+                                        <ComboBox ItemsSource="{Binding Source={x:Static vm:PaymentLineViewModel.InstallmentChoices}, Mode=OneTime}" SelectedItem="{Binding Installments}" AutomationProperties.Name="Parcelas no cartão" />
                                     </ui:Field>
-                                    <ui:Field Label="Vencimento" Margin="0,8,0,0" Visibility="{Binding IsBankSlip, Converter={StaticResource Visible}}">
-                                        <ui:DateBox Date="{Binding DueDate}" />
+                                    <ui:Field Label="{Binding DueDateLabel}" Margin="0,8,0,0" Visibility="{Binding HasDueDate, Converter={StaticResource Visible}}">
+                                        <ui:DateBox Date="{Binding DueDate}" AutomationProperties.Name="{Binding DueDateLabel}" />
                                     </ui:Field>
+                                    <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding Schedule}" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="{Binding Schedule, Converter={StaticResource Visible}}" />
                                     <ui:Field Label="{Binding ReferenceLabel}" Hint="Opcional." Margin="0,8,0,0" Visibility="{Binding HasReference, Converter={StaticResource Visible}}">
                                         <TextBox Text="{Binding Reference, UpdateSourceTrigger=PropertyChanged}" MaxLength="{x:Static entities:SalePayment.ReferenceMaxLength}" />
                                     </ui:Field>
@@ -192,5 +223,6 @@
                 <ui:Notice Tone="Warning" Text="{Binding PendingText}" Margin="0,10,0,0" />
             </StackPanel>
         </Grid>
+        </ScrollViewer>
     </DockPanel>
 </UserControl>

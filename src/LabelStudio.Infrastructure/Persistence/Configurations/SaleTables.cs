@@ -69,6 +69,28 @@ internal sealed class SalePaymentTable : IEntityTypeConfiguration<SalePayment>
         builder.Property(payment => payment.Notes).HasMaxLength(SalePayment.NotesMaxLength);
         builder.Property(payment => payment.Amount).HasCents();
         builder.Property(payment => payment.ReceivedAmount).HasCents();
+        builder.HasIndex(payment => payment.DueDate);
+        builder.HasMany(payment => payment.Receipts)
+            .WithOne()
+            .HasForeignKey(receipt => receipt.SalePaymentId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+/// <remarks>Um gatilho, criado na migração, recusa apagar recebimentos: um engano é estornado, nunca apagado.</remarks>
+internal sealed class PaymentReceiptTable : IEntityTypeConfiguration<PaymentReceipt>
+{
+    public void Configure(EntityTypeBuilder<PaymentReceipt> builder)
+    {
+        builder.ToTable("PaymentReceipts");
+        builder.HasIndex(receipt => receipt.BatchId);
+        builder.HasIndex(receipt => receipt.RegisteredAtUtc);
+        builder.Property(receipt => receipt.Amount).HasCents();
+        builder.Property(receipt => receipt.Notes).HasMaxLength(PaymentReceipt.NotesMaxLength);
+        builder.Property(receipt => receipt.RegisteredBy).HasMaxLength(Sale.PersonMaxLength);
+        builder.Property(receipt => receipt.ReversedBy).HasMaxLength(Sale.PersonMaxLength);
+        builder.Property(receipt => receipt.ReversalReason).HasMaxLength(Sale.ReasonMaxLength);
+        builder.HasOne<Sale>().WithMany().HasForeignKey(receipt => receipt.SaleId).OnDelete(DeleteBehavior.Restrict);
     }
 }
 
