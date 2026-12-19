@@ -55,6 +55,11 @@ Quando o formato do banco muda, o primeiro aplicativo aberto guarda antes uma c�
 
 **Da 1.0.0 para a 1.1.0.** O instalador da 1.1.0 substitui o LabelStudio 1.0.0 e acrescenta o StockManager. Na primeira abertura, cada produto já cadastrado passa ao cadastro novo como um produto de uma variação, com o mesmo nome, código, preço, tamanho, cor e código de barras, e continua aparecendo no LabelStudio. O saldo começa em zero, porque a 1.0.0 não controlava estoque: lance as quantidades no StockManager, com **Entrada** ou **Ajustar saldo**. Modelos, histórico de impressão, impressoras e configurações não mudam. Depois disso, o LabelStudio 1.0.0 não abre mais esses dados: use a 1.1.0 nos dois aplicativos.
 
+**Da 1.1.0 para a 1.2.0.** Instale o MSI por cima. Na primeira abertura, o banco ganha as tabelas do caixa e dos recebimentos, depois
+de guardar a cópia "antes da atualização". As vendas, os produtos e o estoque não mudam. As formas Carnê, Cheque e Fiado passam a
+aparecer na venda, e os funcionários que já vendiam passam a poder abrir e fechar o caixa; as duas coisas podem ser desfeitas em
+**Ajustes**. O caixa começa fechado: abra-o em **Caixa** com o troco que estiver na gaveta.
+
 ## Onde ficam os dados
 
 Em `%LOCALAPPDATA%\LabelStudio`, para os dois aplicativos. No LabelStudio, em **Configurações › Seus dados**, você pode:

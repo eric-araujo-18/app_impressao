@@ -125,7 +125,7 @@ dotnet tool restore
 dotnet ef migrations add NomeDaMudanca --project src/LabelStudio.Infrastructure --output-dir Persistence/Migrations
 ```
 
-O teste `Migracoes_cobrem_todo_o_modelo` falha quando o modelo muda e a migration é esquecida. Há três migrations: `Inicial`, da versão 1.0.0; `StockManager`, da 1.1.0, que converte cada produto antigo em um produto de uma variação, com os mesmos identificadores; e `Atacado`, que acrescenta o preço de atacado e a quantidade a partir da qual ele vale, a marca de atacado nos itens vendidos, o número da nota fiscal nas movimentações e as opções de preço dos pedidos de etiqueta. `UpgradeTests` abre um banco gravado como a 1.0.0 o deixaria e confere que os produtos antigos chegam sem atacado. A cada migration nova, inclua um teste como esse.
+O teste `Migracoes_cobrem_todo_o_modelo` falha quando o modelo muda e a migration é esquecida. Há quatro migrations: `Inicial`, da versão 1.0.0; `StockManager`, da 1.1.0, que converte cada produto antigo em um produto de uma variação, com os mesmos identificadores; `Atacado`, que acrescenta o preço de atacado e a quantidade a partir da qual ele vale, a marca de atacado nos itens vendidos, o número da nota fiscal nas movimentações e as opções de preço dos pedidos de etiqueta; e `CaixaECarne`, da 1.2.0, que acrescenta o número da parcela nos pagamentos, os recebimentos de parcelas, os caixas e os lançamentos do caixa, com gatilhos que impedem apagá-los e um índice único sobre uma coluna calculada que deixa um só caixa aberto. `UpgradeTests` abre um banco gravado como a 1.0.0 o deixaria e confere que os produtos antigos chegam sem atacado. A cada migration nova, inclua um teste como esse.
 
 ## Erros e registros
 
