@@ -207,23 +207,24 @@ public sealed class SaleRepository(IDbContextFactory<LabelStudioDbContext> conte
     public async Task<CashActivity> GetCashActivityAsync(DateTime fromUtc, DateTime? toUtc, CancellationToken cancellationToken = default)
     {
         await using var context = await contexts.CreateDbContextAsync(cancellationToken);
+        // O fim entra: o que foi registrado no mesmo instante do fechamento estava na conta do caixa fechado.
         var end = toUtc ?? DateTime.MaxValue;
         var sales = await context.Sales.AsNoTracking()
-            .Where(sale => sale.SoldAtUtc >= fromUtc && sale.SoldAtUtc < end)
+            .Where(sale => sale.SoldAtUtc >= fromUtc && sale.SoldAtUtc <= end)
             .Include(sale => sale.Payments).ThenInclude(payment => payment.Receipts)
             .AsSplitQuery()
             .ToListAsync(cancellationToken);
         var receipts = await context.PaymentReceipts.AsNoTracking()
-            .Where(receipt => receipt.ReversedAtUtc == null && receipt.RegisteredAtUtc >= fromUtc && receipt.RegisteredAtUtc < end)
+            .Where(receipt => receipt.ReversedAtUtc == null && receipt.RegisteredAtUtc >= fromUtc && receipt.RegisteredAtUtc <= end)
             .ToListAsync(cancellationToken);
 
         // Devoluções com dinheiro de volta e cancelamentos de vendas que já tinham recebido algo.
         var returned = await context.Set<SaleReturn>().AsNoTracking()
-            .Where(saleReturn => saleReturn.ReturnedAtUtc >= fromUtc && saleReturn.ReturnedAtUtc < end)
+            .Where(saleReturn => saleReturn.ReturnedAtUtc >= fromUtc && saleReturn.ReturnedAtUtc <= end)
             .Select(saleReturn => saleReturn.RefundAmount)
             .ToListAsync(cancellationToken);
         var cancelled = await context.Sales.AsNoTracking()
-            .Where(sale => sale.CancelledAtUtc >= fromUtc && sale.CancelledAtUtc < end)
+            .Where(sale => sale.CancelledAtUtc >= fromUtc && sale.CancelledAtUtc <= end)
             .Select(sale => new { sale.RefundedTotal, Returned = sale.Returns.Select(saleReturn => saleReturn.RefundAmount).ToList() })
             .ToListAsync(cancellationToken);
         var refunds = returned.Sum() + cancelled.Sum(sale => sale.RefundedTotal - sale.Returned.Sum());

@@ -1,9 +1,12 @@
+using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using LabelStudio.Application.DTOs;
 using LabelStudio.Application.Services;
 using LabelStudio.Domain.Entities;
 using LabelStudio.Domain.Enums;
 using LabelStudio.Domain.Services;
+using StockManager.Desktop.Controls;
 
 namespace StockManager.Desktop.ViewModels.Dialogs;
 
@@ -207,4 +210,81 @@ public sealed partial class CashCloseDialogViewModel : EditorDialogViewModel<Cas
     }
 
     partial void OnLeftInDrawerChanged(decimal? value) => _isLeftTyped |= !_isSetting;
+}
+
+/// <summary>
+/// Caixa já fechado, aberto para consulta: de onde veio e para onde foi o dinheiro da gaveta, o que foi contado, os lançamentos e o
+/// que entrou em cada forma de pagamento. Nada pode ser mudado.
+/// </summary>
+/// <param name="session">Caixa com os lançamentos.</param>
+/// <param name="summary">Resumo refeito com as vendas e os recebimentos do período.</param>
+/// <param name="print">Imprime o resumo.</param>
+public sealed partial class CashSessionDialogViewModel(CashSession session, CashSummary summary, Func<bool> print) : DialogViewModel<bool>
+{
+    public override string Title => $"Caixa {session.NumberText}";
+
+    public override double Width => 720;
+
+    public override ICommand? AcceptCommand => DoneCommand;
+
+    public CashSession Session => session;
+
+    public CashSummary Summary => summary;
+
+    public string OpenedText => $"Aberto em {SaleText.Moment(session.OpenedAtUtc)} por {session.OpenedBy}";
+
+    public string ClosedText => session.ClosedAtUtc is { } closedAt
+        ? $"Fechado em {SaleText.Moment(closedAt)} por {session.ClosedBy}"
+        : "Ainda aberto";
+
+    public string OpeningText => BrazilianFormat.Money(summary.Opening);
+
+    public string CashSalesText => BrazilianFormat.Money(summary.CashSales);
+
+    public string CashReceiptsText => BrazilianFormat.Money(summary.CashReceipts);
+
+    public string AdditionsText => BrazilianFormat.Money(summary.Additions);
+
+    public string WithdrawalsText => BrazilianFormat.Money(summary.Withdrawals);
+
+    public string ExpensesText => BrazilianFormat.Money(summary.Expenses);
+
+    /// <summary>O esperado gravado no fechamento; num caixa aberto, a conta de agora.</summary>
+    public string ExpectedText => BrazilianFormat.Money(session.ExpectedAmount ?? summary.Expected);
+
+    public string CountedText => BrazilianFormat.Money(session.CountedAmount);
+
+    public string LeftText => BrazilianFormat.Money(session.LeftInDrawer);
+
+    public string DifferenceText => new CashSessionRow(session).Difference;
+
+    public BadgeTone DifferenceTone => new CashSessionRow(session).Tone;
+
+    public string SalesText => summary.SalesCount == 1
+        ? $"1 venda, {BrazilianFormat.Money(summary.SalesTotal)}"
+        : $"{summary.SalesCount} vendas, {BrazilianFormat.Money(summary.SalesTotal)}";
+
+    public string ReceivedText => BrazilianFormat.Money(summary.Received);
+
+    public string DeferredText => BrazilianFormat.Money(summary.Deferred);
+
+    public string RefundsText => summary.Refunds > 0 ? BrazilianFormat.Money(summary.Refunds) : string.Empty;
+
+    public IReadOnlyList<CashEventRow> Events { get; } = [.. CashViewModel.EventsOf(session)];
+
+    public IReadOnlyList<CashMethodRow> Methods { get; } = [.. CashViewModel.MethodsOf(summary)];
+
+    public string NotesText => string.Join(
+        " ",
+        new[]
+        {
+            session.OpeningNotes.Length > 0 ? $"Na abertura: {session.OpeningNotes}" : string.Empty,
+            session.ClosingNotes.Length > 0 ? $"No fechamento: {session.ClosingNotes}" : string.Empty,
+        }.Where(text => text.Length > 0));
+
+    [RelayCommand]
+    private void Print() => print();
+
+    [RelayCommand]
+    private void Done() => Close(true);
 }
