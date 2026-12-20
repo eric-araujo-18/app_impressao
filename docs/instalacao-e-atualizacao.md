@@ -65,6 +65,9 @@ pagar, depois de guardar a cópia "antes da atualização", e cada fornecedor j�
 produtos, estoque, parcelas e caixas não mudam. Só o administrador vê **A Pagar** no começo: dê a permissão de contas a pagar e a de
 fornecedores aos funcionários que cuidarem disso, em **Ajustes > Usuários**. Depois disso, a 1.2.0 não abre mais esses dados.
 
+**Da 1.3.0 para a 1.3.1.** Instale o MSI por cima. O banco não muda, e a 1.3.0 continua abrindo os mesmos dados. As exportações
+passam a sair em planilhas do Excel (`.xlsx`) em vez de CSV; os CSV já salvos continuam podendo ser importados.
+
 ## Onde ficam os dados
 
 Em `%LOCALAPPDATA%\LabelStudio`, para os dois aplicativos. No LabelStudio, em **Configurações › Seus dados**, você pode:
