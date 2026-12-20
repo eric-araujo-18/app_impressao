@@ -23,7 +23,7 @@
                 <ui:Field Label="Troco inicial na gaveta" Margin="0,14,0,0">
                     <ui:DecimalBox Value="{Binding Amount}" IsMoney="True" ui:Ui.FocusOnLoad="True" AutomationProperties.Name="Troco inicial na gaveta" />
                 </ui:Field>
-                <ui:Field Label="Origem do dinheiro" Margin="0,12,0,0">
+                <ui:Field Label="Origem do dinheiro" Hint="Opcional." Margin="0,12,0,0">
                     <ComboBox IsEditable="True" ItemsSource="{Binding Source={x:Static vm:CashOpenDialogViewModel.Sources}, Mode=OneTime}" Text="{Binding Source, UpdateSourceTrigger=PropertyChanged}"
                               ui:Ui.Watermark="Escolha ou escreva" AutomationProperties.Name="Origem do dinheiro" />
                 </ui:Field>

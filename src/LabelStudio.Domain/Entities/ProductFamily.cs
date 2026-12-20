@@ -38,7 +38,11 @@ public sealed class ProductFamily
 
     public string Manufacturer { get; set; } = string.Empty;
 
+    /// <summary>Nome do fornecedor, como aparece no cadastro de fornecedores; vazio quando não foi informado.</summary>
     public string Supplier { get; set; } = string.Empty;
+
+    /// <summary>Fornecedor cadastrado com o nome de <see cref="Supplier"/>. É ligado ao gravar, criando o cadastro se for preciso.</summary>
+    public int? SupplierId { get; set; }
 
     public MeasureUnit Unit { get; set; } = MeasureUnit.Unit;
 

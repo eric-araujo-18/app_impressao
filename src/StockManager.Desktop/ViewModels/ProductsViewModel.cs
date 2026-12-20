@@ -2,6 +2,7 @@ using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LabelStudio.Application.DTOs;
+using LabelStudio.Application.Exchange;
 using LabelStudio.Application.Services;
 using LabelStudio.Domain.Entities;
 using LabelStudio.Domain.Enums;
@@ -25,6 +26,7 @@ public sealed partial class ProductsViewModel : ListPageViewModel<ProductRow>
     private readonly CatalogCoordinator _coordinator;
     private readonly MovementsViewModel _movements;
     private readonly TimeProvider _clock;
+    private readonly SheetExporter _sheets;
 
     public ProductsViewModel(
         ICatalogService catalog,
@@ -33,10 +35,12 @@ public sealed partial class ProductsViewModel : ListPageViewModel<ProductRow>
         ISettingsService settings,
         CatalogCoordinator coordinator,
         MovementsViewModel movements,
+        SheetExporter sheets,
         PageServices services,
         TimeProvider clock)
         : base(services, new ListNoun("produto", "produtos"))
     {
+        _sheets = sheets;
         _catalog = catalog;
         _categories = categories;
         _settings = settings;
@@ -198,6 +202,10 @@ public sealed partial class ProductsViewModel : ListPageViewModel<ProductRow>
         Brand = AllBrands;
         Supplier = AllSuppliers;
     }
+
+    /// <summary>Grava os produtos da lista em planilha, uma linha por variação, com a pesquisa e os filtros da tela.</summary>
+    [RelayCommand]
+    private async Task ExportAsync() => await _sheets.ExportAsync(new ExportRequest(ExportKind.Products) { Catalog = CreateFilter() });
 
     private CatalogFilter CreateFilter() => new()
     {

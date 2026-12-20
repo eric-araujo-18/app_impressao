@@ -53,6 +53,8 @@ public static class DependencyInjection
         services.AddSingleton<ICustomerRepository, CustomerRepository>();
         services.AddSingleton<ISaleRepository, SaleRepository>();
         services.AddSingleton<ICashRepository, CashRepository>();
+        services.AddSingleton<ISupplierRepository, SupplierRepository>();
+        services.AddSingleton<IPayableRepository, PayableRepository>();
         services.AddSingleton<IPictureRepository, PictureRepository>();
         services.AddSingleton<IImportRepository, ImportRepository>();
         services.AddSingleton<IBackupRepository, BackupRepository>();

@@ -22,6 +22,8 @@
                 <DockPanel Visibility="{Binding IsEmpty, Converter={StaticResource Visible}, ConverterParameter=not}">
                     <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" Padding="12,10">
                         <DockPanel>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Button.Ghost}" Content="Exportar" ui:Ui.Glyph="&#xE896;" Command="{Binding ExportCommand}" VerticalAlignment="Top" Margin="8,0,0,0"
+                                    ToolTip="Grava as movimentações em planilha, com a pesquisa, o período e o tipo escolhidos" />
                             <TextBlock DockPanel.Dock="Right" Style="{StaticResource Text.Muted}" Text="{Binding CountText}" VerticalAlignment="Top" Margin="8,8,6,0" />
                             <WrapPanel Margin="0,0,0,-6">
                                 <controls:PeriodPicker DataContext="{Binding Period}" Margin="0,0,8,6" />

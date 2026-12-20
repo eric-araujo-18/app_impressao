@@ -8,9 +8,6 @@ namespace LabelStudio.Domain.Validators;
 /// <summary>Regras do cadastro de clientes. Só o nome é obrigatório; o que for informado precisa estar certo.</summary>
 public static class CustomerValidator
 {
-    private const int MinPhoneDigits = 10;
-    private const int MaxPhoneDigits = 13;
-
     public static IReadOnlyList<string> States { get; } =
     [
         "AC", "AL", "AM", "AP", "BA", "CE", "DF", "ES", "GO", "MA", "MG", "MS", "MT", "PA",
@@ -37,13 +34,9 @@ public static class CustomerValidator
         FieldRules.MaxLength(issues, "customer.city.length", "A cidade", customer.City, Customer.ShortTextMaxLength);
         FieldRules.MaxLength(issues, "customer.notes.length", "As observações", customer.Notes, Customer.NotesMaxLength);
         CheckDocument(issues, customer);
-        CheckPhone(issues, "customer.phone.length", "O telefone", customer.Phone);
-        CheckPhone(issues, "customer.whatsapp.length", "O WhatsApp", customer.WhatsApp);
-        if (customer.Email.Length > 0 && !IsEmail(customer.Email))
-        {
-            issues.Add(ValidationIssue.Error("customer.email.format", "Confira o e-mail: o formato é nome@empresa.com.br."));
-        }
-
+        FieldRules.Phone(issues, "customer.phone.length", "O telefone", customer.Phone);
+        FieldRules.Phone(issues, "customer.whatsapp.length", "O WhatsApp", customer.WhatsApp);
+        FieldRules.Email(issues, "customer.email.format", customer.Email);
         if (customer.PostalCode.Length is not (0 or 8))
         {
             issues.Add(ValidationIssue.Error("customer.postal.length", "O CEP tem 8 números."));
@@ -77,23 +70,5 @@ public static class CustomerValidator
         {
             issues.Add(ValidationIssue.Error("customer.document.cnpj", "Este CNPJ não é válido. Confira os caracteres."));
         }
-    }
-
-    private static void CheckPhone(List<ValidationIssue> issues, string code, string field, string digits)
-    {
-        if (digits.Length > 0 && digits.Length is < MinPhoneDigits or > MaxPhoneDigits)
-        {
-            issues.Add(ValidationIssue.Error(code, $"{field} precisa do DDD e do número, como (11) 91234-5678."));
-        }
-    }
-
-    private static bool IsEmail(string email)
-    {
-        var at = email.IndexOf('@', StringComparison.Ordinal);
-        return at > 0
-            && at == email.LastIndexOf('@')
-            && !email.Contains(' ', StringComparison.Ordinal)
-            && email.IndexOf('.', at) > at + 1
-            && email[^1] != '.';
     }
 }

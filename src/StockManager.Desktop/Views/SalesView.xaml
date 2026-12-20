@@ -62,6 +62,8 @@
                             <Button Style="{StaticResource Button.Ghost}" Content="Comprovante" ui:Ui.Glyph="&#xE749;" Command="{Binding PrintReceiptCommand}" ToolTip="Imprime o comprovante da venda" />
                             <Button Style="{StaticResource Button.Ghost}" Content="Registrar devolução" ui:Ui.Glyph="&#xE7A7;" Command="{Binding ReturnItemsCommand}" />
                             <Button Style="{StaticResource Button.Ghost}" Content="Cancelar venda" ui:Ui.Glyph="&#xE711;" Command="{Binding CancelSaleCommand}" />
+                            <Button Style="{StaticResource Button.Ghost}" Content="Exportar vendas" ui:Ui.Glyph="&#xE896;" Command="{Binding ExportCommand}" ToolTip="Grava as vendas da lista em planilha, uma linha por venda, com os filtros escolhidos" />
+                            <Button Style="{StaticResource Button.Ghost}" Content="Exportar itens" ui:Ui.Glyph="&#xE896;" Command="{Binding ExportItemsCommand}" ToolTip="Grava em planilha os produtos vendidos nas vendas da lista, uma linha por item" />
                         </DockPanel>
                     </Border>
                     <controls:PagerBar DockPanel.Dock="Bottom" DataContext="{Binding Pager}" />

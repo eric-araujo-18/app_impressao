@@ -11,6 +11,7 @@ public sealed class CatalogCoordinator(
     ICatalogService catalog,
     ICategoryService categories,
     IStockService stock,
+    ISupplierService suppliers,
     LabelsViewModel labels,
     ISettingsService settings,
     PageServices services,
@@ -67,7 +68,14 @@ public sealed class CatalogCoordinator(
         };
         await services.Guard.RunAsync(right, text, async () =>
         {
-            var dialog = new StockEntryDialogViewModel(action, variations, selected: null, stock, services.Dialogs);
+            var dialog = new StockEntryDialogViewModel(
+                action,
+                variations,
+                selected: null,
+                stock,
+                services.Dialogs,
+                action == StockAction.Entry ? await suppliers.GetActiveAsync() : null,
+                services.Access.Has(AccessRight.ViewCosts));
             if (await services.Dialogs.ShowAsync(dialog) is not null)
             {
                 services.Notifications.ShowSuccess($"Estoque de {dialog.Product!.FullName} atualizado.");

@@ -1,6 +1,7 @@
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.Input;
 using LabelStudio.Application.DTOs;
+using LabelStudio.Application.Exchange;
 using LabelStudio.Application.Services;
 using LabelStudio.Domain.Entities;
 using LabelStudio.Domain.Enums;
@@ -34,12 +35,14 @@ public sealed partial class CustomersViewModel : ListPageViewModel<CustomerRow>
 {
     private readonly ICustomerService _customers;
     private readonly SalesCoordinator _coordinator;
+    private readonly SheetExporter _sheets;
 
-    public CustomersViewModel(ICustomerService customers, SalesCoordinator coordinator, PageServices services)
+    public CustomersViewModel(ICustomerService customers, SalesCoordinator coordinator, SheetExporter sheets, PageServices services)
         : base(services, new ListNoun("cliente", "clientes"))
     {
         _customers = customers;
         _coordinator = coordinator;
+        _sheets = sheets;
     }
 
     protected override IReadOnlyList<IRelayCommand> SelectionCommands => [OpenCommand, EditCommand, SellCommand, DeleteCommand];
@@ -80,4 +83,8 @@ public sealed partial class CustomersViewModel : ListPageViewModel<CustomerRow>
 
     [RelayCommand(CanExecute = nameof(HasOneSelected))]
     private Task DeleteAsync() => _coordinator.DeleteCustomerAsync(Selected!.Customer);
+
+    /// <summary>Grava os clientes da lista em planilha, com as colunas da importação.</summary>
+    [RelayCommand]
+    private async Task ExportAsync() => await _sheets.ExportAsync(new ExportRequest(ExportKind.Customers) { CustomerText = SearchText });
 }

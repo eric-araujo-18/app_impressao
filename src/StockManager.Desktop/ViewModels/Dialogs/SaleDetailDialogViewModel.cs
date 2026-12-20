@@ -82,7 +82,7 @@ public sealed record ReturnRow(SaleReturn Return, Sale Sale)
         ? $"Devolvido ao cliente: {BrazilianFormat.Money(Return.RefundAmount)}"
         : "Abatido do que faltava receber";
 
-    public string Reason => $"Motivo: {Return.Reason}";
+    public string Reason => Return.Reason.Length > 0 ? $"Motivo: {Return.Reason}" : string.Empty;
 
     /// <summary>Texto que os leitores de tela anunciam quando o item aparece em uma lista.</summary>
     public override string ToString() => $"{Heading}, {Amount}";

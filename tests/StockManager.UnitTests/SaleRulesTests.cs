@@ -162,8 +162,16 @@ public sealed class SaleRulesTests
         Assert.Equal("sale.return.fraction", SaleOperations.Return(sale, [new ReturnLine(1, 0.5m)], "x", Now, "ana").Issues[0].Code);
         Assert.Equal("sale.return.missing", SaleOperations.Return(sale, [new ReturnLine(9, 1)], "x", Now, "ana").Issues[0].Code);
         Assert.Equal("sale.return.empty", SaleOperations.Return(sale, [new ReturnLine(1, 0)], "x", Now, "ana").Issues[0].Code);
-        Assert.Equal("sale.return.reason", SaleOperations.Return(sale, [new ReturnLine(1, 1)], " ", Now, "ana").Issues[0].Code);
         Assert.Equal((SaleStatus.Completed, 0m), (sale.Status, sale.ReturnedTotal));
+    }
+
+    [Fact]
+    public void Devolucao_sem_motivo_e_aceita()
+    {
+        var sale = CreateSale();
+        var change = SaleOperations.Return(sale, [new ReturnLine(1, 1)], " ", Now, "ana");
+        Assert.Empty(change.Issues);
+        Assert.Equal(string.Empty, Assert.Single(sale.Returns).Reason);
     }
 
     [Fact]

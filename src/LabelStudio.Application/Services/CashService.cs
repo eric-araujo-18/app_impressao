@@ -19,7 +19,8 @@ public interface ICashService
     /// <summary>Resumo de um caixa, aberto ou fechado.</summary>
     Task<CashSummary> SummarizeAsync(CashSession session, CancellationToken cancellationToken = default);
 
-    Task<PagedResult<CashSession>> GetHistoryAsync(PageRequest page, CancellationToken cancellationToken = default);
+    /// <summary>Caixas abertos no período, do mais recente para o mais antigo.</summary>
+    Task<PagedResult<CashSession>> GetHistoryAsync(PageRequest page, DateRange? period = null, CancellationToken cancellationToken = default);
 
     Task<CashSession?> FindAsync(int id, CancellationToken cancellationToken = default);
 
@@ -59,8 +60,8 @@ public sealed class CashService(
         return CashRegister.Summarize(session, activity);
     }
 
-    public Task<PagedResult<CashSession>> GetHistoryAsync(PageRequest page, CancellationToken cancellationToken = default) =>
-        sessions.GetHistoryAsync(page, cancellationToken);
+    public Task<PagedResult<CashSession>> GetHistoryAsync(PageRequest page, DateRange? period = null, CancellationToken cancellationToken = default) =>
+        sessions.GetHistoryAsync(page, period?.GetStartUtc(clock.LocalTimeZone), period?.GetEndUtc(clock.LocalTimeZone), cancellationToken);
 
     public Task<CashSession?> FindAsync(int id, CancellationToken cancellationToken = default) => sessions.FindAsync(id, cancellationToken);
 

@@ -35,6 +35,9 @@ internal sealed class ProductFamilyTable : IEntityTypeConfiguration<ProductFamil
             .WithMany()
             .HasForeignKey(family => family.CategoryId)
             .OnDelete(DeleteBehavior.Restrict);
+        // Sem chave estrangeira de propósito: incluí-la obrigaria o SQLite a recriar a tabela, o que reiniciaria a numeração dos produtos.
+        // Um fornecedor ligado a produtos nunca é apagado, só desativado.
+        builder.HasIndex(family => family.SupplierId);
         builder.HasOne<Picture>()
             .WithMany()
             .HasForeignKey(family => family.PictureId)

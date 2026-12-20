@@ -7,7 +7,7 @@ public static class StoreShortcuts
     [
         new("Em qualquer tela",
         [
-            new("Alt+1 a Alt+9", "Abrir um módulo da barra do alto"),
+            new("Alt+1 a Alt+9 e Alt+0", "Abrir um módulo da barra do alto"),
             new("F5", "Atualizar os dados"),
             new("F1", "Mostrar esta lista"),
             new("Esc", "Fechar a janela aberta"),

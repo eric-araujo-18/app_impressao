@@ -93,7 +93,8 @@ public static class SaleOperations
             movements.Add(CreateMovement(sale, item, StockMovementKind.CustomerReturn, line.Quantity, now, user, justification));
             if (line.IsDamaged)
             {
-                movements.Add(CreateMovement(sale, item, StockMovementKind.Damage, -line.Quantity, now, user, $"Devolvido com avaria: {justification}"));
+                var damage = justification.Length > 0 ? $"Devolvido com avaria: {justification}" : "Devolvido com avaria";
+                movements.Add(CreateMovement(sale, item, StockMovementKind.Damage, -line.Quantity, now, user, damage));
             }
         }
 
@@ -119,11 +120,6 @@ public static class SaleOperations
         if (lines.Count == 0)
         {
             return SaleChange.Refused("sale.return.empty", "Informe a quantidade devolvida de pelo menos um item.");
-        }
-
-        if (reason.Length == 0)
-        {
-            return SaleChange.Refused("sale.return.reason", "Informe o motivo da devolução.");
         }
 
         if (lines.DistinctBy(line => line.SaleItemId).Count() != lines.Count)

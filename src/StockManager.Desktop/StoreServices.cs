@@ -34,6 +34,8 @@ public static class StoreServices
         services.AddSingleton<SalesCoordinator>();
         services.AddSingleton<ReceiptPrinter>();
         services.AddSingleton<FinancePrinter>();
+        services.AddSingleton<FinanceCoordinator>();
+        services.AddSingleton<SheetExporter>();
         services.AddSingleton<IDocumentPrinter, DocumentPrinter>();
 
         // As telas são únicas: voltar a uma delas mantém o que o usuário estava fazendo.
@@ -54,6 +56,8 @@ public static class StoreServices
         services.AddSingleton<LabelsViewModel>();
         services.AddSingleton<ReceivablesViewModel>();
         services.AddSingleton<CashViewModel>();
+        services.AddSingleton<SuppliersViewModel>();
+        services.AddSingleton<PayablesViewModel>();
         return services;
     }
 }

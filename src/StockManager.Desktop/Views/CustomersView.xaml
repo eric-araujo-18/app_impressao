@@ -26,6 +26,7 @@
                             <Button Style="{StaticResource Button.Ghost}" Content="Editar" ui:Ui.Glyph="&#xE70F;" Command="{Binding EditCommand}" />
                             <Button Style="{StaticResource Button.Ghost}" Content="Nova venda" ui:Ui.Glyph="&#xE7BF;" Command="{Binding SellCommand}" ToolTip="Registra uma venda para este cliente" />
                             <Button Style="{StaticResource Button.Ghost}" Content="Excluir" ui:Ui.Glyph="&#xE74D;" Command="{Binding DeleteCommand}" ToolTip="Com vendas no nome do cliente, apaga só os dados pessoais (Delete)" />
+                            <Button Style="{StaticResource Button.Ghost}" Content="Exportar" ui:Ui.Glyph="&#xE896;" Command="{Binding ExportCommand}" ToolTip="Grava os clientes em planilha, com a pesquisa da tela; a planilha pode voltar pela importação" />
                             <TextBlock DockPanel.Dock="Right" Style="{StaticResource Text.Muted}" Text="{Binding CountText}" VerticalAlignment="Center" Margin="0,0,8,0" />
                         </DockPanel>
                     </Border>

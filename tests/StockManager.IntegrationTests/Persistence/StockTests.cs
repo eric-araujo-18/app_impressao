@@ -53,15 +53,21 @@ public sealed class StockTests : StoreTest
     }
 
     [Fact]
-    public async Task Lancamento_sem_efeito_ou_sem_explicacao_e_recusado()
+    public async Task Lancamento_sem_efeito_ou_impossivel_e_recusado()
     {
         var product = await AddProductAsync("Boné", 50, stock: 2);
         Assert.Equal("stock.adjustment.same", (await Stock.AdjustAsync(product.Id, 2, "Contagem", cancellationToken: Token)).Issues[0].Code);
-        Assert.Equal("stock.reason.required", (await RegisterAsync(product, StockMovementKind.Purchase, 1, " ")).Issues[0].Code);
+        Assert.Equal(
+            "stock.cost.negative",
+            (await Stock.RegisterAsync(new StockEntry(product.Id, StockMovementKind.Purchase, 1, string.Empty, UnitCost: -1), Token)).Issues[0].Code);
         Assert.Equal("stock.initial.repeated", (await RegisterAsync(product, StockMovementKind.InitialStock, 1)).Issues[0].Code);
         Assert.Equal("stock.kind", (await RegisterAsync(product, StockMovementKind.Sale, 1)).Issues[0].Code);
         Assert.Equal("stock.missing", (await Stock.RegisterAsync(new StockEntry(999, StockMovementKind.Purchase, 1, "x"), Token)).Issues[0].Code);
         Assert.Single(await GetMovementsAsync(product));
+
+        // O motivo é opcional: o tipo do lançamento já diz o essencial.
+        Assert.True((await RegisterAsync(product, StockMovementKind.Loss, 1, " ")).Succeeded);
+        Assert.Equal(1, await GetStockAsync(product));
     }
 
     [Fact]

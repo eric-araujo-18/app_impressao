@@ -11,6 +11,9 @@ public sealed record DateRange(DateOnly? From = null, DateOnly? To = null)
         return new DateRange(first, first.AddMonths(1).AddDays(-1));
     }
 
+    /// <summary>Verdadeiro quando o dia está dentro do período.</summary>
+    public bool Contains(DateOnly day) => (From is null || day >= From) && (To is null || day <= To);
+
     /// <summary>Primeiro instante do período.</summary>
     public DateTime? GetStartUtc(TimeZoneInfo zone) => From is { } day ? ToUtc(day, zone) : null;
 

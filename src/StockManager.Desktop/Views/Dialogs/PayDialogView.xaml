@@ -1,0 +1,86 @@
+<UserControl x:Class="StockManager.Desktop.Views.Dialogs.PayDialogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:ui="clr-namespace:LabelStudio.Presentation.Controls;assembly=LabelStudio.Presentation"
+             xmlns:entities="clr-namespace:LabelStudio.Domain.Entities;assembly=LabelStudio.Domain"
+             xmlns:controls="clr-namespace:StockManager.Desktop.Controls"
+             xmlns:vm="clr-namespace:StockManager.Desktop.ViewModels.Dialogs"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:PayDialogViewModel}">
+    <!-- Os botões ficam sempre à vista; só o conteúdo rola quando a janela é baixa. -->
+    <DockPanel Margin="24,0,0,20">
+        <StackPanel DockPanel.Dock="Bottom" Margin="0,0,24,0">
+            <ItemsControl ItemsSource="{Binding Issues}" ItemTemplate="{StaticResource IssueTemplate}" Focusable="False" Margin="0,10,0,0" AutomationProperties.Name="Problemas encontrados" AutomationProperties.LiveSetting="Assertive" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
+                <Button Content="Cancelar" Command="{Binding CancelCommand}" MinWidth="96" />
+                <Button Style="{StaticResource Button.Primary}" Content="Pagar" ui:Ui.Glyph="&#xE73E;" Command="{Binding SaveCommand}" MinWidth="110" Margin="8,0,0,0" />
+            </StackPanel>
+        </StackPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel Margin="0,0,24,4">
+                <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="{StaticResource Radius.Medium}">
+                    <StackPanel>
+                        <ItemsControl ItemsSource="{Binding Rows, Mode=OneTime}" Focusable="False" AutomationProperties.Name="Contas a pagar">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:PayableRow}">
+                                    <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" Padding="12,8">
+                                        <DockPanel>
+                                            <StackPanel DockPanel.Dock="Right" HorizontalAlignment="Right" Margin="12,0,0,0">
+                                                <TextBlock Text="{Binding Open, Mode=OneTime}" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                                                <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding Paid, Mode=OneTime, StringFormat='pago {0}'}" HorizontalAlignment="Right"
+                                                           Visibility="{Binding LastPaidOn, Converter={StaticResource Visible}}" />
+                                            </StackPanel>
+                                            <controls:StatusBadge DockPanel.Dock="Right" Text="{Binding Status, Mode=OneTime}" Tone="{Binding Tone, Mode=OneTime}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                            <StackPanel>
+                                                <TextBlock TextTrimming="CharacterEllipsis">
+                                                    <Run Text="{Binding Title, Mode=OneTime}" FontWeight="SemiBold" /><Run Text="{Binding InstallmentSuffix, Mode=OneTime}" />
+                                                </TextBlock>
+                                                <TextBlock Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis">
+                                                    <Run Text="{Binding DueDate, Mode=OneTime, StringFormat='Vence em {0}'}" />
+                                                    <Run Text="{Binding Late, Mode=OneTime}" Foreground="{DynamicResource Brush.DangerText}" />
+                                                    <Run Text="{Binding Detail, Mode=OneTime}" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <DockPanel Margin="12,8">
+                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource Text.Subtitle}" Text="{Binding TotalText, Mode=OneTime}" />
+                            <TextBlock Style="{StaticResource Text.Muted}" Text="{Binding CountText, Mode=OneTime, StringFormat='Em aberto ({0})'}" VerticalAlignment="Center" />
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+
+                <controls:FormRow Margin="0,16,0,0">
+                    <ui:Field Label="Valor pago" controls:FormRow.Weight="1.3">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Tudo" Command="{Binding PayAllCommand}" Margin="6,0,0,0" ToolTip="Paga tudo o que está em aberto" />
+                            <ui:DecimalBox Value="{Binding Amount}" IsMoney="True" ui:Ui.FocusOnLoad="True" AutomationProperties.Name="Valor pago" />
+                        </DockPanel>
+                    </ui:Field>
+                    <ui:Field Label="Dia do pagamento">
+                        <ui:DateBox Date="{Binding PaidOn}" AutomationProperties.Name="Dia do pagamento" />
+                    </ui:Field>
+                    <ui:Field Label="Forma">
+                        <ComboBox ItemsSource="{Binding Source={x:Static vm:PayDialogViewModel.Methods}, Mode=OneTime}" SelectedItem="{Binding Method}" AutomationProperties.Name="Forma de pagamento" />
+                    </ui:Field>
+                </controls:FormRow>
+                <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding AllocationText}" TextWrapping="Wrap" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite"
+                           Visibility="{Binding AllocationText, Converter={StaticResource Visible}}" />
+                <StackPanel Margin="0,12,0,0" Visibility="{Binding IsCash, Converter={StaticResource Visible}}">
+                    <CheckBox Content="O dinheiro saiu da gaveta do caixa" IsChecked="{Binding FromCashRegister}" IsEnabled="{Binding IsCashOpen, Mode=OneTime}"
+                              ToolTip="Lança a saída no caixa aberto como despesa" />
+                    <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding CashNote}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                </StackPanel>
+                <ui:Field Label="Observação" Hint="Opcional." Margin="0,12,0,0">
+                    <TextBox Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" MaxLength="{x:Static entities:PayablePayment.NotesMaxLength}" ui:Ui.Watermark="Por exemplo: comprovante do Pix no e-mail" />
+                </ui:Field>
+                <TextBlock Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,10,0,0"
+                           Text="Um valor menor que o total paga primeiro as contas que vencem antes; o resto fica em aberto." />
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

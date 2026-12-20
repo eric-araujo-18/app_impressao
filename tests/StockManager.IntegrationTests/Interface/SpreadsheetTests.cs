@@ -33,7 +33,9 @@ public sealed class SpreadsheetTests(StoreHost host)
         app.Desk.NextPath = Path.Combine(folder, "modelo");
         page.SaveTemplateCommand.Execute(Products);
         await app.NotificationAsync("Modelo gravado.");
-        Assert.StartsWith("Identificador;Código do produto;Nome;", Encoding.UTF8.GetString(await File.ReadAllBytesAsync(Path.Combine(folder, "modelo.csv"))).TrimStart('﻿'), StringComparison.Ordinal);
+        var template = XlsxReader.Read(await File.ReadAllBytesAsync(Path.Combine(folder, "modelo.xlsx"))).Value!;
+        Assert.Equal(["Identificador", "Código do produto", "Nome"], template.Headers.Take(3));
+        Assert.Equal(("Produtos", 3), (template.Sheet, template.Rows.Count));
 
         // As colunas com nomes conhecidos já vêm associadas; a última não é de nenhum campo.
         var file = Path.Combine(folder, "produtos.csv");
@@ -88,6 +90,40 @@ public sealed class SpreadsheetTests(StoreHost host)
         page.ExportCommand.Execute(ExchangeViewModel.PeriodExports.Single(option => option.Kind == ExportKind.Sales));
         await app.NotificationAsync("Planilha de vendas gravada, sem nenhuma linha");
         Assert.True(File.Exists(Path.Combine(folder, "vendas.csv")));
+    });
+
+    [Fact]
+    public Task Importa_produtos_da_planilha_do_Excel_com_titulo_em_cima() => host.RunAsync(async app =>
+    {
+        await app.CreateAdministratorAsync();
+        await app.GoToAsync(StorePage.Exchange);
+        var page = Assert.IsType<ExchangeViewModel>(app.Shell.CurrentPage);
+
+        // Planilha da loja: um título na primeira linha, o cabeçalho na segunda e o código de barras como texto, com o zero na frente.
+        var sheet = new XlsxSheet("Estoque", ["Controle de estoque da loja", string.Empty, string.Empty, string.Empty], textColumns: [0]);
+        sheet.Add("Código de barras", "Produto", "Valor unit. varejo", "Estoque");
+        sheet.Add("0789000000011", "Boné aba reta", "49,90", "3");
+        sheet.Add("0789000000028", "Meia esportiva", "12,50", "10");
+        var file = Path.Combine(app.Location.DataDirectory, "estoque da loja.xlsx");
+        await File.WriteAllBytesAsync(file, sheet.ToFile("Estoque").Content);
+        app.Desk.NextPath = file;
+        page.ImportCommand.Execute(Products);
+        var dialog = await app.DialogAsync<ImportDialogViewModel>();
+        Assert.Equal("estoque da loja.xlsx · 2 linhas · aba \"Estoque\" · cabeçalho na linha 2", dialog.FileText);
+        Assert.Equal(["Código de barras", "Nome", "Preço de venda", "Estoque"], dialog.Columns.Select(column => column.Field.Name));
+        app.AssertAccessible();
+
+        dialog.PreviewCommand.Execute(null);
+        await app.WaitForAsync(() => dialog.IsPreviewing, "mostrar a prévia");
+        Assert.Equal("2 linhas: 2 novas", dialog.SummaryText);
+        Assert.Equal([3, 4], dialog.Rows.Select(row => row.Line));
+        dialog.ImportCommand.Execute(null);
+        await app.DialogsClosedAsync();
+        await app.NotificationAsync("Importação concluída: 2 linhas incluídas.");
+        var families = (await app.Get<ICatalogService>().SearchAsync(new CatalogFilter(), PageRequest.All)).Items;
+        var cap = Assert.Single(families.Single(family => family.Name == "Boné aba reta").Variations);
+        Assert.Equal(("0789000000011", 3m), (cap.Barcode, cap.Stock));
+        Assert.Equal(12.5m, families.Single(family => family.Name == "Meia esportiva").Price);
     });
 
     [Fact]

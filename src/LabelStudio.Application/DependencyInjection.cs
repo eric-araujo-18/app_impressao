@@ -27,6 +27,8 @@ public static class DependencyInjection
         services.AddSingleton<ISaleService, SaleService>();
         services.AddSingleton<IReceivableService, ReceivableService>();
         services.AddSingleton<ICashService, CashService>();
+        services.AddSingleton<ISupplierService, SupplierService>();
+        services.AddSingleton<IPayableService, PayableService>();
         services.AddSingleton<IStoreSettingsService, StoreSettingsService>();
         services.AddSingleton<IImportService, ImportService>();
         services.AddSingleton<IExportService, ExportService>();

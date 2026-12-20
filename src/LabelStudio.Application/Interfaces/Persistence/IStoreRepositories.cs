@@ -117,7 +117,12 @@ public interface ICashRepository
     Task<CashSession?> FindAsync(int id, CancellationToken cancellationToken = default);
 
     /// <summary>Do mais recente para o mais antigo, com os lançamentos.</summary>
-    Task<PagedResult<CashSession>> GetHistoryAsync(PageRequest page, CancellationToken cancellationToken = default);
+    /// <param name="page">Página.</param>
+    /// <param name="fromUtc">Só os abertos a partir deste momento; nulo não limita.</param>
+    /// <param name="toUtc">Só os abertos antes deste momento; nulo não limita.</param>
+    /// <param name="cancellationToken">Cancelamento.</param>
+    Task<PagedResult<CashSession>> GetHistoryAsync(
+        PageRequest page, DateTime? fromUtc = null, DateTime? toUtc = null, CancellationToken cancellationToken = default);
 
     /// <summary>Abre o caixa e o numera, desde que nenhum esteja aberto.</summary>
     Task<OperationResult<CashSession>> OpenAsync(CashSession session, CancellationToken cancellationToken = default);

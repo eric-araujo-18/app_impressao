@@ -136,8 +136,8 @@ public sealed class UpgradeTests : IDisposable
         var triggers = await context.Database.SqlQueryRaw<string>("SELECT name FROM sqlite_master WHERE type = 'trigger' ORDER BY name").ToListAsync(Token);
         Assert.Equal(
             [
-                "TR_CashEntries_NoDelete", "TR_CashSessions_NoDelete", "TR_PaymentReceipts_NoDelete",
-                "TR_Sales_NoDelete", "TR_StockMovements_NoDelete", "TR_StockMovements_NoUpdate",
+                "TR_CashEntries_NoDelete", "TR_CashSessions_NoDelete", "TR_PayablePayments_NoDelete", "TR_Payables_NoDelete",
+                "TR_PaymentReceipts_NoDelete", "TR_Sales_NoDelete", "TR_StockMovements_NoDelete", "TR_StockMovements_NoUpdate",
             ],
             triggers);
     }

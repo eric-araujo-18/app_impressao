@@ -3,9 +3,18 @@ using Microsoft.Win32;
 namespace LabelStudio.Presentation.Services;
 
 /// <summary>Filtro de arquivos para as janelas de abrir e salvar.</summary>
+/// <param name="Description">Nome do tipo de arquivo.</param>
+/// <param name="Extension">Extensão principal, a que o arquivo gravado recebe.</param>
 public sealed record FileFilter(string Description, string Extension)
 {
-    public override string ToString() => $"{Description} (*{Extension})|*{Extension}";
+    /// <summary>Outras extensões aceitas ao abrir, no mesmo filtro.</summary>
+    public IReadOnlyList<string> OtherExtensions { get; init; } = [];
+
+    public override string ToString()
+    {
+        var patterns = string.Join(';', OtherExtensions.Prepend(Extension).Select(extension => "*" + extension));
+        return $"{Description} ({patterns})|{patterns}";
+    }
 }
 
 /// <summary>Escolha de arquivos e pastas pelo usuário. Todos os métodos devolvem nulo quando ele cancela.</summary>

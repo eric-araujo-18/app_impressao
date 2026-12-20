@@ -46,6 +46,14 @@ public enum ExportKind
     Sales = 6,
     SaleItems = 7,
     Payments = 8,
+    Suppliers = 9,
+    Receivables = 10,
+    Receipts = 11,
+    CashSessions = 12,
+    CashEntries = 13,
+    Payables = 14,
+    PayablePayments = 15,
+    Purchases = 16,
 }
 
 /// <summary>Coluna que a importação entende.</summary>

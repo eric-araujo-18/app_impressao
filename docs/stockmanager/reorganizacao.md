@@ -18,11 +18,11 @@ simples: branco, cinza e um único azul, com ícones de uma cor só.
 | Consultas | Abas: estoque atual, entradas e saídas (com o número da nota fiscal) e relatórios. | 8, concluída |
 | Ajustes | Abas: configurações da loja, usuários e acessos, cópias de segurança e importação de planilhas. A planilha de estoque do sistema atual já é reconhecida pela importação de produtos. | 8, concluída |
 | Clientes | Lista e formulário na mesma tela, com o histórico de compras. | 9 |
-| Fornecedores | Cadastro novo, ligado ao campo Fornecedor dos produtos e às contas a pagar. | 9 |
+| Fornecedores | Cadastro com contato, condições de pagamento e prazo de entrega, ligado ao campo Fornecedor dos produtos, às entradas de mercadoria (com a nota e o custo) e às contas a pagar. Ficha com os produtos, as compras e as contas do período. | 10, concluída |
 | A Receber | Parcelas do carnê no nome do cliente, fiado, boleto e cheque, com vencimento, baixa total ou parcial (por parcela ou por saldo), estorno com motivo, comprovante e impressão do carnê. | 9, concluída |
 | Canc. Venda | Pesquisa da venda ou do item e cancelamento total ou parcial, com o motivo e a autorização. | 9 |
 | Caixa | Abertura com troco, reforço, sangria, despesa, fechamento com a conferência do dinheiro e resumo por forma de pagamento. Opção de só vender com o caixa aberto. | 10, concluída |
-| A Pagar | Compras dos fornecedores em parcelas, com baixa e estorno. | 10 |
+| A Pagar | Notas dos fornecedores e despesas da loja, em parcelas divididas ou repetidas, com pagamento total ou parcial, saída pela gaveta do caixa, estorno com motivo e cancelamento. Filtros por situação, fornecedor, categoria e período do vencimento, do pagamento ou do lançamento. | 10, concluída |
 | Orçamento | Orçamento com validade, desconto, impressão e conversão em venda. | 11 |
 | Gráficos | Vendas por dia e por mês, por forma de pagamento e os produtos mais vendidos. | 11 |
 | Dados do sistema atual | Importação das planilhas exportadas pelo sistema atual: produtos, clientes e contas a receber. | 12 |

@@ -52,7 +52,7 @@
                     </DataGrid>
                 </Border>
                 <Button Content="Devolver tudo" Command="{Binding ReturnAllCommand}" HorizontalAlignment="Left" Margin="0,10,0,0" />
-                <ui:Field Label="Motivo" Margin="0,14,0,0">
+                <ui:Field Label="Motivo" Hint="Opcional." Margin="0,14,0,0">
                     <ComboBox IsEditable="True" ItemsSource="{Binding Source={x:Static vm:ReturnDialogViewModel.Reasons}, Mode=OneTime}" Text="{Binding Reason, UpdateSourceTrigger=PropertyChanged}" ui:Ui.Watermark="Escolha ou escreva" />
                 </ui:Field>
                 <DockPanel Margin="0,14,0,0">

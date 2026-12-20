@@ -88,13 +88,24 @@ public sealed record CsvRow(int Line, IReadOnlyList<string> Cells)
     public string this[int column] => column >= 0 && column < Cells.Count ? Cells[column] : string.Empty;
 }
 
-/// <summary>Planilha lida de um arquivo CSV.</summary>
+/// <summary>Planilha lida de um arquivo CSV ou de uma aba do Excel.</summary>
 /// <param name="Headers">Nomes das colunas, sem repetição.</param>
 /// <param name="Rows">Linhas de dados, sem as vazias.</param>
-/// <param name="EncodingName">Codificação reconhecida.</param>
-/// <param name="Separator">Separador reconhecido.</param>
+/// <param name="EncodingName">Codificação reconhecida; "Excel" nas pastas de trabalho.</param>
+/// <param name="Separator">Separador reconhecido; nulo nas pastas de trabalho.</param>
 public sealed record CsvTable(IReadOnlyList<string> Headers, IReadOnlyList<CsvRow> Rows, string EncodingName, char Separator)
 {
+    /// <summary>Aba do Excel de onde vieram as linhas; nulo no CSV.</summary>
+    public string? Sheet { get; init; }
+
+    /// <summary>Linha do cabeçalho no arquivo: 1 no CSV; no Excel, pode estar abaixo de um título.</summary>
+    public int HeaderLine { get; init; } = 1;
+
+    /// <summary>De onde as linhas vieram, para conferir: "UTF-8 · separador ponto e vírgula" ou "aba "Estoque" · cabeçalho na linha 3".</summary>
+    public string Description => Sheet is null
+        ? $"{EncodingName} · separador {SeparatorName}"
+        : $"aba \"{Sheet}\"" + (HeaderLine > 1 ? $" · cabeçalho na linha {HeaderLine}" : string.Empty);
+
     public string SeparatorName => Separator switch
     {
         ';' => "ponto e vírgula",
@@ -291,7 +302,8 @@ public static class CsvReader
         return value.Length > 1 && value[0] == '\'' && value[1] is '=' or '+' or '-' or '@' ? value[1..] : value;
     }
 
-    private static List<string> NameHeaders(IReadOnlyList<string> cells)
+    /// <summary>Cabeçalhos sem repetição; os vazios viram "Coluna 3".</summary>
+    internal static List<string> NameHeaders(IReadOnlyList<string> cells)
     {
         var headers = new List<string>();
         for (var index = 0; index < cells.Count; index++)

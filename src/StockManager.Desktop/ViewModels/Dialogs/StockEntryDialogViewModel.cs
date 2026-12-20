@@ -26,14 +26,29 @@ public sealed partial class StockEntryDialogViewModel : EditorDialogViewModel<St
     /// <param name="selected">Variação já escolhida; nulo pede a escolha.</param>
     /// <param name="stock">Serviço de estoque.</param>
     /// <param name="dialogs">Diálogos.</param>
+    /// <param name="suppliers">Fornecedores ativos, para as compras.</param>
+    /// <param name="showsCost">Verdadeiro para quem vê custos: a compra pede o custo de cada peça.</param>
     public StockEntryDialogViewModel(
-        StockAction action, IReadOnlyList<Product> products, Product? selected, IStockService stock, DialogService dialogs)
+        StockAction action,
+        IReadOnlyList<Product> products,
+        Product? selected,
+        IStockService stock,
+        DialogService dialogs,
+        IReadOnlyList<Supplier>? suppliers = null,
+        bool showsCost = false)
         : base(dialogs)
     {
         ArgumentNullException.ThrowIfNull(products);
         _action = action;
         _stock = stock;
+        ShowsCost = showsCost;
         Products = products;
+        SupplierChoices =
+        [
+            new(null, "Sem fornecedor"),
+            .. (suppliers ?? []).OrderBy(supplier => supplier.Name, StringComparer.CurrentCultureIgnoreCase).Select(supplier => new Choice<int?>(supplier.Id, supplier.Name)),
+        ];
+        Supplier = SupplierChoices[0];
         Product = selected ?? (products.Count == 1 ? products[0] : null);
         Kinds = action switch
         {
@@ -77,11 +92,34 @@ public sealed partial class StockEntryDialogViewModel : EditorDialogViewModel<St
     public partial Product? Product { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Reasons))]
+    [NotifyPropertyChangedFor(nameof(Reasons), nameof(IsPurchase), nameof(ShowsPurchaseCost))]
     public partial Choice<StockMovementKind> Kind { get; set; }
 
+    /// <summary>Fornecedores para a compra, com "Sem fornecedor" primeiro.</summary>
+    public IReadOnlyList<Choice<int?>> SupplierChoices { get; }
+
+    /// <summary>De quem a mercadoria foi comprada; vem do cadastro do produto e pode ser trocado.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ResultText))]
+    public partial Choice<int?> Supplier { get; set; }
+
+    /// <summary>Custo de cada peça nesta compra, como está na nota; serve para conferir a nota e o custo médio.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PurchaseTotalText))]
+    public partial decimal? UnitCost { get; set; }
+
+    public bool ShowsCost { get; }
+
+    public bool IsPurchase => Kind?.Value == StockMovementKind.Purchase;
+
+    public bool ShowsPurchaseCost => IsPurchase && ShowsCost;
+
+    /// <summary>Total da compra pelo custo informado, para conferir com a nota.</summary>
+    public string PurchaseTotalText => UnitCost is { } cost && Quantity is > 0 and var quantity
+        ? $"Total desta entrada: {BrazilianFormat.Money(Money.Round(cost * quantity))}"
+        : string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ResultText), nameof(PurchaseTotalText))]
     public partial decimal? Quantity { get; set; }
 
     [ObservableProperty]
@@ -147,11 +185,41 @@ public sealed partial class StockEntryDialogViewModel : EditorDialogViewModel<St
             return Operation.Failure<StockEntry>("stock.quantity.zero", "Informe a quantidade.");
         }
 
-        var entry = new StockEntry(product.Id, Kind.Value, quantity, Reason, Notes, IsEntry ? Document : string.Empty);
+        var entry = new StockEntry(
+            product.Id,
+            Kind.Value,
+            quantity,
+            Reason,
+            Notes,
+            IsEntry ? Document : string.Empty,
+            IsPurchase ? Supplier.Value : null,
+            ShowsPurchaseCost ? UnitCost : null);
         var result = IsAdjustment
             ? await _stock.AdjustAsync(product.Id, quantity, Reason, Notes)
             : await _stock.RegisterAsync(entry);
         return result.Succeeded ? Operation.Success(entry) : Operation.Failure<StockEntry>(result.Issues);
+    }
+
+    protected override bool IsPresentation(string? propertyName) =>
+        propertyName is nameof(IsPurchase) or nameof(ShowsPurchaseCost) or nameof(PurchaseTotalText) or nameof(BalanceText) or nameof(ResultText);
+
+    /// <summary>A compra parte do fornecedor e do custo do cadastro do produto escolhido.</summary>
+    partial void OnProductChanged(Product? value)
+    {
+        if (value is null)
+        {
+            return;
+        }
+
+        if (value.Family?.SupplierId is { } supplierId && SupplierChoices.FirstOrDefault(choice => choice.Value == supplierId) is { } known)
+        {
+            Supplier = known;
+        }
+
+        if (ShowsCost)
+        {
+            UnitCost = value.Cost;
+        }
     }
 
     private static string Describe(StockMovementKind kind) => kind switch

@@ -42,16 +42,25 @@
                         <TextBlock Style="{StaticResource Text.Body}" FontWeight="SemiBold" Text="{Binding ResultText}" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite" />
                     </StackPanel>
                 </controls:FormRow>
+                <controls:FormRow Margin="0,14,0,0" Visibility="{Binding IsPurchase, Converter={StaticResource Visible}}">
+                    <ui:Field Label="Fornecedor" controls:FormRow.Weight="1.6" Hint="Opcional. Vem do cadastro do produto.">
+                        <ComboBox ItemsSource="{Binding SupplierChoices, Mode=OneTime}" SelectedItem="{Binding Supplier}" AutomationProperties.Name="Fornecedor da compra" />
+                    </ui:Field>
+                    <ui:Field Label="Custo de cada peça" Hint="Opcional. Como está na nota." Visibility="{Binding ShowsPurchaseCost, Converter={StaticResource Visible}}">
+                        <ui:DecimalBox Value="{Binding UnitCost}" IsMoney="True" AutomationProperties.Name="Custo de cada peça" />
+                    </ui:Field>
+                </controls:FormRow>
+                <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding PurchaseTotalText}" Margin="0,6,0,0" Visibility="{Binding PurchaseTotalText, Converter={StaticResource Visible}}" />
                 <controls:FormRow Margin="0,14,0,0">
                     <ui:Field Label="Motivo" controls:FormRow.Weight="2">
-                        <ComboBox IsEditable="True" ItemsSource="{Binding Reasons}" Text="{Binding Reason, UpdateSourceTrigger=PropertyChanged}" ui:Ui.Watermark="Escolha ou escreva" />
+                        <ComboBox IsEditable="True" ItemsSource="{Binding Reasons}" Text="{Binding Reason, UpdateSourceTrigger=PropertyChanged}" ui:Ui.Watermark="Opcional: escolha ou escreva" />
                     </ui:Field>
                     <ui:Field Label="Nº da nota fiscal" Visibility="{Binding IsEntry, Converter={StaticResource Visible}, Mode=OneTime}">
                         <TextBox Text="{Binding Document, UpdateSourceTrigger=PropertyChanged}" MaxLength="{x:Static entities:StockMovement.DocumentMaxLength}" ui:Ui.Watermark="Opcional" />
                     </ui:Field>
                 </controls:FormRow>
                 <ui:Field Label="Observações" Margin="0,14,0,0">
-                    <TextBox Style="{StaticResource TextBox.Multiline}" Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" MaxLength="{x:Static entities:StockMovement.NotesMaxLength}" ui:Ui.Watermark="Opcional: fornecedor, quem retirou" />
+                    <TextBox Style="{StaticResource TextBox.Multiline}" Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" MaxLength="{x:Static entities:StockMovement.NotesMaxLength}" ui:Ui.Watermark="Opcional: quem retirou, detalhes da nota" />
                 </ui:Field>
             </StackPanel>
         </ScrollViewer>

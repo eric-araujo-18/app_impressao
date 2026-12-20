@@ -29,9 +29,11 @@ public sealed partial class HomeViewModel(
     IReportService reports,
     ISettingsService settings,
     IReceivableService receivables,
+    IPayableService payables,
     ICashService cash,
     StockViewModel stock,
     ReceivablesViewModel receivablesPage,
+    PayablesViewModel payablesPage,
     SalesCoordinator sales,
     TimeProvider clock,
     PageServices services) : StorePageViewModel(services)
@@ -66,6 +68,13 @@ public sealed partial class HomeViewModel(
     [NotifyCanExecuteChangedFor(nameof(ShowOverdueCommand))]
     [NotifyCanExecuteChangedFor(nameof(ShowDueSoonCommand))]
     public partial HomeReceivables? Receivables { get; private set; }
+
+    /// <summary>Contas a pagar vencidas e as que vencem nos próximos dias; nulo para quem não cuida delas.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasOverduePayables))]
+    [NotifyPropertyChangedFor(nameof(PayablesText))]
+    [NotifyPropertyChangedFor(nameof(PayablesDetailText))]
+    public partial PayableSummary? Payables { get; private set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CashStatusText))]
@@ -144,6 +153,26 @@ public sealed partial class HomeViewModel(
         var count => $"{count:N0} parcelas nos próximos 7 dias",
     };
 
+    public bool HasOverduePayables => Payables is { OverdueCount: > 0 };
+
+    /// <summary>O que está vencido; sem atraso, o que vence nos próximos dias.</summary>
+    public string PayablesText => Payables switch
+    {
+        null => string.Empty,
+        { OverdueCount: > 0 } summary => BrazilianFormat.Money(summary.Overdue),
+        var summary => BrazilianFormat.Money(summary.DueSoon),
+    };
+
+    public string PayablesDetailText => Payables switch
+    {
+        null => string.Empty,
+        { OverdueCount: > 0 } summary => (summary.OverdueCount == 1 ? "1 conta vencida" : $"{summary.OverdueCount:N0} contas vencidas")
+            + (summary.DueSoonCount > 0 ? $"; {BrazilianFormat.Money(summary.DueSoon)} vencem em {PayableSummary.DueSoonDays} dias" : string.Empty),
+        { DueSoonCount: 0 } => $"Nada vence nos próximos {PayableSummary.DueSoonDays} dias",
+        { DueSoonCount: 1 } => $"1 conta vence nos próximos {PayableSummary.DueSoonDays} dias",
+        var summary => $"{summary.DueSoonCount:N0} contas vencem nos próximos {PayableSummary.DueSoonDays} dias",
+    };
+
     public bool IsCashOpen => Cash?.IsOpen == true;
 
     public string CashStatusText => Cash switch
@@ -165,7 +194,9 @@ public sealed partial class HomeViewModel(
 
     public string CashActionText => IsCashOpen ? "Ver o caixa" : "Abrir o caixa";
 
-    public bool ShowsFinance => CanSell || CanOperateCash;
+    public bool ShowsFinance => CanSell || CanOperateCash || CanManagePayables;
+
+    public bool CanManagePayables => Services.Access.UserHas(AccessRight.ManagePayables);
 
     public bool CanOperateCash => Services.Access.UserHas(AccessRight.OperateCashRegister);
 
@@ -191,13 +222,16 @@ public sealed partial class HomeViewModel(
         OnPropertyChanged(nameof(CanSell));
         OnPropertyChanged(nameof(CanSeeReports));
         OnPropertyChanged(nameof(CanOperateCash));
+        OnPropertyChanged(nameof(CanManagePayables));
         OnPropertyChanged(nameof(ShowsFinance));
         Dashboard = await reports.GetDashboardAsync();
         var today = DateOnly.FromDateTime(now);
+        // Os próximos 7 dias contam hoje, como o filtro "Próximos 7 dias" que o botão "Ver parcelas" abre.
         Receivables = new HomeReceivables(
             await receivables.SearchAsync(new ReceivableFilter { View = ReceivableView.Overdue }),
-            await receivables.SearchAsync(new ReceivableFilter { View = ReceivableView.OnTime, Due = new DateRange(today, today.AddDays(7)) }));
+            await receivables.SearchAsync(new ReceivableFilter { View = ReceivableView.OnTime, Due = new DateRange(today, today.AddDays(6)) }));
         Cash = CanOperateCash ? await cash.GetStateAsync() : null;
+        Payables = CanManagePayables ? await payables.SummarizeAsync() : null;
     }
 
     protected override bool ReloadsForEachUser => true;
@@ -208,6 +242,7 @@ public sealed partial class HomeViewModel(
         Dashboard = null;
         Receivables = null;
         Cash = null;
+        Payables = null;
     }
 
     private static string Count(int? count, string singular, string plural) => count switch
@@ -232,7 +267,21 @@ public sealed partial class HomeViewModel(
     private void ShowOverdue() => receivablesPage.ShowView(ReceivableView.Overdue);
 
     [RelayCommand(CanExecute = nameof(HasDueSoon))]
-    private void ShowDueSoon() => receivablesPage.ShowView(ReceivableView.OnTime);
+    private void ShowDueSoon() => receivablesPage.ShowView(ReceivableView.OnTime, PeriodKind.Next7Days);
+
+    /// <summary>Abre as contas vencidas; sem atraso, as que vencem nos próximos dias.</summary>
+    [RelayCommand]
+    private void ShowPayables()
+    {
+        if (HasOverduePayables)
+        {
+            payablesPage.ShowView(PayableView.Overdue);
+        }
+        else
+        {
+            payablesPage.ShowView(PayableView.Open, PeriodKind.Next7Days);
+        }
+    }
 
     [RelayCommand]
     private void OpenCash() => Services.Navigation.GoTo(StorePage.Cash);

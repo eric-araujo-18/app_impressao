@@ -16,8 +16,11 @@ public interface IImportService
     /// <summary>Colunas que a importação entende; as de custo só para quem pode ver custos.</summary>
     IReadOnlyList<ImportField> GetFields(ImportKind kind);
 
-    /// <summary>Lê o arquivo, reconhecendo a codificação e o separador.</summary>
-    OperationResult<CsvTable> Read(byte[] content);
+    /// <summary>
+    /// Lê uma pasta de trabalho do Excel ou um CSV, pelo conteúdo. No Excel, escolhe a aba e a linha do cabeçalho com mais colunas
+    /// reconhecidas; no CSV, reconhece a codificação e o separador.
+    /// </summary>
+    OperationResult<CsvTable> Read(byte[] content, ImportKind kind);
 
     /// <summary>Coluna da planilha para cada campo, pelos nomes dos cabeçalhos.</summary>
     IReadOnlyDictionary<string, int> SuggestColumns(ImportKind kind, CsvTable table);
@@ -30,8 +33,8 @@ public interface IImportService
     /// <param name="cancellationToken">Cancelamento.</param>
     Task<OperationResult<ImportSummary>> ImportAsync(ImportRequest request, ImportPreview confirmed, CancellationToken cancellationToken = default);
 
-    /// <summary>Planilha modelo, com os cabeçalhos e linhas de exemplo.</summary>
-    CsvFile GetTemplate(ImportKind kind);
+    /// <summary>Pasta de trabalho do Excel modelo, com os cabeçalhos e linhas de exemplo.</summary>
+    XlsxFile GetTemplate(ImportKind kind);
 }
 
 /// <inheritdoc cref="IImportService"/>
@@ -51,7 +54,24 @@ public sealed class ImportService(
     public IReadOnlyList<ImportField> GetFields(ImportKind kind) =>
         [.. ImportFields.For(kind).Where(field => !field.IsCost || access.Has(AccessRight.ViewCosts))];
 
-    public OperationResult<CsvTable> Read(byte[] content) => CsvReader.Read(content);
+    /// <summary>Colunas que, no modelo, ficam formatadas como texto: o Excel tiraria os zeros à esquerda dos códigos digitados nelas.</summary>
+    private static readonly HashSet<string> TextFields =
+    [
+        ImportFields.Product.Id,
+        ImportFields.Product.Code,
+        ImportFields.Product.VariationCode,
+        ImportFields.Product.Barcode,
+        ImportFields.Customer.Document,
+        ImportFields.Customer.Phone,
+        ImportFields.Customer.WhatsApp,
+        ImportFields.Customer.PostalCode,
+    ];
+
+    public OperationResult<CsvTable> Read(byte[] content, ImportKind kind)
+    {
+        var fields = GetFields(kind);
+        return SpreadsheetReader.Read(content, headers => ImportFields.Suggest(fields, headers).Count);
+    }
 
     public IReadOnlyDictionary<string, int> SuggestColumns(ImportKind kind, CsvTable table)
     {
@@ -105,21 +125,23 @@ public sealed class ImportService(
         return Operation.Success(new ImportSummary(preview.Added, preview.Updated, preview.Unchanged, preview.Skipped));
     }
 
-    public CsvFile GetTemplate(ImportKind kind)
+    public XlsxFile GetTemplate(ImportKind kind)
     {
         var fields = GetFields(kind);
-        var sheet = new CsvSheet([.. fields.Select(field => field.Name)]);
+        var title = kind switch
+        {
+            ImportKind.Categories => "Categorias",
+            ImportKind.Customers => "Clientes",
+            _ => "Produtos",
+        };
+        var textColumns = fields.Select((field, index) => (field, index)).Where(pair => TextFields.Contains(pair.field.Key)).Select(pair => pair.index);
+        var sheet = new XlsxSheet(title, [.. fields.Select(field => field.Name)], textColumns);
         foreach (var example in GetExamples(kind))
         {
             sheet.Add([.. fields.Select(field => example.GetValueOrDefault(field.Key))]);
         }
 
-        return sheet.ToFile(kind switch
-        {
-            ImportKind.Categories => "Modelo de categorias",
-            ImportKind.Customers => "Modelo de clientes",
-            _ => "Modelo de produtos",
-        });
+        return sheet.ToFile($"Modelo de {title.ToLowerInvariant()}");
     }
 
     private static IEnumerable<Dictionary<string, string>> GetExamples(ImportKind kind)

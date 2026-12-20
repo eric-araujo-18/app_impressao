@@ -167,7 +167,8 @@
                                             <TextBlock Text="{Binding Heading}" FontWeight="SemiBold" TextWrapping="Wrap" />
                                         </DockPanel>
                                         <TextBlock Style="{StaticResource Text.Body}" Text="{Binding Items}" TextWrapping="Wrap" Margin="0,4,0,0" />
-                                        <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding Reason}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                        <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding Reason}" TextWrapping="Wrap" Margin="0,2,0,0"
+                                                   Visibility="{Binding Reason, Converter={StaticResource Visible}}" />
                                         <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding Refund}" Margin="0,2,0,0" />
                                     </StackPanel>
                                 </Border>

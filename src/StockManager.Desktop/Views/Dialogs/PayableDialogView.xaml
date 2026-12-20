@@ -1,0 +1,93 @@
+<UserControl x:Class="StockManager.Desktop.Views.Dialogs.PayableDialogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:ui="clr-namespace:LabelStudio.Presentation.Controls;assembly=LabelStudio.Presentation"
+             xmlns:entities="clr-namespace:LabelStudio.Domain.Entities;assembly=LabelStudio.Domain"
+             xmlns:controls="clr-namespace:StockManager.Desktop.Controls"
+             xmlns:vm="clr-namespace:StockManager.Desktop.ViewModels.Dialogs"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:PayableDialogViewModel}">
+    <!-- Os botões ficam sempre à vista; só o conteúdo rola quando a janela é baixa. -->
+    <DockPanel Margin="24,0,0,20">
+        <StackPanel DockPanel.Dock="Bottom" Margin="0,0,24,0">
+            <ItemsControl ItemsSource="{Binding Issues}" ItemTemplate="{StaticResource IssueTemplate}" Focusable="False" Margin="0,10,0,0" AutomationProperties.Name="Problemas encontrados" AutomationProperties.LiveSetting="Assertive" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
+                <Button Content="Cancelar" Command="{Binding CancelCommand}" MinWidth="96" />
+                <Button Style="{StaticResource Button.Primary}" Content="Salvar conta" ui:Ui.Glyph="&#xE73E;" Command="{Binding SaveCommand}" MinWidth="110" Margin="8,0,0,0" />
+            </StackPanel>
+        </StackPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel Margin="0,0,24,4">
+                <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding InstallmentNote, Mode=OneTime}" TextWrapping="Wrap" Margin="0,0,0,12"
+                           Visibility="{Binding InstallmentNote, Mode=OneTime, Converter={StaticResource Visible}}" />
+                <controls:FormRow>
+                    <ui:Field controls:FormRow.Weight="1.5" Label="Fornecedor" Hint="Opcional. Contas como energia e aluguel podem ficar sem fornecedor.">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Novo" ui:Ui.Glyph="&#xE710;" Command="{Binding AddSupplierCommand}" Margin="6,0,0,0" ToolTip="Cadastra um fornecedor sem sair desta janela" />
+                            <ComboBox ItemsSource="{Binding SupplierChoices}" SelectedItem="{Binding Supplier}" AutomationProperties.Name="Fornecedor" />
+                        </DockPanel>
+                    </ui:Field>
+                    <ui:Field Label="Categoria">
+                        <ComboBox ItemsSource="{Binding Source={x:Static vm:PayableDialogViewModel.Categories}, Mode=OneTime}" SelectedItem="{Binding Category}" AutomationProperties.Name="Categoria" />
+                    </ui:Field>
+                </controls:FormRow>
+                <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding SupplierTerms}" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="{Binding SupplierTerms, Converter={StaticResource Visible}}" />
+                <controls:FormRow Margin="0,14,0,0">
+                    <ui:Field controls:FormRow.Weight="1.5" Label="Descrição" Hint="Opcional. Sem ela, a conta aparece com o nome da categoria.">
+                        <TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" MaxLength="{x:Static entities:Payable.DescriptionMaxLength}" ui:Ui.Watermark="Por exemplo: coleção de verão, conta de luz de dezembro" />
+                    </ui:Field>
+                    <ui:Field Label="Nº da nota ou do boleto" Hint="Opcional.">
+                        <TextBox Text="{Binding Document, UpdateSourceTrigger=PropertyChanged}" MaxLength="{x:Static entities:Payable.DocumentMaxLength}" />
+                    </ui:Field>
+                </controls:FormRow>
+                <controls:FormRow Margin="0,14,0,0">
+                    <ui:Field Label="{Binding AmountLabel}">
+                        <ui:DecimalBox Value="{Binding Amount}" IsMoney="True" ui:Ui.FocusOnLoad="True" AutomationProperties.Name="Valor" />
+                    </ui:Field>
+                    <ui:Field Label="Vencimento" Hint="Da primeira parcela, quando houver mais de uma.">
+                        <ui:DateBox Date="{Binding FirstDueOn}" AutomationProperties.Name="Vencimento" />
+                    </ui:Field>
+                    <ui:Field Label="Parcelas" Visibility="{Binding IsNew, Mode=OneTime, Converter={StaticResource Visible}}">
+                        <ComboBox ItemsSource="{Binding Source={x:Static vm:PayableDialogViewModel.InstallmentChoices}, Mode=OneTime}" SelectedItem="{Binding Installments}" AutomationProperties.Name="Parcelas" />
+                    </ui:Field>
+                </controls:FormRow>
+                <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding PaidNote, Mode=OneTime}" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="{Binding PaidNote, Mode=OneTime, Converter={StaticResource Visible}}" />
+
+                <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="{StaticResource Radius.Medium}" Padding="14,12" Margin="0,14,0,0"
+                        Visibility="{Binding HasInstallments, Converter={StaticResource Visible}}">
+                    <StackPanel>
+                        <WrapPanel>
+                            <RadioButton Content="Dividir o valor entre as parcelas" IsChecked="{Binding IsSplit}" GroupName="Mode" Margin="0,0,18,6" ToolTip="Como uma compra de R$ 900,00 em 3 vezes de R$ 300,00" />
+                            <RadioButton Content="Repetir o valor em cada parcela" IsChecked="{Binding IsRepeated}" GroupName="Mode" Margin="0,0,18,6" ToolTip="Como o aluguel, que é o mesmo todo mês" />
+                        </WrapPanel>
+                        <DockPanel Margin="0,6,0,0">
+                            <TextBlock Style="{StaticResource Text.Muted}" Text="Vencimentos:" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <ComboBox Width="220" HorizontalAlignment="Left" ItemsSource="{Binding Source={x:Static vm:PayableDialogViewModel.IntervalChoices}, Mode=OneTime}" SelectedItem="{Binding Interval}"
+                                      AutomationProperties.Name="Intervalo entre os vencimentos" />
+                        </DockPanel>
+                        <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding PreviewText}" TextWrapping="Wrap" Margin="0,10,0,6" AutomationProperties.LiveSetting="Polite" />
+                        <ItemsControl ItemsSource="{Binding Preview}" Focusable="False" AutomationProperties.Name="Parcelas que serão lançadas">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="3" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:PayablePreview}">
+                                    <TextBlock Style="{StaticResource Text.Body}" Margin="0,2,12,2">
+                                        <Run Text="{Binding Number, Mode=OneTime}" FontWeight="SemiBold" /><Run Text="{Binding DueDate, Mode=OneTime, StringFormat='  {0}'}" /><Run Text="{Binding Amount, Mode=OneTime, StringFormat='  {0}'}" />
+                                    </TextBlock>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <ui:Field Label="Observações" Hint="Opcional." Margin="0,14,0,0">
+                    <TextBox Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" MaxLength="{x:Static entities:Payable.NotesMaxLength}" />
+                </ui:Field>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

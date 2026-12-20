@@ -44,6 +44,13 @@ public sealed class StockService(
 
         var movement = Create(entry.ProductId, entry.Kind, entry.Reason, entry.Notes);
         movement.Document = TextCleaner.Line(entry.Document);
+        if (entry.Kind == StockMovementKind.Purchase)
+        {
+            // O fornecedor e o custo só valem para compras: guardam de quem e por quanto a mercadoria veio.
+            movement.SupplierId = entry.SupplierId;
+            movement.UnitCost = entry.UnitCost is { } cost ? Money.Round(cost) : null;
+        }
+
         movement.Quantity = StockMovementValidator.IsExit(entry.Kind) ? -entry.Quantity : entry.Quantity;
         return await FinishAsync(
             movement,
@@ -85,7 +92,7 @@ public sealed class StockService(
         }
 
         var issues = StockMovementValidator.Validate(
-            movement.Kind, quantity, product.Family?.Unit ?? MeasureUnit.Unit, movement.Reason, movement.Notes, movement.Document);
+            movement.Kind, quantity, product.Family?.Unit ?? MeasureUnit.Unit, movement.Reason, movement.Notes, movement.Document, movement.UnitCost);
         if (!issues.HasErrors())
         {
             issues = await save();

@@ -23,12 +23,20 @@ public sealed record ImportOption(ImportKind Kind, string Title, string Descript
 }
 
 /// <summary>
-/// Planilhas CSV, que abrem direto no Excel: exportar os dados da loja e importar produtos, categorias e clientes. A importação sempre mostra
-/// uma prévia linha por linha, e nada é gravado antes da confirmação.
+/// Planilhas: exportar os dados da loja em CSV, que abre direto no Excel, e importar produtos, categorias e clientes de pastas de trabalho do
+/// Excel ou de CSV. A importação sempre mostra uma prévia linha por linha, e nada é gravado antes da confirmação.
 /// </summary>
 public sealed partial class ExchangeViewModel : StorePageViewModel
 {
     public static readonly FileFilter CsvFilter = new("Planilha CSV", CsvFile.Extension);
+
+    /// <summary>Planilhas que a importação lê: as do Excel e as CSV, num filtro só.</summary>
+    public static readonly FileFilter ImportFilter = new("Planilha do Excel ou CSV", XlsxFile.Extension)
+    {
+        OtherExtensions = [XlsxFile.MacroExtension, CsvFile.Extension],
+    };
+
+    public static readonly FileFilter TemplateFilter = new("Pasta de Trabalho do Excel", XlsxFile.Extension);
 
     private readonly IExportService _exports;
     private readonly IImportService _imports;
@@ -48,6 +56,7 @@ public sealed partial class ExchangeViewModel : StorePageViewModel
         new(ExportKind.Categories, "Categorias e subcategorias."),
         new(ExportKind.Customers, "Dados de contato e endereço."),
         new(ExportKind.Stock, "Saldo de cada variação, situação e valor do estoque."),
+        new(ExportKind.Suppliers, "Contato, condições de pagamento, prazo de entrega e última compra de cada fornecedor."),
     ];
 
     /// <summary>O que aconteceu no período escolhido.</summary>
@@ -57,6 +66,13 @@ public sealed partial class ExchangeViewModel : StorePageViewModel
         new(ExportKind.Sales, "Uma linha por venda, com descontos, devoluções e situação do pagamento."),
         new(ExportKind.SaleItems, "Uma linha por produto vendido."),
         new(ExportKind.Payments, "Formas de pagamento informadas em cada venda. Nenhum dado de cartão é guardado."),
+        new(ExportKind.Purchases, "Entradas de mercadoria, com fornecedor, nota fiscal e custo de cada item."),
+        new(ExportKind.Receivables, "Parcelas com vencimento no período: valor, quanto já foi pago, quanto falta e os dias de atraso."),
+        new(ExportKind.Receipts, "Parcelas recebidas no período, com a forma de pagamento; os estornos aparecem marcados."),
+        new(ExportKind.Payables, "Contas a pagar com vencimento no período, por fornecedor e categoria."),
+        new(ExportKind.PayablePayments, "Contas pagas no período, com a forma de pagamento e se o dinheiro saiu do caixa."),
+        new(ExportKind.CashSessions, "Caixas abertos no período: troco, reforços, sangrias, despesas, esperado, contado e diferença."),
+        new(ExportKind.CashEntries, "Reforços, sangrias e despesas lançados nos caixas do período."),
     ];
 
     public static IReadOnlyList<ImportOption> ImportOptions { get; } =
@@ -66,7 +82,7 @@ public sealed partial class ExchangeViewModel : StorePageViewModel
         new(ImportKind.Customers, "Clientes", "Inclui clientes ou atualiza os cadastrados, reconhecidos pelo CPF ou CNPJ, ou pelo nome."),
     ];
 
-    /// <summary>Período das movimentações, vendas, itens e pagamentos.</summary>
+    /// <summary>Período das movimentações, vendas, compras, contas e caixas.</summary>
     public PeriodFilter Period { get; }
 
     /// <summary>Uma exportação ou leitura de planilha em andamento.</summary>
@@ -139,18 +155,18 @@ public sealed partial class ExchangeViewModel : StorePageViewModel
     {
         ArgumentNullException.ThrowIfNull(option);
         var template = _imports.GetTemplate(option.Kind);
-        if (Services.Files.PickFileToSave($"Baixar o modelo de {option.Title.ToLowerInvariant()}", template.FileName, CsvFilter) is { } path
+        if (Services.Files.PickFileToSave($"Baixar o modelo de {option.Title.ToLowerInvariant()}", template.FileName, TemplateFilter) is { } path
             && await SaveAsync(path, template.Content))
         {
             Services.Notifications.ShowSuccess(
-                "Modelo gravado. Troque os exemplos pelos seus dados no Excel, salve como CSV e importe aqui.", "Abrir a pasta", () => OpenFolder(path));
+                "Modelo gravado. Troque os exemplos pelos seus dados no Excel, salve e importe aqui.", "Abrir a pasta", () => OpenFolder(path));
         }
     }
 
     /// <summary>Lê a planilha e abre a associação de colunas e a prévia, ainda dentro da autorização, se ela foi pedida.</summary>
     private async Task OpenImportAsync(ImportOption option)
     {
-        if (Services.Files.PickFileToOpen($"Importar {option.Title.ToLowerInvariant()}", CsvFilter) is not { } path)
+        if (Services.Files.PickFileToOpen($"Importar {option.Title.ToLowerInvariant()}", ImportFilter) is not { } path)
         {
             return;
         }
@@ -159,7 +175,7 @@ public sealed partial class ExchangeViewModel : StorePageViewModel
         OperationResult<CsvTable> table;
         try
         {
-            table = await Task.Run(() => Read(path));
+            table = await Task.Run(() => Read(path, option.Kind));
         }
         finally
         {
@@ -180,7 +196,7 @@ public sealed partial class ExchangeViewModel : StorePageViewModel
     }
 
     /// <summary>Lê o arquivo mesmo aberto no Excel, que costuma mantê-lo em uso.</summary>
-    private OperationResult<CsvTable> Read(string path)
+    private OperationResult<CsvTable> Read(string path, ImportKind kind)
     {
         try
         {
@@ -193,7 +209,7 @@ public sealed partial class ExchangeViewModel : StorePageViewModel
 
             using var memory = new MemoryStream((int)stream.Length);
             stream.CopyTo(memory);
-            return _imports.Read(memory.ToArray());
+            return _imports.Read(memory.ToArray(), kind);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {

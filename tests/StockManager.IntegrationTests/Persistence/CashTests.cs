@@ -51,8 +51,8 @@ public sealed class CashTests : StoreTest
         Assert.True(received.Succeeded, received.ErrorMessage);
         Assert.True((await Cash.AddEntryAsync(CashEntryKind.Addition, 50, "Troco do banco", Token)).Succeeded);
         Assert.True((await Cash.AddEntryAsync(CashEntryKind.Withdrawal, 200, "Depósito", Token)).Succeeded);
-        Assert.Equal("cash.entry.description", (await Cash.AddEntryAsync(CashEntryKind.Expense, 15, " ", Token)).Issues[0].Code);
-        Assert.True((await Cash.AddEntryAsync(CashEntryKind.Expense, 15, "Lanche", Token)).Succeeded);
+        // A descrição é opcional, até na despesa.
+        Assert.True((await Cash.AddEntryAsync(CashEntryKind.Expense, 15, " ", Token)).Succeeded);
 
         state = await Cash.GetStateAsync(Token);
         var summary = state.Summary!;
@@ -81,14 +81,14 @@ public sealed class CashTests : StoreTest
         Advance(10);
         var next = await OpenAsync(100, CashSession.LeftoverSource);
         Assert.Equal(2, next.Number);
-        Assert.Equal([2L, 1L], (await Cash.GetHistoryAsync(PageRequest.All, Token)).Items.Select(item => item.Number));
+        Assert.Equal([2L, 1L], (await Cash.GetHistoryAsync(PageRequest.All, cancellationToken: Token)).Items.Select(item => item.Number));
     }
 
     [Fact]
-    public async Task Abertura_sem_dinheiro_dispensa_a_origem()
+    public async Task Abertura_aceita_o_troco_sem_dizer_de_onde_veio()
     {
-        Assert.Equal("cash.opening.source", (await Cash.OpenAsync(50, " ", string.Empty, Token)).Issues[0].Code);
-        Assert.Equal(0m, (await OpenAsync(0, string.Empty)).OpeningAmount);
+        var session = await OpenAsync(50, " ");
+        Assert.Equal((50m, string.Empty), (session.OpeningAmount, session.OpeningSource));
     }
 
     [Fact]

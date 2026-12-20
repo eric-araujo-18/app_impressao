@@ -330,7 +330,8 @@ public sealed class ExchangeTests : StoreTest
         Assert.False(Imports.SuggestColumns(ImportKind.Products, request.Table).ContainsKey(ImportFields.Product.Cost));
         var export = await Exports.ExportAsync(ExportKind.Products, new DateRange(), Token);
         Assert.DoesNotContain("Custo", Encoding.UTF8.GetString(export.Value!.Content), StringComparison.Ordinal);
-        Assert.DoesNotContain("Custo", Encoding.UTF8.GetString(Imports.GetTemplate(ImportKind.Products).Content), StringComparison.Ordinal);
+        var template = Imports.Read(Imports.GetTemplate(ImportKind.Products).Content, ImportKind.Products).Value!;
+        Assert.DoesNotContain(template.Headers, header => header.Contains("Custo", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -411,8 +412,9 @@ public sealed class ExchangeTests : StoreTest
 
     private ImportRequest Request(ImportKind kind, byte[] content, ImportMode mode = ImportMode.AddAndUpdate)
     {
-        var table = Table(content);
-        return new ImportRequest(kind, table, Imports.SuggestColumns(kind, table), mode);
+        var read = Imports.Read(content, kind);
+        Assert.True(read.Succeeded, read.ErrorMessage);
+        return new ImportRequest(kind, read.Value!, Imports.SuggestColumns(kind, read.Value!), mode);
     }
 
     private async Task<ImportPreview> PreviewAsync(ImportRequest request)

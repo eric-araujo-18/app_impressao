@@ -152,16 +152,26 @@
             </StackPanel>
 
             <!-- Caixas anteriores -->
-            <DockPanel Margin="0,24,0,10" Visibility="{Binding HasHistory, Converter={StaticResource Visible}}">
-                <Button DockPanel.Dock="Right" Style="{StaticResource Button.Ghost}" Content="Imprimir resumo" ui:Ui.Glyph="&#xE749;" Command="{Binding PrintSessionCommand}"
-                        ToolTip="Imprime o resumo do caixa escolhido na lista" />
-                <Button DockPanel.Dock="Right" Style="{StaticResource Button.Ghost}" Content="Ver detalhes" ui:Ui.Glyph="&#xE8A7;" Command="{Binding OpenSessionCommand}"
-                        ToolTip="Mostra o resumo, a contagem e os lançamentos do caixa escolhido (Enter ou clique duplo)" />
+            <DockPanel Margin="0,24,0,10" Visibility="{Binding ShowsHistory, Converter={StaticResource Visible}}">
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Style="{StaticResource Text.Section}" Text="Caixas anteriores" />
                     <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding HistoryCountText}" />
                 </StackPanel>
             </DockPanel>
+            <Border Style="{StaticResource Card}" Padding="10,6" Margin="0,0,0,10" Visibility="{Binding ShowsHistory, Converter={StaticResource Visible}}">
+                <WrapPanel>
+                    <TextBlock Style="{StaticResource Text.Muted}" Text="Abertos em:" VerticalAlignment="Center" Margin="2,0,8,0" />
+                    <controls:PeriodPicker DataContext="{Binding HistoryPeriod}" Margin="0,2,12,2" />
+                    <Button Style="{StaticResource Button.Ghost}" Content="Ver detalhes" ui:Ui.Glyph="&#xE8A7;" Command="{Binding OpenSessionCommand}"
+                            ToolTip="Mostra o resumo, a contagem e os lançamentos do caixa escolhido (Enter ou clique duplo)" />
+                    <Button Style="{StaticResource Button.Ghost}" Content="Imprimir resumo" ui:Ui.Glyph="&#xE749;" Command="{Binding PrintSessionCommand}"
+                            ToolTip="Imprime o resumo do caixa escolhido na lista" />
+                    <Button Style="{StaticResource Button.Ghost}" Content="Exportar caixas" ui:Ui.Glyph="&#xE896;" Command="{Binding ExportHistoryCommand}"
+                            ToolTip="Grava em planilha os caixas do período: troco, reforços, sangrias, despesas, esperado, contado e diferença" />
+                    <Button Style="{StaticResource Button.Ghost}" Content="Exportar lançamentos" ui:Ui.Glyph="&#xE896;" Command="{Binding ExportEntriesCommand}"
+                            ToolTip="Grava em planilha os reforços, sangrias e despesas dos caixas do período" />
+                </WrapPanel>
+            </Border>
             <Border Style="{StaticResource Card}" Padding="0" Visibility="{Binding HasHistory, Converter={StaticResource Visible}}">
                 <DataGrid ItemsSource="{Binding History}" SelectedItem="{Binding SelectedSession}" SelectionMode="Single" AutomationProperties.Name="Caixas anteriores"
                           MouseDoubleClick="OnHistoryDoubleClick" PreviewKeyDown="OnHistoryKeyDown">

@@ -64,7 +64,7 @@
                 </Border>
             </UniformGrid>
 
-            <!-- Contas a receber e caixa -->
+            <!-- Contas a receber, caixa e contas a pagar -->
             <TextBlock Style="{StaticResource Text.Section}" Text="Contas e caixa" Margin="0,12,0,10"
                        Visibility="{Binding ShowsFinance, Converter={StaticResource Visible}}" />
             <UniformGrid Columns="4" Visibility="{Binding ShowsFinance, Converter={StaticResource Visible}}">
@@ -104,6 +104,25 @@
                                    Visibility="{Binding IsCashOpen, Converter={StaticResource Visible}}" />
                         <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding CashDetailText}" TextWrapping="Wrap" />
                         <Button Style="{StaticResource Button.Link}" Content="{Binding CashActionText}" Command="{Binding OpenCashCommand}" HorizontalAlignment="Left" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Tile}" Visibility="{Binding CanManagePayables, Converter={StaticResource Visible}}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.Field}" Text="Contas a pagar" />
+                        <TextBlock Text="{Binding PayablesText}" Margin="0,4,0,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Subtitle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasOverduePayables}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource Brush.DangerText}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding PayablesDetailText}" TextWrapping="Wrap" />
+                        <Button Style="{StaticResource Button.Link}" Content="Ver contas" Command="{Binding ShowPayablesCommand}" HorizontalAlignment="Left"
+                                AutomationProperties.Name="Ver as contas a pagar vencidas ou que vencem nos próximos dias" />
                     </StackPanel>
                 </Border>
             </UniformGrid>

@@ -27,4 +27,10 @@ public enum StorePage
 
     /// <summary>Abertura, lançamentos e fechamento do caixa.</summary>
     Cash,
+
+    /// <summary>Cadastro de fornecedores.</summary>
+    Suppliers,
+
+    /// <summary>Contas a pagar: compras a prazo e despesas da loja.</summary>
+    Payables,
 }

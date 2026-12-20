@@ -37,16 +37,19 @@ public sealed class CashRepository(IDbContextFactory<LabelStudioDbContext> conte
         return await WithEntries(context.CashSessions.AsNoTracking()).FirstOrDefaultAsync(session => session.Id == id, cancellationToken);
     }
 
-    public async Task<PagedResult<CashSession>> GetHistoryAsync(PageRequest page, CancellationToken cancellationToken = default)
+    public async Task<PagedResult<CashSession>> GetHistoryAsync(
+        PageRequest page, DateTime? fromUtc = null, DateTime? toUtc = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(page);
         await using var context = await contexts.CreateDbContextAsync(cancellationToken);
-        var items = await WithEntries(context.CashSessions.AsNoTracking())
+        var query = context.CashSessions.AsNoTracking()
+            .Where(session => (fromUtc == null || session.OpenedAtUtc >= fromUtc) && (toUtc == null || session.OpenedAtUtc < toUtc));
+        var items = await WithEntries(query)
             .OrderByDescending(session => session.Number)
             .Skip(page.Skip)
             .Take(page.Size)
             .ToListAsync(cancellationToken);
-        return new PagedResult<CashSession>(items, await context.CashSessions.CountAsync(cancellationToken));
+        return new PagedResult<CashSession>(items, await query.CountAsync(cancellationToken));
     }
 
     public async Task<OperationResult<CashSession>> OpenAsync(CashSession session, CancellationToken cancellationToken = default)

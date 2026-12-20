@@ -71,6 +71,7 @@
                             <Button Style="{StaticResource Button.Ghost}" Content="Comprovante" ui:Ui.Glyph="&#xE749;" Command="{Binding PrintReceiptCommand}" ToolTip="Imprime o comprovante do último pagamento da parcela" />
                             <Button Style="{StaticResource Button.Ghost}" Content="Estornar" ui:Ui.Glyph="&#xE7A7;" Command="{Binding ReverseCommand}" ToolTip="Desfaz um pagamento lançado por engano" />
                             <Button Style="{StaticResource Button.Ghost}" Content="Ver venda" ui:Ui.Glyph="&#xE8A5;" Command="{Binding OpenSaleCommand}" />
+                            <Button Style="{StaticResource Button.Ghost}" Content="Exportar" ui:Ui.Glyph="&#xE896;" Command="{Binding ExportCommand}" ToolTip="Grava as parcelas da lista em planilha, com o que foi pago e o que falta" />
                             <TextBlock DockPanel.Dock="Right" Style="{StaticResource Text.Muted}" Text="{Binding SelectionOpenText}" VerticalAlignment="Center" Margin="8,0,6,0" />
                         </DockPanel>
                     </Border>

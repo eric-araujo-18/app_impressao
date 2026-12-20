@@ -228,12 +228,17 @@ public sealed class RegistrationTests
         Assert.Equal(expected, ProductFamily.GetStockLevel(stock, minimum));
 
     [Fact]
-    public void Lancamento_manual_precisa_de_quantidade_e_motivo()
+    public void Lancamento_manual_precisa_so_da_quantidade()
     {
         Assert.Empty(StockMovementValidator.Validate(StockMovementKind.Purchase, 3, MeasureUnit.Unit, "Compra", ""));
+        Assert.Empty(StockMovementValidator.Validate(StockMovementKind.Loss, 1, MeasureUnit.Unit, " ", ""));
         Assert.Equal(
-            ["stock.quantity.zero", "stock.reason.required"],
+            ["stock.quantity.zero"],
             StockMovementValidator.Validate(StockMovementKind.Loss, 0, MeasureUnit.Unit, " ", "").Select(issue => issue.Code));
+        Assert.Equal(
+            ["stock.cost.negative"],
+            StockMovementValidator.Validate(StockMovementKind.Purchase, 2, MeasureUnit.Unit, "", "", unitCost: -1).Select(issue => issue.Code));
+        Assert.Empty(StockMovementValidator.Validate(StockMovementKind.Purchase, 2, MeasureUnit.Unit, "", "", "NF 123", 39.9m));
         Assert.Equal("stock.kind", Assert.Single(StockMovementValidator.Validate(StockMovementKind.Sale, 1, MeasureUnit.Unit, "x", "")).Code);
         Assert.Empty(StockMovementValidator.Validate(StockMovementKind.Adjustment, 0, MeasureUnit.Unit, "Contagem", ""));
     }

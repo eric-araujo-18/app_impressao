@@ -221,9 +221,6 @@ public sealed class SalesTests(StoreHost host)
         app.AssertAccessible();
         giveBack.Lines[0].Quantity = 1;
         Assert.Equal("R$ 103,20", giveBack.AmountText);
-        giveBack.SaveCommand.Execute(null);
-        await app.WaitForAsync(() => giveBack.Issues.Count > 0, "pedir o motivo");
-        Assert.Equal("sale.return.reason", giveBack.Issues[0].Code);
         giveBack.Reason = ReturnDialogViewModel.Reasons[0];
         giveBack.SaveCommand.Execute(null);
         await app.DialogsClosedAsync();

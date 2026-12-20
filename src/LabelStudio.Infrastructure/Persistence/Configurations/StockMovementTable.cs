@@ -27,6 +27,13 @@ internal sealed class StockMovementTable : IEntityTypeConfiguration<StockMovemen
             .WithMany()
             .HasForeignKey(movement => movement.SaleId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        // Chegaram na versão 1.3.0: as compras passam a guardar o fornecedor e o custo de cada unidade. O fornecedor fica sem chave
+        // estrangeira de propósito: incluí-la obrigaria o SQLite a recriar a tabela, e os gatilhos que protegem o histórico iriam junto.
+        // Um fornecedor com compras nunca é apagado, só desativado; o nome dele é lido à parte.
+        builder.Property(movement => movement.UnitCost).HasCents();
+        builder.Ignore(movement => movement.Supplier);
+        builder.HasIndex(movement => movement.SupplierId);
         builder.HasIndex(movement => movement.OccurredAtUtc);
     }
 }

@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LabelStudio.Application.DTOs;
+using LabelStudio.Application.Exchange;
 using LabelStudio.Application.Services;
 using LabelStudio.Domain.Entities;
 using LabelStudio.Domain.Enums;
@@ -70,7 +71,8 @@ public sealed record CashSessionRow(CashSession Session)
 /// Caixa da loja: abertura com o troco, reforços, sangrias e despesas, o que entrou por forma de pagamento e o fechamento com a contagem
 /// da gaveta. As vendas e os recebimentos entram sozinhos.
 /// </summary>
-public sealed partial class CashViewModel(ICashService cash, FinancePrinter printer, PageServices services) : StorePageViewModel(services)
+public sealed partial class CashViewModel(ICashService cash, FinancePrinter printer, SheetExporter sheets, PageServices services, TimeProvider clock)
+    : StorePageViewModel(services)
 {
     private const int HistoryPage = 30;
 
@@ -128,6 +130,12 @@ public sealed partial class CashViewModel(ICashService cash, FinancePrinter prin
 
     public bool HasHistory => History.Count > 0;
 
+    /// <summary>Dias em que os caixas anteriores foram abertos.</summary>
+    public PeriodFilter HistoryPeriod => field ??= CreateHistoryPeriod();
+
+    /// <summary>A lista de caixas anteriores aparece quando há algum, ou quando o período escolhido não encontrou nenhum.</summary>
+    public bool ShowsHistory => HasHistory || HistoryPeriod.IsChanged;
+
     /// <summary>Quantos caixas já foram fechados, para saber se há mais para mostrar.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasMoreHistory), nameof(HistoryCountText))]
@@ -135,14 +143,19 @@ public sealed partial class CashViewModel(ICashService cash, FinancePrinter prin
 
     public bool HasMoreHistory => History.Count < HistoryTotal;
 
-    public string HistoryCountText => HistoryTotal == 1 ? "1 caixa fechado" : $"{HistoryTotal:N0} caixas fechados, do mais recente ao mais antigo";
+    public string HistoryCountText => HistoryTotal switch
+    {
+        0 => "Nenhum caixa fechado no período",
+        1 => "1 caixa fechado",
+        _ => $"{HistoryTotal:N0} caixas fechados, do mais recente ao mais antigo",
+    };
 
     private bool HasSelectedSession => SelectedSession is not null;
 
     protected override async Task LoadAsync()
     {
         _state = await cash.GetStateAsync();
-        var history = await cash.GetHistoryAsync(new PageRequest(0, _historySize + 1));
+        var history = await cash.GetHistoryAsync(new PageRequest(0, _historySize + 1), HistoryPeriod.Range);
         IsOpen = _state.IsOpen;
         ShowSummary(_state.Open, _state.Summary);
         LastClosedText = _state.LastClosed is { ClosedAtUtc: { } closedAt } last
@@ -156,8 +169,9 @@ public sealed partial class CashViewModel(ICashService cash, FinancePrinter prin
         }
 
         SelectedSession = History.FirstOrDefault(row => row.Session.Id == selected);
-        HistoryTotal = history.TotalCount - (_state.IsOpen ? 1 : 0);
+        HistoryTotal = history.TotalCount - history.Items.Count(session => session.IsOpen);
         OnPropertyChanged(nameof(HasHistory));
+        OnPropertyChanged(nameof(ShowsHistory));
         OnPropertyChanged(nameof(HasMoreHistory));
     }
 
@@ -297,6 +311,25 @@ public sealed partial class CashViewModel(ICashService cash, FinancePrinter prin
 
         var summary = await cash.SummarizeAsync(session);
         await Services.Dialogs.ShowAsync(new CashSessionDialogViewModel(session, summary, () => printer.PrintCashSummary(session, summary)));
+    }
+
+    /// <summary>Grava em planilha os caixas do período, com troco, reforços, sangrias, despesas e a contagem.</summary>
+    [RelayCommand]
+    private async Task ExportHistoryAsync() => await sheets.ExportAsync(new ExportRequest(ExportKind.CashSessions) { Period = HistoryPeriod.Range });
+
+    /// <summary>Grava em planilha os reforços, sangrias e despesas dos caixas do período.</summary>
+    [RelayCommand]
+    private async Task ExportEntriesAsync() => await sheets.ExportAsync(new ExportRequest(ExportKind.CashEntries) { Period = HistoryPeriod.Range });
+
+    private PeriodFilter CreateHistoryPeriod()
+    {
+        var period = new PeriodFilter(clock, PeriodKind.All);
+        period.Changed += (_, _) =>
+        {
+            _historySize = HistoryPage;
+            Refresh();
+        };
+        return period;
     }
 
     [RelayCommand]

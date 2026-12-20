@@ -127,4 +127,13 @@ internal static class StockManagerData
         CREATE TRIGGER "TR_CashEntries_NoDelete" BEFORE DELETE ON "CashEntries"
         BEGIN SELECT RAISE(ABORT, 'Lançamentos do caixa não podem ser apagados.'); END;
         """);
+
+    /// <summary>Contas a pagar e pagamentos não são apagados: a conta lançada por engano é cancelada e o pagamento errado, estornado.</summary>
+    public static void ProtectPayables(MigrationBuilder migrationBuilder) => migrationBuilder.Sql("""
+        CREATE TRIGGER "TR_Payables_NoDelete" BEFORE DELETE ON "Payables"
+        BEGIN SELECT RAISE(ABORT, 'Contas a pagar não podem ser apagadas.'); END;
+
+        CREATE TRIGGER "TR_PayablePayments_NoDelete" BEFORE DELETE ON "PayablePayments"
+        BEGIN SELECT RAISE(ABORT, 'Pagamentos de contas não podem ser apagados.'); END;
+        """);
 }

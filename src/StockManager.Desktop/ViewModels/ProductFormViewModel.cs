@@ -535,7 +535,14 @@ public sealed partial class ProductFormViewModel : ObservableObject
             ? (AccessRight.StockAdjustments, "registrar saídas de estoque",
                 new StockEntry(family.Variations[0].Id, StockMovementKind.Withdrawal, quantity, "Retirada pelo cadastro de produtos"))
             : (AccessRight.StockEntries, "registrar entradas de estoque",
-                new StockEntry(family.Variations[0].Id, StockMovementKind.Purchase, quantity, "Compra de fornecedor", Document: Document));
+                new StockEntry(
+                    family.Variations[0].Id,
+                    StockMovementKind.Purchase,
+                    quantity,
+                    "Compra de fornecedor",
+                    Document: Document,
+                    SupplierId: family.SupplierId,
+                    UnitCost: _services.Access.Has(AccessRight.ViewCosts) ? family.Variations[0].Cost : null));
         var result = await _services.Guard.RunAsync(right, action, async () => await _stock.RegisterAsync(entry));
         Error = result?.ErrorMessage ?? string.Empty;
         return result?.Succeeded == true;

@@ -294,6 +294,9 @@ internal sealed class CatalogWriter(LabelStudioDbContext context)
             variation.UpdatedAtUtc = now;
         }
 
+        // O fornecedor digitado é ligado ao cadastro, que é criado na hora quando ainda não existe.
+        (family.SupplierId, family.Supplier) = await SupplierLinks.ResolveAsync(context, family.Supplier, now, cancellationToken);
+
         // O grafo inteiro é gravado: o que tem identificador é atualizado e o que não tem é incluído.
         context.Update(family);
         if (stored is not null)

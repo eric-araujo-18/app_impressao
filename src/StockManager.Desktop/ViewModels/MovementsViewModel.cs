@@ -1,11 +1,13 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LabelStudio.Application.DTOs;
+using LabelStudio.Application.Exchange;
 using LabelStudio.Application.Services;
 using LabelStudio.Domain.Entities;
 using LabelStudio.Domain.Enums;
 using LabelStudio.Domain.Services;
 using StockManager.Desktop.Controls;
+using StockManager.Desktop.Services;
 
 namespace StockManager.Desktop.ViewModels;
 
@@ -50,11 +52,13 @@ public sealed record MovementRow(StockMovement Movement)
 public sealed partial class MovementsViewModel : ListPageViewModel<MovementRow>
 {
     private readonly IStockService _stock;
+    private readonly SheetExporter _sheets;
 
-    public MovementsViewModel(IStockService stock, PageServices services, TimeProvider clock)
+    public MovementsViewModel(IStockService stock, SheetExporter sheets, PageServices services, TimeProvider clock)
         : base(services, new ListNoun("movimentação", "movimentações", IsFeminine: true))
     {
         _stock = stock;
+        _sheets = sheets;
         Period = new PeriodFilter(clock, PeriodKind.Last30Days);
         Period.Changed += (_, _) => ApplyFilters();
         Kind = Kinds[0];
@@ -101,20 +105,25 @@ public sealed partial class MovementsViewModel : ListPageViewModel<MovementRow>
 
     protected override async Task<PagedResult<MovementRow>> FetchAsync(PageRequest page)
     {
-        var filter = new MovementFilter
-        {
-            Text = SearchText,
-            Period = Period.Range,
-            Kind = Kind?.Value,
-            FamilyId = FamilyId,
-            ProductId = ProductId,
-        };
-        var found = await _stock.GetMovementsAsync(filter, page);
+        var found = await _stock.GetMovementsAsync(CreateFilter(), page);
         return new PagedResult<MovementRow>([.. found.Items.Select(movement => new MovementRow(movement))], found.TotalCount);
     }
 
     protected override async Task<bool> HasHiddenItemsAsync() =>
         (await _stock.GetMovementsAsync(new MovementFilter(), new PageRequest(0, 1))).TotalCount > 0;
+
+    private MovementFilter CreateFilter() => new()
+    {
+        Text = SearchText,
+        Period = Period.Range,
+        Kind = Kind?.Value,
+        FamilyId = FamilyId,
+        ProductId = ProductId,
+    };
+
+    /// <summary>Grava as movimentações em planilha, com a pesquisa, o período e o tipo escolhidos.</summary>
+    [RelayCommand]
+    private async Task ExportAsync() => await _sheets.ExportAsync(new ExportRequest(ExportKind.Movements) { Movements = CreateFilter() });
 
     protected override void ResetFilters()
     {

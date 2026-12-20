@@ -42,6 +42,14 @@ public sealed class StockMovement
     /// <summary>Número da nota fiscal ou de outro documento da compra; opcional.</summary>
     public string Document { get; set; } = string.Empty;
 
+    /// <summary>Fornecedor de quem a mercadoria veio, nas entradas por compra; opcional.</summary>
+    public int? SupplierId { get; set; }
+
+    public Supplier? Supplier { get; set; }
+
+    /// <summary>Custo de cada unidade nesta compra, quando informado; guarda o histórico de preços do fornecedor.</summary>
+    public decimal? UnitCost { get; set; }
+
     /// <summary>Usuário do Windows que fez o lançamento.</summary>
     public string RegisteredBy { get; set; } = string.Empty;
 

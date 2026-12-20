@@ -147,5 +147,15 @@ public sealed class FinanceTests(StoreHost host)
         Assert.Equal(1, (await app.Get<ISaleService>().SearchAsync(new(), new(0, 5))).TotalCount);
         Assert.Equal(4, (await app.Get<ICatalogService>().FindAsync(dress.Id))!.Stock);
         app.AssertAccessible();
+
+        // Perto do vencimento da segunda parcela, a tela inicial avisa, e "Ver parcelas" mostra só o que vence nos próximos 7 dias.
+        app.Clock.Now = new DateTimeOffset(2027, 2, 10, 15, 0, 0, TimeSpan.Zero);
+        Assert.True(home.HandleShortcut(System.Windows.Input.Key.F5, System.Windows.Input.ModifierKeys.None));
+        await app.WaitForAsync(() => home.DueSoonCountText == "1 parcela nos próximos 7 dias", "avisar a parcela que vence na semana");
+        home.ShowDueSoonCommand.Execute(null);
+        await app.WaitForAsync(
+            () => app.Shell.CurrentPage == receivables && receivables.Due.Option.Value == PeriodKind.Next7Days && receivables.Items.Count == 1,
+            "abrir as parcelas da semana");
+        Assert.Equal("2/3", receivables.Items[0].Installment);
     });
 }

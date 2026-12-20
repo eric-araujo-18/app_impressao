@@ -27,6 +27,13 @@ public sealed class StockRepository(IDbContextFactory<LabelStudioDbContext> cont
             .Skip(page.Skip)
             .Take(page.Size)
             .ToListAsync(cancellationToken);
+        var supplierIds = items.Where(movement => movement.SupplierId is not null).Select(movement => movement.SupplierId!.Value).Distinct().ToList();
+        if (supplierIds.Count > 0)
+        {
+            var suppliers = await context.Suppliers.AsNoTracking().Where(supplier => supplierIds.Contains(supplier.Id)).ToDictionaryAsync(supplier => supplier.Id, cancellationToken);
+            items.ForEach(movement => movement.Supplier = movement.SupplierId is { } id ? suppliers.GetValueOrDefault(id) : null);
+        }
+
         return new PagedResult<StockMovement>(items, await query.CountAsync(cancellationToken));
     }
 
@@ -103,6 +110,11 @@ public sealed class StockRepository(IDbContextFactory<LabelStudioDbContext> cont
         if (filter.Kind is { } kind)
         {
             query = query.Where(movement => movement.Kind == kind);
+        }
+
+        if (filter.SupplierId is { } supplier)
+        {
+            query = query.Where(movement => movement.SupplierId == supplier);
         }
 
         if (filter.Period.GetStartUtc(clock.LocalTimeZone) is { } start)

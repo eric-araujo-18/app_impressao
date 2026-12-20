@@ -32,6 +32,7 @@
                             <Button Style="{StaticResource Button.Ghost}" Content="Ajustar saldo" ui:Ui.Glyph="&#xE9E9;" Command="{Binding AdjustStockCommand}" ToolTip="Acerta o saldo pela contagem" />
                             <Button Style="{StaticResource Button.Ghost}" Content="Movimentações" ui:Ui.Glyph="&#xE81C;" Command="{Binding ShowMovementsCommand}" ToolTip="Enter ou dois cliques" />
                             <Button Style="{StaticResource Button.Ghost}" Content="Etiquetas" ui:Ui.Glyph="&#xE8EC;" Command="{Binding PrintLabelsCommand}" ToolTip="Leva os itens marcados para a lista de etiquetas" />
+                            <Button Style="{StaticResource Button.Ghost}" Content="Exportar" ui:Ui.Glyph="&#xE896;" Command="{Binding ExportCommand}" ToolTip="Grava a posição do estoque em planilha, com a pesquisa e os filtros escolhidos" />
                             <TextBlock DockPanel.Dock="Right" Style="{StaticResource Text.Muted}" Foreground="{DynamicResource Brush.AccentText}" Text="{Binding SelectionText}" VerticalAlignment="Center" Margin="0,0,8,0" />
                         </DockPanel>
                     </Border>

@@ -26,8 +26,9 @@ public static class StockMovementValidator
     /// <param name="reason">Motivo.</param>
     /// <param name="notes">Observações.</param>
     /// <param name="document">Número da nota fiscal ou de outro documento.</param>
+    /// <param name="unitCost">Custo de cada unidade, nas compras em que foi informado.</param>
     public static IReadOnlyList<ValidationIssue> Validate(
-        StockMovementKind kind, decimal quantity, MeasureUnit unit, string reason, string notes, string document = "")
+        StockMovementKind kind, decimal quantity, MeasureUnit unit, string reason, string notes, string document = "", decimal? unitCost = null)
     {
         ArgumentNullException.ThrowIfNull(reason);
         ArgumentNullException.ThrowIfNull(notes);
@@ -43,10 +44,11 @@ public static class StockMovementValidator
             issues.Add(ValidationIssue.Error("stock.quantity.zero", "Informe a quantidade."));
         }
 
-        FieldRules.Required(issues, "stock.reason.required", reason, "Informe o motivo.");
+        // O motivo é opcional: o tipo do lançamento já diz o essencial, como "Entrada" ou "Perda".
         FieldRules.MaxLength(issues, "stock.reason.length", "O motivo", reason, StockMovement.ReasonMaxLength);
         FieldRules.MaxLength(issues, "stock.notes.length", "As observações", notes, StockMovement.NotesMaxLength);
         FieldRules.MaxLength(issues, "stock.document.length", "O número da nota", document ?? string.Empty, StockMovement.DocumentMaxLength);
+        FieldRules.Amount(issues, "stock.cost", "O custo", unitCost, Product.MaxPrice);
         return issues;
     }
 }

@@ -47,6 +47,8 @@
                         <DockPanel Visibility="{Binding IsEmpty, Converter={StaticResource Visible}, ConverterParameter=not}">
                             <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" Padding="12,7">
                                 <DockPanel>
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource Button.Ghost}" Content="Exportar" ui:Ui.Glyph="&#xE896;" Command="{Binding ExportCommand}" VerticalAlignment="Center" Margin="8,0,0,0"
+                                            ToolTip="Grava os produtos da lista em planilha, uma linha por variação, com a pesquisa e os filtros escolhidos" />
                                     <TextBlock DockPanel.Dock="Right" Style="{StaticResource Text.Muted}" VerticalAlignment="Center" Margin="12,0,4,0">
                                         <Run Text="{Binding CountText, Mode=OneWay}" />
                                         <Run Text="{Binding SelectionText, Mode=OneWay}" Foreground="{DynamicResource Brush.AccentText}" />

@@ -27,7 +27,7 @@
         <StackPanel DockPanel.Dock="Top">
             <TextBlock Style="{StaticResource Text.Title}" Text="Importar e exportar" />
             <TextBlock Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,4,0,0"
-                       Text="Planilhas CSV, que abrem direto no Excel. Produtos, categorias e clientes exportados podem ser alterados e importados de volta." />
+                       Text="A importação lê planilhas do Excel (.xlsx) e CSV. As exportações saem em CSV, que abre direto no Excel; produtos, categorias e clientes exportados podem ser alterados e importados de volta." />
         </StackPanel>
 
         <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Margin="0,16,0,0">
@@ -80,8 +80,8 @@
                         <DockPanel>
                             <controls:PeriodPicker DockPanel.Dock="Right" DataContext="{Binding Period}" />
                             <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                                <TextBlock Style="{StaticResource Text.Subtitle}" Text="Exportar vendas e movimentações" />
-                                <TextBlock Style="{StaticResource Text.Caption}" Text="Só o que aconteceu no período escolhido." TextWrapping="Wrap" Margin="0,4,0,0" />
+                                <TextBlock Style="{StaticResource Text.Subtitle}" Text="Exportar vendas, compras, contas e caixas" />
+                                <TextBlock Style="{StaticResource Text.Caption}" Text="Só o que aconteceu no período escolhido. Nas contas a receber e a pagar, vale o dia do vencimento." TextWrapping="Wrap" Margin="0,4,0,0" />
                             </StackPanel>
                         </DockPanel>
                         <ItemsControl ItemsSource="{Binding Source={x:Static vm:ExchangeViewModel.PeriodExports}, Mode=OneTime}" ItemTemplate="{StaticResource ExportTemplate}"

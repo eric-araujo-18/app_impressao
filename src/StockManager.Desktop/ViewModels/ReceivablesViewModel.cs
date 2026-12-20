@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LabelStudio.Application.DTOs;
+using LabelStudio.Application.Exchange;
 using LabelStudio.Application.Services;
 using LabelStudio.Domain.Enums;
 using LabelStudio.Domain.Services;
@@ -18,15 +19,18 @@ public sealed partial class ReceivablesViewModel : ListPageViewModel<ReceivableR
     private readonly IReceivableService _receivables;
     private readonly SalesCoordinator _coordinator;
     private readonly TimeProvider _clock;
+    private readonly SheetExporter _sheets;
     private ReceivableList _found = ReceivableList.Empty;
 
-    public ReceivablesViewModel(IReceivableService receivables, SalesCoordinator coordinator, PageServices services, TimeProvider clock)
+    public ReceivablesViewModel(
+        IReceivableService receivables, SalesCoordinator coordinator, SheetExporter sheets, PageServices services, TimeProvider clock)
         : base(services, new ListNoun("parcela", "parcelas", IsFeminine: true), pageSize: 100)
     {
         _receivables = receivables;
         _coordinator = coordinator;
+        _sheets = sheets;
         _clock = clock;
-        Due = new PeriodFilter(clock, PeriodKind.All);
+        Due = new PeriodFilter(clock, PeriodKind.All, isDue: true);
         Due.Changed += (_, _) => ApplyFilters();
         ViewFilter = Views[0];
         MethodFilter = Methods[0];
@@ -96,12 +100,12 @@ public sealed partial class ReceivablesViewModel : ListPageViewModel<ReceivableR
     private bool CanPrintCarne => Selected?.Item.Payment.IsInstallment == true;
 
     /// <summary>Abre a lista já filtrada, vindo da tela inicial.</summary>
-    public void ShowView(ReceivableView view)
+    public void ShowView(ReceivableView view, PeriodKind due = PeriodKind.All)
     {
         ChangeFilters(() =>
         {
             SearchText = string.Empty;
-            Due.Reset();
+            Due.Choose(due);
             MethodFilter = Methods[0];
             ViewFilter = Views.Single(option => option.Value == view);
         });
@@ -170,4 +174,8 @@ public sealed partial class ReceivablesViewModel : ListPageViewModel<ReceivableR
 
     [RelayCommand(CanExecute = nameof(HasOneSelected))]
     private Task OpenSaleAsync() => _coordinator.OpenSaleAsync(Selected!.Item.Sale.Id);
+
+    /// <summary>Grava as parcelas da lista em planilha, com o que foi pago e o que falta, e os filtros da tela.</summary>
+    [RelayCommand]
+    private async Task ExportAsync() => await _sheets.ExportAsync(new ExportRequest(ExportKind.Receivables) { Receivables = CreateFilter() });
 }

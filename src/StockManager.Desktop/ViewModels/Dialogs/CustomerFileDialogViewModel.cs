@@ -62,7 +62,8 @@ public sealed record SaleHistoryEntry(Sale Sale)
                     Sale.Items.Find(item => item.Id == returned.SaleItemId) is { } item
                         ? SaleText.Item(item, returned.Quantity) + (returned.IsDamaged ? " com avaria" : string.Empty)
                         : string.Empty));
-                return $"Devolução em {SaleText.Day(saleReturn.ReturnedAtUtc)}: {items}, {BrazilianFormat.Money(saleReturn.Amount)}. Motivo: {saleReturn.Reason}";
+                var reason = saleReturn.Reason.Length > 0 ? $" Motivo: {saleReturn.Reason}" : string.Empty;
+                return $"Devolução em {SaleText.Day(saleReturn.ReturnedAtUtc)}: {items}, {BrazilianFormat.Money(saleReturn.Amount)}.{reason}";
             }).ToList();
             if (Sale.Status == SaleStatus.Cancelled && Sale.CancelledAtUtc is { } cancelledAt)
             {

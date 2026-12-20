@@ -85,12 +85,8 @@ public static class CashRegister
     {
         ArgumentNullException.ThrowIfNull(session);
         var issues = new List<ValidationIssue>();
+        // A origem do troco é opcional: quase sempre é o que ficou na gaveta do caixa anterior.
         CheckAmount(issues, "cash.opening.amount", "O valor inicial", session.OpeningAmount, allowsZero: true);
-        if (session.OpeningAmount > 0 && session.OpeningSource.Length == 0)
-        {
-            issues.Add(ValidationIssue.Error("cash.opening.source", "Informe de onde veio o dinheiro do troco inicial."));
-        }
-
         Validators.FieldRules.MaxLength(issues, "cash.opening.source.length", "A origem", session.OpeningSource, CashSession.SourceMaxLength);
         Validators.FieldRules.MaxLength(issues, "cash.opening.notes.length", "As observações", session.OpeningNotes, CashSession.NotesMaxLength);
         return issues;
@@ -106,12 +102,8 @@ public static class CashRegister
             issues.Add(ValidationIssue.Error("cash.entry.kind", "Escolha o tipo de lançamento."));
         }
 
+        // A descrição ajuda a conferir o caixa, mas não é obrigatória: sem ela, o lançamento aparece só com o tipo.
         CheckAmount(issues, "cash.entry.amount", "O valor", entry.Amount, allowsZero: false);
-        if (entry.Kind == CashEntryKind.Expense && entry.Description.Length == 0)
-        {
-            issues.Add(ValidationIssue.Error("cash.entry.description", "Informe com o que foi a despesa."));
-        }
-
         Validators.FieldRules.MaxLength(issues, "cash.entry.description.length", "A descrição", entry.Description, CashEntry.DescriptionMaxLength);
         return issues;
     }

@@ -7,7 +7,7 @@
              xmlns:vm="clr-namespace:StockManager.Desktop.ViewModels"
              mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:PeriodFilter}" Focusable="False">
     <StackPanel Orientation="Horizontal">
-        <ComboBox Width="160" ItemsSource="{Binding Source={x:Static vm:PeriodFilter.Options}, Mode=OneTime}" SelectedItem="{Binding Option}" AutomationProperties.Name="Período" />
+        <ComboBox Width="160" ItemsSource="{Binding Choices, Mode=OneTime}" SelectedItem="{Binding Option}" AutomationProperties.Name="Período" />
         <StackPanel Orientation="Horizontal" Visibility="{Binding IsCustom, Converter={StaticResource Visible}}">
             <ui:DateBox Date="{Binding From}" Width="140" Margin="8,0,0,0" AutomationProperties.Name="Data inicial" />
             <TextBlock Style="{StaticResource Text.Muted}" Text="até" VerticalAlignment="Center" Margin="8,0" />

@@ -59,6 +59,8 @@
     <DataTemplate DataType="{x:Type vm:ReceivablesViewModel}"><views:ReceivablesView /></DataTemplate>
     <DataTemplate DataType="{x:Type vm:CashViewModel}"><views:CashView /></DataTemplate>
     <DataTemplate DataType="{x:Type vm:CustomersViewModel}"><views:CustomersView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:SuppliersViewModel}"><views:SuppliersView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:PayablesViewModel}"><views:PayablesView /></DataTemplate>
     <DataTemplate DataType="{x:Type vm:ReportsViewModel}"><views:ReportsView /></DataTemplate>
     <DataTemplate DataType="{x:Type vm:ExchangeViewModel}"><views:ExchangeView /></DataTemplate>
     <DataTemplate DataType="{x:Type vm:BackupsViewModel}"><views:BackupsView /></DataTemplate>
@@ -75,6 +77,12 @@
     <DataTemplate DataType="{x:Type dialogs:CustomerDialogViewModel}"><dialogviews:CustomerDialogView /></DataTemplate>
     <DataTemplate DataType="{x:Type dialogs:CustomerPickerDialogViewModel}"><dialogviews:CustomerPickerDialogView /></DataTemplate>
     <DataTemplate DataType="{x:Type dialogs:CustomerFileDialogViewModel}"><dialogviews:CustomerFileDialogView /></DataTemplate>
+    <DataTemplate DataType="{x:Type dialogs:SupplierDialogViewModel}"><dialogviews:SupplierDialogView /></DataTemplate>
+    <DataTemplate DataType="{x:Type dialogs:SupplierFileDialogViewModel}"><dialogviews:SupplierFileDialogView /></DataTemplate>
+    <DataTemplate DataType="{x:Type dialogs:PayableDialogViewModel}"><dialogviews:PayableDialogView /></DataTemplate>
+    <DataTemplate DataType="{x:Type dialogs:PayDialogViewModel}"><dialogviews:PayDialogView /></DataTemplate>
+    <DataTemplate DataType="{x:Type dialogs:ReversePayableDialogViewModel}"><dialogviews:ReversePayableDialogView /></DataTemplate>
+    <DataTemplate DataType="{x:Type dialogs:CancelPayableDialogViewModel}"><dialogviews:CancelPayableDialogView /></DataTemplate>
     <DataTemplate DataType="{x:Type dialogs:FinishSaleDialogViewModel}"><dialogviews:FinishSaleDialogView /></DataTemplate>
     <DataTemplate DataType="{x:Type dialogs:SaleDoneDialogViewModel}"><dialogviews:SaleDoneDialogView /></DataTemplate>
     <DataTemplate DataType="{x:Type dialogs:SaleDetailDialogViewModel}"><dialogviews:SaleDetailDialogView /></DataTemplate>

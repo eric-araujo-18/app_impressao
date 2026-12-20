@@ -27,7 +27,7 @@
                 </ui:Field>
                 <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding ExpectedText, Mode=OneTime}" Margin="0,4,0,0" />
                 <ui:Notice Tone="Warning" Text="{Binding Warning}" Margin="0,8,0,0" />
-                <ui:Field Label="{Binding DescriptionLabel}" Margin="0,12,0,0">
+                <ui:Field Label="{Binding DescriptionLabel}" Hint="Opcional." Margin="0,12,0,0">
                     <ComboBox IsEditable="True" ItemsSource="{Binding Suggestions}" Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" ui:Ui.Watermark="Escolha ou escreva"
                               AutomationProperties.Name="{Binding DescriptionLabel}" />
                 </ui:Field>

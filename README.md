@@ -45,17 +45,19 @@ Os dois usam os mesmos dados, no mesmo computador: um produto cadastrado em um a
 
 ## O que o StockManager faz
 
-**Segue o jeito que a loja já trabalhava.** Módulos no alto (Início, Produtos, Vendas, Clientes, A Receber, Consultas, Caixa, Etiquetas e Ajustes) e, em Produtos, a lista e o formulário na mesma tela, com Novo, Cadastrar, Alterar e Excluir, como no sistema em planilha. Cores simples, no tema claro ou escuro.
+**Segue o jeito que a loja já trabalhava.** Módulos no alto (Início, Produtos, Vendas, Clientes, Fornecedores, A Receber, A Pagar, Consultas, Caixa, Etiquetas e Ajustes) e, em Produtos, a lista e o formulário na mesma tela, com Novo, Cadastrar, Alterar e Excluir, como no sistema em planilha. Só o essencial é obrigatório: o resto fica em branco até a loja precisar. Cores simples, no tema claro ou escuro.
 
 **Cadastra produtos.** Código de barras, nome, unidade, marca, fornecedor, compra, % de lucro, varejo, atacado com a quantidade mínima, estoque mínimo e outras informações. Para roupas com grade, tamanhos e cores viram variações, cada uma com código, código de barras e estoque próprios. Promoção, foto e categorias opcionais.
 
-**Controla o estoque sem apagar nada.** A compra entra pelo próprio formulário, com o número da nota fiscal: estoque atual + compras = estoque final. Entradas, saídas, ajustes, vendas, devoluções e cancelamentos ficam no histórico, com o saldo depois de cada um e quem fez. Um erro se corrige com outra movimentação.
+**Controla o estoque sem apagar nada.** A compra entra pelo próprio formulário, com o número da nota fiscal: estoque atual + compras = estoque final. Na entrada de mercadoria ficam também o fornecedor e o custo de cada peça. Entradas, saídas, ajustes, vendas, devoluções e cancelamentos ficam no histórico, com o saldo depois de cada um e quem fez. Um erro se corrige com outra movimentação. O guia [Estoque e contas na loja física](docs/stockmanager/estoque-na-loja-fisica.md) mostra a rotina recomendada: ponto de pedido, giro, curva ABC, contagem e custo médio.
 
 **Registra vendas.** Tela de caixa com leitor de código de barras ou pesquisa, varejo ou atacado, desconto, pagamento dividido entre várias formas, troco e o que ficou para receber depois. O comprovante, sem valor fiscal, sai em bobina de 80 ou 58 mm ou em folha A4. Devoluções e cancelamentos voltam ao estoque. O StockManager só **registra** como a venda foi paga: não cobra, não gera PIX nem boleto, não passa cartão e não guarda dados de cartão.
 
 **Vende no carnê e acompanha o que falta receber.** Carnê em parcelas mensais no nome do cliente, impresso com o canhoto da loja, além de fiado, boleto e cheque para depois. Em A Receber, as parcelas no prazo, vencidas e pagas em parte, com recebimento de uma ou de várias de uma vez, estorno e comprovante.
 
-**Confere o caixa.** Abertura com o troco, reforço, sangria e despesa, e o fechamento com a contagem da gaveta: o StockManager mostra quanto deveria haver, a sobra ou a falta e o resumo por forma de pagamento.
+**Confere o caixa.** Abertura com o troco, reforço, sangria e despesa, e o fechamento com a contagem da gaveta: o StockManager mostra quanto deveria haver, a sobra ou a falta e o resumo por forma de pagamento. Os caixas anteriores ficam guardados, com filtro de período.
+
+**Cuida dos fornecedores e do que a loja deve.** Cadastro de fornecedores com contato, condições de pagamento e prazo de entrega, e a ficha de cada um com os produtos, as compras e as contas. Em A Pagar, as notas em parcelas e as despesas fixas, como o aluguel do ano, com pagamento total ou parcial, estorno e cancelamento; o pagamento em dinheiro pode sair da gaveta do caixa. O Início avisa o que venceu e o que vence na semana.
 
 **Monta as etiquetas.** A lista de produtos e quantidades é montada no StockManager, com ou sem os preços de varejo e de atacado, e impressa pelo LabelStudio, com os modelos e as impressoras de lá.
 
@@ -63,9 +65,9 @@ Os dois usam os mesmos dados, no mesmo computador: um produto cadastrado em um a
 
 **Separa o que cada pessoa pode fazer.** Administrador e funcionários, com senha. O funcionário faz o que a loja liberar e, para o resto, pede a autorização de quem pode, que fica registrada.
 
-**Mostra como a loja está.** Início com as vendas do dia e do mês, o que falta receber e o que está acabando. Doze relatórios de vendas e de estoque, em planilha ou no papel com o logotipo da loja.
+**Mostra como a loja está.** Início com as vendas do dia e do mês, o que falta receber, o que falta pagar e o que está acabando. Doze relatórios de vendas e de estoque, em planilha ou no papel com o logotipo da loja.
 
-**Leva e traz planilhas.** Importa produtos, categorias e clientes com prévia linha a linha, sem gravar nada enquanto houver erro; a planilha de estoque do sistema antigo da loja é reconhecida como está. Exporta cadastros, estoque, vendas e movimentações.
+**Leva e traz planilhas.** Importa produtos, categorias e clientes de planilhas do Excel (.xlsx) ou CSV, com prévia linha a linha, sem gravar nada enquanto houver erro; a planilha de estoque do sistema antigo da loja é reconhecida como está. Cada tela exporta o que mostra, com os filtros escolhidos: cadastros, estoque, vendas, movimentações, compras, contas a receber e a pagar, pagamentos e caixas.
 
 **Guarda cópias.** Cópias de segurança conferidas, manuais e automáticas, com histórico e restauração.
 

@@ -31,7 +31,7 @@ public sealed class ShellViewModel(
 
     /// <summary>
     /// Módulos da barra do alto, na ordem do sistema que a loja usava: cada um abre a sua tela, e os que reúnem mais de uma mostram abas.
-    /// Alt e o número abrem o módulo.
+    /// Alt e o número abrem o módulo; Ajustes, o último, fica sem atalho.
     /// </summary>
     public override IReadOnlyList<NavigationModule> Modules { get; } =
     [
@@ -47,16 +47,18 @@ public sealed class ShellViewModel(
             new(StorePage.Sales, "Vendas realizadas", "\uE81C", null),
         ]),
         new("Clientes", "\uE716", 4, [new(StorePage.Customers, "Clientes", "\uE716", null)]),
-        new("A Receber", "\uE787", 5, [new(StorePage.Receivables, "Contas a receber", "\uE787", null)]),
-        new("Consultas", "\uE9D9", 6,
+        new("Fornecedores", "\uE821", 5, [new(StorePage.Suppliers, "Fornecedores", "\uE821", null)]),
+        new("A Receber", "\uE787", 6, [new(StorePage.Receivables, "Contas a receber", "\uE787", null)]),
+        new("A Pagar", "\uE825", 7, [new(StorePage.Payables, "Contas a pagar", "\uE825", null, AccessRight.ManagePayables)]),
+        new("Consultas", "\uE9D9", 8,
         [
             new(StorePage.Stock, "Estoque atual", "\uF156", null),
             new(StorePage.Movements, "Entradas e saídas", "\uE81C", null),
             new(StorePage.Reports, "Relatórios", "\uE9D9", null, AccessRight.ViewReports),
         ]),
-        new("Caixa", "\uE8EF", 7, [new(StorePage.Cash, "Caixa", "\uE8EF", null, AccessRight.OperateCashRegister)]),
-        new("Etiquetas", "\uE8EC", 8, [new(StorePage.Labels, "Etiquetas", "\uE8EC", null)]),
-        new("Ajustes", "\uE713", 9,
+        new("Caixa", "\uE8EF", 9, [new(StorePage.Cash, "Caixa", "\uE8EF", null, AccessRight.OperateCashRegister)]),
+        new("Etiquetas", "\uE8EC", 0, [new(StorePage.Labels, "Etiquetas", "\uE8EC", null)]),
+        new("Ajustes", "\uE713", null,
         [
             new(StorePage.Settings, "Configurações", "\uE713", null, AccessRight.ManageSettings),
             new(StorePage.Users, "Usuários", "\uE716", null, AccessRight.ManageUsers),
@@ -88,6 +90,8 @@ public sealed class ShellViewModel(
         StorePage.Labels => services.GetRequiredService<LabelsViewModel>(),
         StorePage.Receivables => services.GetRequiredService<ReceivablesViewModel>(),
         StorePage.Cash => services.GetRequiredService<CashViewModel>(),
+        StorePage.Suppliers => services.GetRequiredService<SuppliersViewModel>(),
+        StorePage.Payables => services.GetRequiredService<PayablesViewModel>(),
         _ => throw new ArgumentOutOfRangeException(nameof(page), page, "Tela desconhecida."),
     };
 

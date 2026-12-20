@@ -30,6 +30,8 @@ public enum AccessRight
     ExchangeData = 12,
     MakeBackups = 13,
     OperateCashRegister = 14,
+    ManageSuppliers = 15,
+    ManagePayables = 16,
 
     ManageSettings = 50,
     ManageUsers = 51,
@@ -62,6 +64,8 @@ public static class AccessText
         AccessRight.ExchangeData => "Importar e exportar planilhas",
         AccessRight.MakeBackups => "Fazer cópias de segurança",
         AccessRight.OperateCashRegister => "Abrir e fechar o caixa, lançar reforços, sangrias e despesas",
+        AccessRight.ManageSuppliers => "Cadastrar e alterar fornecedores",
+        AccessRight.ManagePayables => "Lançar, pagar e cancelar contas a pagar",
         AccessRight.ManageSettings => "Mudar as configurações da loja",
         AccessRight.ManageUsers => "Cadastrar usuários e definir permissões",
         AccessRight.RestoreData => "Restaurar cópias de segurança e mudar a pasta de dados",
@@ -81,6 +85,7 @@ public static class AccessText
         AccessRight.ViewReports => "Inclui o faturamento do dia e do mês.",
         AccessRight.ExchangeData => "As planilhas exportadas podem conter dados pessoais de clientes.",
         AccessRight.OperateCashRegister => "Quem fecha o caixa vê quanto deveria haver na gaveta.",
+        AccessRight.ManagePayables => "Sem ela, a tela de contas a pagar fica escondida.",
         _ => string.Empty,
     };
 

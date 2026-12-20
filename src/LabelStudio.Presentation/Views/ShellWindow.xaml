@@ -62,7 +62,8 @@
         <!-- Módulo da barra do alto: ícone em cima, nome embaixo. -->
         <Style x:Key="ModuleButton" TargetType="Button">
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-            <Setter Property="MinWidth" Value="84" />
+            <!-- Os onze módulos do StockManager cabem lado a lado numa janela de 1000 pixels. -->
+            <Setter Property="MinWidth" Value="80" />
             <Setter Property="Height" Value="60" />
             <Setter Property="Margin" Value="0,0,2,0" />
             <Setter Property="Padding" Value="10,0" />

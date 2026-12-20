@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LabelStudio.Application.DTOs;
+using LabelStudio.Application.Exchange;
 using LabelStudio.Application.Services;
 using LabelStudio.Domain.Entities;
 using LabelStudio.Domain.Enums;
@@ -47,6 +48,7 @@ public sealed partial class StockViewModel : ListPageViewModel<StockRow>
     private readonly ISettingsService _settings;
     private readonly CatalogCoordinator _coordinator;
     private readonly MovementsViewModel _movements;
+    private readonly SheetExporter _sheets;
 
     public StockViewModel(
         ICatalogService catalog,
@@ -54,9 +56,11 @@ public sealed partial class StockViewModel : ListPageViewModel<StockRow>
         ISettingsService settings,
         CatalogCoordinator coordinator,
         MovementsViewModel movements,
+        SheetExporter sheets,
         PageServices services)
         : base(services, new ListNoun("item", "itens"))
     {
+        _sheets = sheets;
         _catalog = catalog;
         _categories = categories;
         _settings = settings;
@@ -107,17 +111,22 @@ public sealed partial class StockViewModel : ListPageViewModel<StockRow>
         UsesCategories = _settings.Current.Store.UsesCategories;
         Categories = UsesCategories ? await CategoryOption.GetFilterAsync(_categories, Categories) : [CategoryOption.All];
         Category = CategoryOption.Find(Categories, Category);
-        var filter = new CatalogFilter
-        {
-            Text = SearchText,
-            CategoryId = Category?.Id,
-            WithoutCategory = Category?.WithoutCategory == true,
-            Level = Level?.Value,
-            IsActive = true,
-        };
-        var found = await _catalog.SearchVariationsAsync(filter, page);
+        var found = await _catalog.SearchVariationsAsync(CreateFilter(), page);
         return new PagedResult<StockRow>([.. found.Items.Select(product => new StockRow(product))], found.TotalCount);
     }
+
+    private CatalogFilter CreateFilter() => new()
+    {
+        Text = SearchText,
+        CategoryId = Category?.Id,
+        WithoutCategory = Category?.WithoutCategory == true,
+        Level = Level?.Value,
+        IsActive = true,
+    };
+
+    /// <summary>Grava a posição do estoque em planilha, com a pesquisa e os filtros da tela.</summary>
+    [RelayCommand]
+    private async Task ExportAsync() => await _sheets.ExportAsync(new ExportRequest(ExportKind.Stock) { Catalog = CreateFilter() });
 
     protected override void ResetFilters()
     {

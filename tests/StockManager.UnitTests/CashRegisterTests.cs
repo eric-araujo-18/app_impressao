@@ -68,11 +68,11 @@ public sealed class CashRegisterTests
     }
 
     [Fact]
-    public void Abertura_pede_a_origem_do_troco_so_quando_ha_dinheiro()
+    public void Abertura_aceita_o_troco_sem_dizer_de_onde_veio()
     {
         Assert.Empty(CashRegister.ValidateOpening(new CashSession { OpeningAmount = 0 }));
         Assert.Empty(CashRegister.ValidateOpening(new CashSession { OpeningAmount = 50, OpeningSource = CashSession.LeftoverSource }));
-        Assert.Equal(["cash.opening.source"], Codes(CashRegister.ValidateOpening(new CashSession { OpeningAmount = 50 })));
+        Assert.Empty(CashRegister.ValidateOpening(new CashSession { OpeningAmount = 50 }));
         Assert.Equal(["cash.opening.amount"], Codes(CashRegister.ValidateOpening(new CashSession { OpeningAmount = -1 })));
         Assert.Equal(["cash.opening.amount"], Codes(CashRegister.ValidateOpening(new CashSession { OpeningAmount = 0.001m, OpeningSource = "Cofre" })));
         Assert.Equal(["cash.opening.amount"], Codes(CashRegister.ValidateOpening(new CashSession { OpeningAmount = CashRegister.MaxAmount + 1, OpeningSource = "Cofre" })));
@@ -82,11 +82,14 @@ public sealed class CashRegisterTests
     }
 
     [Fact]
-    public void Despesa_precisa_dizer_com_o_que_foi()
+    public void Lancamento_do_caixa_pede_so_o_tipo_e_o_valor()
     {
         Assert.Empty(CashRegister.ValidateEntry(new CashEntry { Kind = CashEntryKind.Withdrawal, Amount = 30 }));
         Assert.Empty(CashRegister.ValidateEntry(new CashEntry { Kind = CashEntryKind.Expense, Amount = 12.5m, Description = "Material de limpeza" }));
-        Assert.Equal(["cash.entry.description"], Codes(CashRegister.ValidateEntry(new CashEntry { Kind = CashEntryKind.Expense, Amount = 12.5m })));
+        Assert.Empty(CashRegister.ValidateEntry(new CashEntry { Kind = CashEntryKind.Expense, Amount = 12.5m }));
+        Assert.Equal(
+            ["cash.entry.description.length"],
+            Codes(CashRegister.ValidateEntry(new CashEntry { Kind = CashEntryKind.Expense, Amount = 1, Description = new string('a', CashEntry.DescriptionMaxLength + 1) })));
         Assert.Equal(["cash.entry.amount"], Codes(CashRegister.ValidateEntry(new CashEntry { Kind = CashEntryKind.Addition, Amount = 0 })));
         Assert.Equal(["cash.entry.kind"], Codes(CashRegister.ValidateEntry(new CashEntry { Kind = 0, Amount = 10 })));
         Assert.Equal(

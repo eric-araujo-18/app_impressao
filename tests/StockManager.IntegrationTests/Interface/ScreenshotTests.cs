@@ -178,10 +178,79 @@ public sealed class ScreenshotTests(StoreHost host)
         register.OpenSessionCommand.Execute(null);
         await CaptureDialogAsync<CashSessionDialogViewModel>(app, $"{suffix}-dialogo-caixa-anterior");
 
+        await SuppliersAsync(app, suffix, today);
+
         await app.GoToAsync(StorePage.Home);
         await Task.Delay(300);
         await app.IdleAsync();
         Save(app, $"{suffix}-pagina-Home-com-contas");
+    }
+
+    /// <summary>Fornecedores e contas a pagar, com uma compra parcelada, o aluguel do ano e uma conta vencida.</summary>
+    private static async Task SuppliersAsync(RunningStore app, string suffix, DateOnly today)
+    {
+        var supplier = await app.Get<ISupplierService>().SaveAsync(new Supplier
+        {
+            Name = "Calçados Sul",
+            CompanyName = "Calçados Sul Indústria e Comércio Ltda",
+            Document = "11222333000181",
+            ContactName = "Marcos Vieira",
+            Phone = "5133334444",
+            WhatsApp = "51912345678",
+            Email = "vendas@calcadossul.com.br",
+            Address = "Rua das Fábricas, 1200",
+            City = "Novo Hamburgo",
+            State = "RS",
+            PaymentTerms = "30/60/90 dias",
+            LeadTimeDays = 15,
+        });
+        Assert.True(supplier.Succeeded, supplier.ErrorMessage);
+        var bills = app.Get<IPayableService>();
+        Assert.True((await bills.AddAsync(new PayableDraft
+        {
+            SupplierId = supplier.Value!.Id, Description = "Nota 889", Document = "889", Amount = 570, FirstDueOn = today.AddDays(20), Installments = 3,
+        })).Succeeded);
+        Assert.True((await bills.AddAsync(new PayableDraft { Category = PayableCategory.Energy, Amount = 180.4m, FirstDueOn = today.AddDays(-3) })).Succeeded);
+        Assert.True((await bills.AddAsync(new PayableDraft
+        {
+            Category = PayableCategory.Rent, Amount = 1500, FirstDueOn = today.AddDays(5), Installments = 12, Mode = InstallmentMode.Repeat,
+        })).Succeeded);
+
+        await app.GoToAsync(StorePage.Suppliers);
+        var suppliers = Assert.IsType<SuppliersViewModel>(app.Shell.CurrentPage);
+        await app.WaitForAsync(() => suppliers.Items.Count > 0, "listar os fornecedores");
+        await app.IdleAsync();
+        Save(app, $"{suffix}-pagina-Suppliers-com-fornecedor");
+        suppliers.SetSelection(suppliers.Items.Take(1).ToList());
+        suppliers.EditCommand.Execute(null);
+        await CaptureDialogAsync<SupplierDialogViewModel>(app, $"{suffix}-dialogo-fornecedor");
+        suppliers.OpenCommand.Execute(null);
+        await CaptureDialogAsync<SupplierFileDialogViewModel>(app, $"{suffix}-dialogo-ficha-fornecedor");
+
+        await app.GoToAsync(StorePage.Payables);
+        var payables = Assert.IsType<PayablesViewModel>(app.Shell.CurrentPage);
+        await app.WaitForAsync(() => payables.Items.Count > 0, "listar as contas");
+        await app.IdleAsync();
+        Save(app, $"{suffix}-pagina-Payables-com-contas");
+        payables.AddCommand.Execute(null);
+        var draft = await app.DialogAsync<PayableDialogViewModel>();
+        (draft.Amount, draft.Installments) = (900, PayableDialogViewModel.InstallmentChoices.Single(choice => choice.Value == 3));
+        await CaptureDialogAsync<PayableDialogViewModel>(app, $"{suffix}-dialogo-nova-conta");
+        payables.SetSelection(payables.Items.Take(2).ToList());
+        payables.PayCommand.Execute(null);
+        var pay = await app.DialogAsync<PayDialogViewModel>();
+        (pay.Method, pay.Amount) = (PayDialogViewModel.Methods.Single(method => method.Value == PaymentMethod.Cash), 200);
+        await CaptureDialogAsync<PayDialogViewModel>(app, $"{suffix}-dialogo-pagar-contas");
+
+        var energy = (await bills.SearchAsync(new PayableFilter { Category = PayableCategory.Energy })).Items[0];
+        Assert.True((await bills.PayAsync(new PaymentDraft { Lines = [new PayableLine(energy.Id, 100)], PaidOn = today })).Succeeded);
+        await app.WaitForAsync(() => payables.Items.Any(row => row.Item.Paid > 0), "mostrar o pagamento");
+        payables.SetSelection(payables.Items.Where(row => row.Item.Paid > 0).ToList());
+        payables.ReverseCommand.Execute(null);
+        await CaptureDialogAsync<ReversePayableDialogViewModel>(app, $"{suffix}-dialogo-estornar-pagamento");
+        payables.SetSelection(payables.Items.Where(row => row.Item.Paid == 0).Take(1).ToList());
+        payables.CancelCommand.Execute(null);
+        await CaptureDialogAsync<CancelPayableDialogViewModel>(app, $"{suffix}-dialogo-cancelar-conta");
     }
 
     private static async Task CaptureDialogAsync<T>(RunningStore app, string name)

@@ -2,6 +2,7 @@ using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LabelStudio.Application.DTOs;
+using LabelStudio.Application.Exchange;
 using LabelStudio.Application.Services;
 using LabelStudio.Domain.Entities;
 using LabelStudio.Domain.Enums;
@@ -49,12 +50,14 @@ public sealed partial class SalesViewModel : ListPageViewModel<SaleRow>
 {
     private readonly ISaleService _sales;
     private readonly SalesCoordinator _coordinator;
+    private readonly SheetExporter _sheets;
 
-    public SalesViewModel(ISaleService sales, SalesCoordinator coordinator, PageServices services, TimeProvider clock)
+    public SalesViewModel(ISaleService sales, SalesCoordinator coordinator, SheetExporter sheets, PageServices services, TimeProvider clock)
         : base(services, new ListNoun("venda", "vendas", IsFeminine: true))
     {
         _sales = sales;
         _coordinator = coordinator;
+        _sheets = sheets;
         Period = new PeriodFilter(clock, PeriodKind.Last30Days);
         Period.Changed += (_, _) => ApplyFilters();
         StatusFilter = Statuses[0];
@@ -141,6 +144,14 @@ public sealed partial class SalesViewModel : ListPageViewModel<SaleRow>
         PaymentFilter = PaymentStatuses[0];
         MethodFilter = Methods[0];
     }
+
+    /// <summary>Grava as vendas da lista em planilha, uma linha por venda, com os filtros da tela.</summary>
+    [RelayCommand]
+    private async Task ExportAsync() => await _sheets.ExportAsync(new ExportRequest(ExportKind.Sales) { Sales = CreateFilter() });
+
+    /// <summary>Grava os produtos vendidos nas vendas da lista, uma linha por item.</summary>
+    [RelayCommand]
+    private async Task ExportItemsAsync() => await _sheets.ExportAsync(new ExportRequest(ExportKind.SaleItems) { Sales = CreateFilter() });
 
     private SaleFilter CreateFilter() => new()
     {

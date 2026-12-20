@@ -129,7 +129,7 @@ public sealed partial class ImportDialogViewModel : DialogViewModel<ImportSummar
         }
 
         var rows = table.Rows.Count == 1 ? "1 linha" : $"{table.Rows.Count:N0} linhas";
-        FileText = $"{fileName} · {rows} · {table.EncodingName} · separador {table.SeparatorName}";
+        FileText = $"{fileName} · {rows} · {table.Description}";
         Mode = Modes[0];
     }
 

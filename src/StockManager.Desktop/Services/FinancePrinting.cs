@@ -188,7 +188,10 @@ public static class FinanceDocuments
 
         var cash = ReceiptDocument.Section();
         ReceiptDocument.AddPair(cash, "Dinheiro na gaveta", string.Empty).FontWeight = FontWeights.SemiBold;
-        ReceiptDocument.AddPair(cash, $"Troco inicial ({session.OpeningSource})", BrazilianFormat.Money(summary.Opening));
+        ReceiptDocument.AddPair(
+            cash,
+            session.OpeningSource.Length > 0 ? $"Troco inicial ({session.OpeningSource})" : "Troco inicial",
+            BrazilianFormat.Money(summary.Opening));
         ReceiptDocument.AddPair(cash, "(+) Vendas em dinheiro", BrazilianFormat.Money(summary.CashSales));
         ReceiptDocument.AddPair(cash, "(+) Parcelas pagas em dinheiro", BrazilianFormat.Money(summary.CashReceipts));
         ReceiptDocument.AddPair(cash, "(+) Reforços", BrazilianFormat.Money(summary.Additions));

@@ -220,7 +220,8 @@ public sealed class CatalogRepository(IDbContextFactory<LabelStudioDbContext> co
         return new CatalogSuggestions(
             await GetDistinctAsync(context.ProductFamilies.Select(family => family.Brand)),
             await GetDistinctAsync(context.ProductFamilies.Select(family => family.Manufacturer)),
-            await GetDistinctAsync(context.ProductFamilies.Select(family => family.Supplier)),
+            // Os fornecedores vêm do cadastro deles, que inclui os escritos nos produtos.
+            await GetDistinctAsync(context.Suppliers.Where(supplier => supplier.IsActive).Select(supplier => supplier.Name)),
             await GetDistinctAsync(context.Products.Select(product => product.Size)),
             await GetDistinctAsync(context.Products.Select(product => product.Color)),
             await GetDistinctAsync(context.ProductFamilies.Select(family => family.Location)));

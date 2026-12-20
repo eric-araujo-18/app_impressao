@@ -166,25 +166,35 @@ de imprimir, para que devoluções e cancelamentos apareçam.
 6. O StockManager não gera PDF nem planilha de etiquetas: a impressão, inclusive em PDF pela impressora "Microsoft Print to PDF", é
    do LabelStudio.
 
-## 10. Importar e exportar (CSV)
+## 10. Importar (Excel e CSV) e exportar (CSV)
 
-Exporta produtos com variações, categorias, clientes, estoque, movimentações, vendas, itens, pagamentos e relatórios, em UTF-8 com
-marca de ordem, `;` e vírgula decimal, para abrir direto no Excel.
+Exporta produtos com variações, categorias, clientes, fornecedores, estoque, movimentações, compras, vendas, itens, pagamentos,
+contas a receber, recebimentos, contas a pagar, contas pagas, caixas, lançamentos do caixa e relatórios, em UTF-8 com marca de ordem,
+`;` e vírgula decimal, para abrir direto no Excel. Cada lista tem o seu botão Exportar, que grava o que ela mostra com a pesquisa e os
+filtros da tela.
 
 Importa produtos com variações, categorias, clientes e estoque inicial, inclusive a planilha de estoque do sistema antigo da loja,
 cujas colunas são reconhecidas pelo nome (as de totais e de situação ficam de fora, porque são calculadas): escolher arquivo, associar colunas, ver erros por linha e a
-prévia, escolher o que fazer com registros existentes (só novos, só atualizar, ou ambos) e confirmar. Reconhece UTF-8 e Windows-1252,
-`;`, `,` e tabulação, valores e datas brasileiros. Nada é gravado antes da confirmação; a gravação é uma transação. Quantidades
-importadas viram movimentações. Modelos prontos para baixar.
+prévia, escolher o que fazer com registros existentes (só novos, só atualizar, ou ambos) e confirmar. Lê pastas de trabalho do Excel
+(`.xlsx` e `.xlsm`) e CSV em UTF-8 ou Windows-1252, com `;`, `,` ou tabulação, valores e datas brasileiros. Nada é gravado antes da
+confirmação; a gravação é uma transação. Quantidades importadas viram movimentações. Modelos prontos para baixar, em `.xlsx`.
 
 Decisões da implementação:
 
-1. **Exportação.** Cadastros e estoque saem completos; movimentações, vendas, itens vendidos e pagamentos, do período escolhido.
+1. **Exportação.** Cadastros e estoque saem completos; movimentações, compras, vendas, itens vendidos, pagamentos, contas, recebimentos
+   e caixas, do período escolhido. Contas a pagar e contas pagas pedem também "Lançar, pagar e cancelar contas a pagar", e caixas e
+   lançamentos, "Abrir e fechar o caixa"; o que se deve a cada fornecedor só sai na planilha de fornecedores para quem cuida das contas.
    Produtos, categorias e clientes saem com os mesmos cabeçalhos da importação, para voltar a ser importados; a coluna
    "Identificador" reconhece a variação mesmo que o código mude. Custos só saem para quem pode vê-los. Textos que começam com `=`,
    `+`, `-` ou `@` ganham um apóstrofo, para o Excel não os tratar como fórmula; números negativos ficam como estão.
-2. **Leitura.** UTF-8 com ou sem marca, UTF-16 e Windows-1252; o separador vem da primeira linha ou de uma linha `sep=`. Arquivos do
-   Excel (`.xlsx`) são recusados com a orientação de salvar como CSV. Limite de 50.000 linhas e 30 MB.
+2. **Leitura.** O formato vem do conteúdo, não da extensão. No Excel, sem precisar dele instalado: a aba e a linha do cabeçalho são as
+   que têm mais colunas reconhecidas, entre as dez primeiras linhas preenchidas de cada aba, o que pula títulos em cima da tabela; as
+   abas visíveis vêm antes das escondidas. Os valores chegam como se tivessem sido digitados: números com vírgula decimal e até 15
+   algarismos, datas `dd/mm/aaaa`, verdadeiro e falso como Sim e Não, fórmulas pelo último resultado gravado e códigos em formato
+   `0000000000000` com os zeros à esquerda. Arquivos `.xls`, `.xlsb`, `.ods` e pastas protegidas por senha são recusados com a orientação
+   de salvar como `.xlsx`. No CSV, UTF-8 com ou sem marca, UTF-16 e Windows-1252, e o separador vem da primeira linha ou de uma linha
+   `sep=`. Limite de 50.000 linhas e 30 MB. O modelo baixado é uma pasta de trabalho com o cabeçalho fixo e as colunas de códigos,
+   documentos e telefones formatadas como texto.
 3. **Colunas.** Reconhecidas pelo nome e por sinônimos comuns, sem diferença de acentos e maiúsculas, e ajustáveis antes da prévia.
    Uma coluna alimenta um campo só, e é preciso associar ao menos uma que identifique o registro.
 4. **Reconhecimento.** Produtos pelo identificador, código da variação, código de barras ou código do produto; pelo nome só quando a
@@ -297,7 +307,8 @@ Controle de quem usa o StockManager e do que cada pessoa pode fazer, pedido depo
    segurança.
 4. O que pode ser liberado ao funcionário, ação por ação: ver custos e margens, cadastrar e alterar produtos e categorias, desativar e
    excluir produtos, saídas e ajustes de estoque, cancelar vendas e registrar devoluções, descontos acima do limite, excluir clientes,
-   relatórios, importar e exportar.
+   cadastrar e alterar fornecedores, lançar, pagar e cancelar contas a pagar, relatórios, importar e exportar. Sem a permissão de contas
+   a pagar, o módulo A Pagar fica escondido e as listas e fichas de fornecedores não mostram o que a loja deve a eles.
 5. Exclusivo dos administradores: configurações, usuários e permissões, restauração de cópias e mudança da pasta de dados.
 6. Sem a permissão, a tela pede o usuário e a senha de alguém que a tenha. A autorização vale só para aquela ação, com as janelas que
    ela abrir, e fica registrada com os dois nomes.
