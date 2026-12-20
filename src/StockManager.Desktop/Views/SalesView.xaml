@@ -49,7 +49,7 @@
                         <DockPanel>
                             <TextBlock DockPanel.Dock="Right" Style="{StaticResource Text.Muted}" Text="{Binding CountText}" VerticalAlignment="Top" Margin="8,8,6,0" />
                             <WrapPanel Margin="0,0,0,-6">
-                                <controls:PeriodPicker DataContext="{Binding Period}" Margin="0,0,8,6" />
+                                <controls:PeriodPicker Filter="{Binding Period}" />
                                 <ComboBox Width="190" ItemsSource="{Binding Source={x:Static vm:SalesViewModel.Statuses}, Mode=OneTime}" SelectedItem="{Binding StatusFilter}" AutomationProperties.Name="Situação da venda" Margin="0,0,8,6" />
                                 <ComboBox Width="180" ItemsSource="{Binding Source={x:Static vm:SalesViewModel.PaymentStatuses}, Mode=OneTime}" SelectedItem="{Binding PaymentFilter}" AutomationProperties.Name="Situação do pagamento" Margin="0,0,8,6" />
                                 <ComboBox Width="200" ItemsSource="{Binding Source={x:Static vm:SalesViewModel.Methods}, Mode=OneTime}" SelectedItem="{Binding MethodFilter}" AutomationProperties.Name="Modalidade de pagamento" Margin="0,0,8,6" />

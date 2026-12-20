@@ -26,7 +26,7 @@
                                     ToolTip="Grava as movimentações em planilha, com a pesquisa, o período e o tipo escolhidos" />
                             <TextBlock DockPanel.Dock="Right" Style="{StaticResource Text.Muted}" Text="{Binding CountText}" VerticalAlignment="Top" Margin="8,8,6,0" />
                             <WrapPanel Margin="0,0,0,-6">
-                                <controls:PeriodPicker DataContext="{Binding Period}" Margin="0,0,8,6" />
+                                <controls:PeriodPicker Filter="{Binding Period}" />
                                 <ComboBox Width="190" ItemsSource="{Binding Source={x:Static vm:MovementsViewModel.Kinds}, Mode=OneTime}" SelectedItem="{Binding Kind}" AutomationProperties.Name="Tipo" Margin="0,0,8,6" />
                                 <Border Style="{StaticResource Badge}" Background="{DynamicResource Brush.AccentSoft}" CornerRadius="17" Padding="14,0,4,0" Height="34" Margin="0,0,8,6" Visibility="{Binding OnlyText, Converter={StaticResource Visible}}">
                                     <StackPanel Orientation="Horizontal">

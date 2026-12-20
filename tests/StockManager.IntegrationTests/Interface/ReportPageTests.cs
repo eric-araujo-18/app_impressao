@@ -97,7 +97,7 @@ public sealed class ReportPageTests(StoreHost host)
         app.Desk.NextPath = target;
         reports.ExportCommand.Execute(null);
         await app.NotificationAsync("Relatório \"Posição de estoque\" gravado em planilha.");
-        var lines = Encoding.UTF8.GetString(await File.ReadAllBytesAsync(target + ".csv")).TrimStart('﻿').Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+        var lines = ExportedSheet.Lines(await File.ReadAllBytesAsync(target + ".xlsx"));
         Assert.Equal("Código;Produto;Tamanho;Cor;Saldo;Custo;Valor a custo;Preço;Valor a venda", lines[0]);
         Assert.EndsWith(";Cinto de couro;;;2;61,00;122,00;129,00;258,00", lines[1], StringComparison.Ordinal);
         Assert.Equal("Total;;;;2;;122,00;;258,00", lines[^1]);

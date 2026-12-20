@@ -78,10 +78,7 @@
             </ScrollViewer>
 
             <DockPanel Grid.Column="2">
-                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
-                    <TextBlock Style="{StaticResource Text.Muted}" Text="Compras e contas de:" VerticalAlignment="Center" Margin="0,0,8,0" />
-                    <controls:PeriodPicker DataContext="{Binding Period}" HorizontalAlignment="Left" />
-                </DockPanel>
+                <controls:PeriodPicker DockPanel.Dock="Top" Filter="{Binding Period}" Label="Compras e contas de:" Margin="0,0,0,6" />
                 <UniformGrid DockPanel.Dock="Top" Rows="1">
                     <Border Style="{StaticResource Card}" Padding="14,10" Margin="0,0,10,0">
                         <StackPanel>

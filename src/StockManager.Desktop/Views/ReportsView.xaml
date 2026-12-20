@@ -59,7 +59,7 @@
                         <StackPanel>
                             <DockPanel>
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
-                                    <Button Content="Exportar…" ui:Ui.Glyph="&#xE8A5;" Command="{Binding ExportCommand}" ToolTip="Grava o relatório em uma planilha CSV" />
+                                    <Button Content="Exportar…" ui:Ui.Glyph="&#xE8A5;" Command="{Binding ExportCommand}" ToolTip="Grava o relatório em uma planilha do Excel" />
                                     <Button Style="{StaticResource Button.Primary}" Content="Imprimir…" ui:Ui.Glyph="&#xE749;" Command="{Binding PrintCommand}" Margin="8,0,0,0"
                                             ToolTip="Imprime com o logotipo e os dados da loja; na janela de impressão, também dá para salvar em PDF" />
                                 </StackPanel>
@@ -69,11 +69,10 @@
                                 </StackPanel>
                             </DockPanel>
                             <WrapPanel Margin="0,12,0,-6">
-                                <controls:PeriodPicker DataContext="{Binding Period}" Margin="0,0,8,6"
-                                                       Visibility="{Binding DataContext.UsesPeriod, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource Visible}}" />
+                                <controls:PeriodPicker Filter="{Binding Period}" Visibility="{Binding UsesPeriod, Converter={StaticResource Visible}}" />
                                 <ComboBox Width="220" ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}" AutomationProperties.Name="Categoria" Margin="0,0,8,6"
                                           Visibility="{Binding UsesCategory, Converter={StaticResource Visible}}" />
-                                <TextBlock Style="{StaticResource Text.Muted}" Text="{Binding Table.Scope}" VerticalAlignment="Center" Margin="4,0,8,6" />
+                                <TextBlock Style="{StaticResource Text.Muted}" Text="{Binding Table.Scope}" VerticalAlignment="Center" Margin="0,0,8,6" />
                                 <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding CountText}" VerticalAlignment="Center" Margin="0,0,0,6" />
                             </WrapPanel>
                         </StackPanel>

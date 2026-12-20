@@ -34,7 +34,7 @@ public sealed class PayableTests : StoreTest
     {
         var result = await App.Get<IExportService>().ExportAsync(request, Token);
         Assert.True(result.Succeeded, result.ErrorMessage);
-        return result.Value!.Rows == 0 ? [] : [.. CsvReader.Read(result.Value.Content).Value!.Rows];
+        return result.Value!.Rows == 0 ? [] : [.. ExportedSheet.Read(result.Value.Content).Rows];
     }
 
     [Fact]

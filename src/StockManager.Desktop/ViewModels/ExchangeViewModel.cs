@@ -4,6 +4,7 @@ using LabelStudio.Application.DTOs;
 using LabelStudio.Application.Exchange;
 using LabelStudio.Application.Services;
 using LabelStudio.Domain.Enums;
+using StockManager.Desktop.Services;
 using StockManager.Desktop.ViewModels.Dialogs;
 
 namespace StockManager.Desktop.ViewModels;
@@ -23,20 +24,17 @@ public sealed record ImportOption(ImportKind Kind, string Title, string Descript
 }
 
 /// <summary>
-/// Planilhas: exportar os dados da loja em CSV, que abre direto no Excel, e importar produtos, categorias e clientes de pastas de trabalho do
-/// Excel ou de CSV. A importação sempre mostra uma prévia linha por linha, e nada é gravado antes da confirmação.
+/// Planilhas do Excel: exportar os dados da loja e importar produtos, categorias e clientes, de pastas de trabalho do Excel ou de CSV. A
+/// importação sempre mostra uma prévia linha por linha, e nada é gravado antes da confirmação.
 /// </summary>
 public sealed partial class ExchangeViewModel : StorePageViewModel
 {
-    public static readonly FileFilter CsvFilter = new("Planilha CSV", CsvFile.Extension);
-
     /// <summary>Planilhas que a importação lê: as do Excel e as CSV, num filtro só.</summary>
     public static readonly FileFilter ImportFilter = new("Planilha do Excel ou CSV", XlsxFile.Extension)
     {
         OtherExtensions = [XlsxFile.MacroExtension, CsvFile.Extension],
     };
 
-    public static readonly FileFilter TemplateFilter = new("Pasta de Trabalho do Excel", XlsxFile.Extension);
 
     private readonly IExportService _exports;
     private readonly IImportService _imports;
@@ -121,7 +119,7 @@ public sealed partial class ExchangeViewModel : StorePageViewModel
             }
 
             var file = result.Value!;
-            if (Services.Files.PickFileToSave($"Exportar {option.Title.ToLowerInvariant()}", file.FileName, CsvFilter) is not { } path)
+            if (Services.Files.PickFileToSave($"Exportar {option.Title.ToLowerInvariant()}", file.FileName, SheetExporter.SheetFilter) is not { } path)
             {
                 return;
             }
@@ -155,7 +153,7 @@ public sealed partial class ExchangeViewModel : StorePageViewModel
     {
         ArgumentNullException.ThrowIfNull(option);
         var template = _imports.GetTemplate(option.Kind);
-        if (Services.Files.PickFileToSave($"Baixar o modelo de {option.Title.ToLowerInvariant()}", template.FileName, TemplateFilter) is { } path
+        if (Services.Files.PickFileToSave($"Baixar o modelo de {option.Title.ToLowerInvariant()}", template.FileName, SheetExporter.SheetFilter) is { } path
             && await SaveAsync(path, template.Content))
         {
             Services.Notifications.ShowSuccess(

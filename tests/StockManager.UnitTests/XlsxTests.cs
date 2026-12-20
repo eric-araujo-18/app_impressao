@@ -34,11 +34,34 @@ public sealed class XlsxTests
 
         var table = Read(file.Content);
         Assert.Equal(["Código de barras", "Nome", "Preço", "Estoque", "Início"], table.Headers);
-        Assert.Equal(["0789123456781", "Camiseta \"básica\" & cia", "59,9", "10", "01/12/2026"], table.Rows[0].Cells);
+        Assert.Equal(["0789123456781", "Camiseta \"básica\" & cia", "59,90", "10", "01/12/2026"], table.Rows[0].Cells);
         Assert.Equal([string.Empty, "Cinto", "-5,5"], table.Rows[1].Cells);
         Assert.Equal((2, 3), (table.Rows[0].Line, table.Rows[1].Line));
         Assert.Equal("aba \"Produtos modelo\"", table.Description);
         Assert.Equal(["A", "Z", "AA", "AZ", "BA", "XFD"], new[] { 0, 25, 26, 51, 52, 16_383 }.Select(XlsxSheet.ColumnName));
+    }
+
+    [Fact]
+    public void Exportacao_grava_valores_e_datas_que_o_Excel_soma_e_codigos_como_texto()
+    {
+        var sheet = new XlsxSheet(["Venda", "Data", "Código de barras", "Total", "Peso", "Quantidade", "Observação"]) { Title = "Vendas" };
+        sheet.Add("000123", "14/12/2026 09:30", "7891234567895", "1500,00", "0,250", "-2", "=SOMA(A1:A9)");
+        var file = sheet.ToFile("Vendas 2026-12-14");
+        Assert.Equal("Vendas 2026-12-14.xlsx", file.FileName);
+        Assert.Contains("name=\"Vendas\"", Part(file.Content, "xl/workbook.xml"), StringComparison.Ordinal);
+
+        // A venda e o código de barras ficam como texto; a data é data, o total tem duas casas, e nada vira fórmula.
+        var xml = Part(file.Content, "xl/worksheets/sheet1.xml");
+        var moment = new DateTime(2026, 12, 14, 9, 30, 0).ToOADate().ToString("R", CultureInfo.InvariantCulture);
+        Assert.Contains("<c r=\"A2\" t=\"inlineStr\"><is><t>000123</t></is></c>", xml, StringComparison.Ordinal);
+        Assert.Contains($"<c r=\"B2\" s=\"5\"><v>{moment}</v></c>", xml, StringComparison.Ordinal);
+        Assert.Contains("<c r=\"C2\" t=\"inlineStr\"><is><t>7891234567895</t></is></c>", xml, StringComparison.Ordinal);
+        Assert.Contains("<c r=\"D2\" s=\"3\"><v>1500.00</v></c>", xml, StringComparison.Ordinal);
+        Assert.Contains("<c r=\"E2\"><v>0.250</v></c>", xml, StringComparison.Ordinal);
+        Assert.Contains("<c r=\"F2\"><v>-2</v></c>", xml, StringComparison.Ordinal);
+        Assert.DoesNotContain("<f>", xml, StringComparison.Ordinal);
+
+        Assert.Equal(["000123", "14/12/2026 09:30", "7891234567895", "1500,00", "0,25", "-2", "=SOMA(A1:A9)"], Read(file.Content).Rows[0].Cells);
     }
 
     [Fact]
@@ -93,7 +116,7 @@ public sealed class XlsxTests
         Assert.Equal(("Estoque", 3, "aba \"Estoque\" · cabeçalho na linha 3"), (table.Sheet, table.HeaderLine, table.Description));
         Assert.Equal(["Código de barras", "Produto", "Coluna 3", "Valor unit. varejo", "Estoque", "Cadastro", "Ativo"], table.Headers);
         Assert.Equal([4, 5, 7], table.Rows.Select(row => row.Line));
-        Assert.Equal(["7891234567895", "Camiseta", string.Empty, "59,9", "3", "14/12/2026", "Sim"], table.Rows[0].Cells);
+        Assert.Equal(["7891234567895", "Camiseta", string.Empty, "59,90", "3", "14/12/2026", "Sim"], table.Rows[0].Cells);
         Assert.Equal(["0000000000789", "Calça", string.Empty, "#DIV/0!", string.Empty, "14/12/2026 12:00"], table.Rows[1].Cells);
         Assert.Equal(["Sem referência", "Outro"], table.Rows[2].Cells);
 

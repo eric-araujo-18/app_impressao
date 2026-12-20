@@ -83,7 +83,7 @@ public sealed class SupplierPagesTests(StoreHost host)
         app.Desk.NextPath = Path.Combine(folder, "compras");
         file.ExportPurchasesCommand.Execute(null);
         await app.NotificationAsync("Planilha de compras gravada, com 1 linha.");
-        Assert.True(File.Exists(Path.Combine(folder, "compras.csv")));
+        Assert.True(File.Exists(Path.Combine(folder, "compras.xlsx")));
         file.DoneCommand.Execute(null);
         await app.DialogsClosedAsync();
 

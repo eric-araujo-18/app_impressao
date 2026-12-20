@@ -27,7 +27,7 @@
         <StackPanel DockPanel.Dock="Top">
             <TextBlock Style="{StaticResource Text.Title}" Text="Importar e exportar" />
             <TextBlock Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,4,0,0"
-                       Text="A importação lê planilhas do Excel (.xlsx) e CSV. As exportações saem em CSV, que abre direto no Excel; produtos, categorias e clientes exportados podem ser alterados e importados de volta." />
+                       Text="As exportações saem em planilhas do Excel (.xlsx), com valores e datas prontos para somar e filtrar. A importação lê .xlsx e CSV; produtos, categorias e clientes exportados podem ser alterados e importados de volta." />
         </StackPanel>
 
         <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Margin="0,16,0,0">
@@ -77,13 +77,9 @@
                 <!-- Exportar o que aconteceu no período -->
                 <Border Style="{StaticResource Card}" Margin="0,16,0,0" Padding="20,18,20,8">
                     <StackPanel>
-                        <DockPanel>
-                            <controls:PeriodPicker DockPanel.Dock="Right" DataContext="{Binding Period}" />
-                            <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                                <TextBlock Style="{StaticResource Text.Subtitle}" Text="Exportar vendas, compras, contas e caixas" />
-                                <TextBlock Style="{StaticResource Text.Caption}" Text="Só o que aconteceu no período escolhido. Nas contas a receber e a pagar, vale o dia do vencimento." TextWrapping="Wrap" Margin="0,4,0,0" />
-                            </StackPanel>
-                        </DockPanel>
+                        <TextBlock Style="{StaticResource Text.Subtitle}" Text="Exportar vendas, compras, contas e caixas" />
+                        <TextBlock Style="{StaticResource Text.Caption}" Text="Só o que aconteceu no período escolhido. Nas contas a receber e a pagar, vale o dia do vencimento." TextWrapping="Wrap" Margin="0,4,0,0" />
+                        <controls:PeriodPicker Filter="{Binding Period}" Label="Período:" Margin="0,12,0,-6" />
                         <ItemsControl ItemsSource="{Binding Source={x:Static vm:ExchangeViewModel.PeriodExports}, Mode=OneTime}" ItemTemplate="{StaticResource ExportTemplate}"
                                       Focusable="False" AutomationProperties.Name="Movimentos que podem ser exportados" Margin="0,10,0,0" />
                     </StackPanel>

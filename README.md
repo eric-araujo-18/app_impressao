@@ -67,7 +67,7 @@ Os dois usam os mesmos dados, no mesmo computador: um produto cadastrado em um a
 
 **Mostra como a loja está.** Início com as vendas do dia e do mês, o que falta receber, o que falta pagar e o que está acabando. Doze relatórios de vendas e de estoque, em planilha ou no papel com o logotipo da loja.
 
-**Leva e traz planilhas.** Importa produtos, categorias e clientes de planilhas do Excel (.xlsx) ou CSV, com prévia linha a linha, sem gravar nada enquanto houver erro; a planilha de estoque do sistema antigo da loja é reconhecida como está. Cada tela exporta o que mostra, com os filtros escolhidos: cadastros, estoque, vendas, movimentações, compras, contas a receber e a pagar, pagamentos e caixas.
+**Leva e traz planilhas.** Importa produtos, categorias e clientes de planilhas do Excel (.xlsx) ou CSV, com prévia linha a linha, sem gravar nada enquanto houver erro; a planilha de estoque do sistema antigo da loja é reconhecida como está. Cada tela exporta o que mostra, com os filtros escolhidos, em planilhas do Excel (.xlsx) com valores e datas prontos para somar e filtrar: cadastros, estoque, vendas, movimentações, compras, contas a receber e a pagar, pagamentos, caixas e relatórios.
 
 **Guarda cópias.** Cópias de segurança conferidas, manuais e automáticas, com histórico e restauração.
 

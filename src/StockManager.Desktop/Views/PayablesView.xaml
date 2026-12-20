@@ -61,9 +61,12 @@
                                 <ComboBox Width="140" ItemsSource="{Binding Source={x:Static vm:PayablesViewModel.Views}, Mode=OneTime}" SelectedItem="{Binding ViewFilter}" AutomationProperties.Name="Situação da conta" Margin="0,0,8,6" />
                                 <ComboBox Width="190" ItemsSource="{Binding SupplierChoices}" SelectedItem="{Binding SupplierFilter}" AutomationProperties.Name="Fornecedor" Margin="0,0,8,6" />
                                 <ComboBox Width="190" ItemsSource="{Binding Source={x:Static vm:PayablesViewModel.Categories}, Mode=OneTime}" SelectedItem="{Binding CategoryFilter}" AutomationProperties.Name="Categoria" Margin="0,0,8,6" />
-                                <ComboBox Width="120" ItemsSource="{Binding Source={x:Static vm:PayablesViewModel.Dates}, Mode=OneTime}" SelectedItem="{Binding DateFilter}" AutomationProperties.Name="Data do período"
-                                          ToolTip="A que data o período se refere: vencimento, dia do pagamento ou dia em que a conta foi lançada" Margin="0,0,8,6" />
-                                <controls:PeriodPicker DataContext="{Binding Period}" Margin="0,0,8,6" />
+                                <controls:PeriodPicker Filter="{Binding Period}">
+                                    <controls:PeriodPicker.Prefix>
+                                        <ComboBox Width="120" ItemsSource="{Binding Source={x:Static vm:PayablesViewModel.Dates}, Mode=OneTime}" SelectedItem="{Binding DateFilter}" AutomationProperties.Name="Data do período"
+                                                  ToolTip="A que data o período se refere: vencimento, dia do pagamento ou dia em que a conta foi lançada" Margin="0,0,8,0" />
+                                    </controls:PeriodPicker.Prefix>
+                                </controls:PeriodPicker>
                             </WrapPanel>
                         </DockPanel>
                     </Border>

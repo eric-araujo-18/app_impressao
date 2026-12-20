@@ -39,7 +39,7 @@ public sealed class ExchangeTests : StoreTest
         var export = await Exports.ExportAsync(ExportKind.Products, new DateRange(), Token);
 
         Assert.True(export.Succeeded, export.ErrorMessage);
-        Assert.Equal($"Produtos {Today:yyyy-MM-dd}.csv", export.Value!.FileName);
+        Assert.Equal($"Produtos {Today:yyyy-MM-dd}.xlsx", export.Value!.FileName);
         Assert.Equal(5, export.Value.Rows);
         var request = Request(ImportKind.Products, export.Value.Content);
         Assert.Equal(ImportFields.Product.All.Count, request.Columns.Count);
@@ -329,7 +329,7 @@ public sealed class ExchangeTests : StoreTest
         Assert.DoesNotContain(Imports.GetFields(ImportKind.Products), field => field.IsCost);
         Assert.False(Imports.SuggestColumns(ImportKind.Products, request.Table).ContainsKey(ImportFields.Product.Cost));
         var export = await Exports.ExportAsync(ExportKind.Products, new DateRange(), Token);
-        Assert.DoesNotContain("Custo", Encoding.UTF8.GetString(export.Value!.Content), StringComparison.Ordinal);
+        Assert.DoesNotContain(ExportedSheet.Read(export.Value!.Content).Headers, header => header.Contains("Custo", StringComparison.Ordinal));
         var template = Imports.Read(Imports.GetTemplate(ImportKind.Products).Content, ImportKind.Products).Value!;
         Assert.DoesNotContain(template.Headers, header => header.Contains("Custo", StringComparison.Ordinal));
     }
@@ -372,8 +372,8 @@ public sealed class ExchangeTests : StoreTest
             ExportKind.Movements, day, row => string.Join(';', row[5], row[7], row[10])));
 
         var file = (await Exports.ExportAsync(ExportKind.Sales, day, Token)).Value!;
-        Assert.Equal("Vendas 2026-12-14 a 2026-12-14.csv", file.FileName);
-        Assert.StartsWith("﻿Venda;Data;Cliente;", Encoding.UTF8.GetString(file.Content), StringComparison.Ordinal);
+        Assert.Equal("Vendas 2026-12-14 a 2026-12-14.xlsx", file.FileName);
+        Assert.Equal(["Venda", "Data", "Cliente"], ExportedSheet.Read(file.Content).Headers.Take(3));
     }
 
     private static ProductFamily SampleShirt() => new()
@@ -400,12 +400,6 @@ public sealed class ExchangeTests : StoreTest
     private static string Describe(ImportPreview preview) =>
         string.Join(Environment.NewLine, preview.Rows.Select(row => $"{row.Line} {row.Action} {row.Item}: {row.Details} {string.Join(" | ", row.Issues)}"));
 
-    private static CsvTable Table(byte[] content)
-    {
-        var result = CsvReader.Read(content);
-        Assert.True(result.Succeeded, result.ErrorMessage);
-        return result.Value!;
-    }
 
     private ImportRequest Request(ImportKind kind, string csv, ImportMode mode = ImportMode.AddAndUpdate) =>
         Request(kind, Encoding.UTF8.GetBytes(csv), mode);
@@ -443,6 +437,6 @@ public sealed class ExchangeTests : StoreTest
     {
         var result = await Exports.ExportAsync(kind, period, Token);
         Assert.True(result.Succeeded, result.ErrorMessage);
-        return result.Value!.Rows == 0 ? [] : [.. Table(result.Value.Content).Rows.Select(select)];
+        return result.Value!.Rows == 0 ? [] : [.. ExportedSheet.Read(result.Value.Content).Rows.Select(select)];
     }
 }

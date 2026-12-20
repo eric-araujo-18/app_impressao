@@ -166,12 +166,12 @@ de imprimir, para que devoluções e cancelamentos apareçam.
 6. O StockManager não gera PDF nem planilha de etiquetas: a impressão, inclusive em PDF pela impressora "Microsoft Print to PDF", é
    do LabelStudio.
 
-## 10. Importar (Excel e CSV) e exportar (CSV)
+## 10. Importar (Excel e CSV) e exportar (Excel)
 
 Exporta produtos com variações, categorias, clientes, fornecedores, estoque, movimentações, compras, vendas, itens, pagamentos,
-contas a receber, recebimentos, contas a pagar, contas pagas, caixas, lançamentos do caixa e relatórios, em UTF-8 com marca de ordem,
-`;` e vírgula decimal, para abrir direto no Excel. Cada lista tem o seu botão Exportar, que grava o que ela mostra com a pesquisa e os
-filtros da tela.
+contas a receber, recebimentos, contas a pagar, contas pagas, caixas, lançamentos do caixa e relatórios em pastas de trabalho do Excel
+(`.xlsx`), que também abrem no LibreOffice e no Google Planilhas. Cada lista tem o seu botão Exportar, que grava o que ela mostra com a
+pesquisa e os filtros da tela.
 
 Importa produtos com variações, categorias, clientes e estoque inicial, inclusive a planilha de estoque do sistema antigo da loja,
 cujas colunas são reconhecidas pelo nome (as de totais e de situação ficam de fora, porque são calculadas): escolher arquivo, associar colunas, ver erros por linha e a
@@ -185,8 +185,11 @@ Decisões da implementação:
    e caixas, do período escolhido. Contas a pagar e contas pagas pedem também "Lançar, pagar e cancelar contas a pagar", e caixas e
    lançamentos, "Abrir e fechar o caixa"; o que se deve a cada fornecedor só sai na planilha de fornecedores para quem cuida das contas.
    Produtos, categorias e clientes saem com os mesmos cabeçalhos da importação, para voltar a ser importados; a coluna
-   "Identificador" reconhece a variação mesmo que o código mude. Custos só saem para quem pode vê-los. Textos que começam com `=`,
-   `+`, `-` ou `@` ganham um apóstrofo, para o Excel não os tratar como fórmula; números negativos ficam como estão.
+   "Identificador" reconhece a variação mesmo que o código mude. Custos só saem para quem pode vê-los. Uma aba com o nome da
+   planilha e o cabeçalho fixo; valores em reais saem como números com duas casas, quantidades como números e datas como datas, para
+   somar e filtrar no Excel. Códigos com zero à esquerda ou com mais de 11 algarismos, como os de barras, ficam como texto, e nenhum
+   texto vira fórmula, mesmo começando com `=`. Lida de volta, a planilha devolve os valores como o Excel os mostra, e por isso a
+   exportação de produtos volta pela importação sem mudar nada.
 2. **Leitura.** O formato vem do conteúdo, não da extensão. No Excel, sem precisar dele instalado: a aba e a linha do cabeçalho são as
    que têm mais colunas reconhecidas, entre as dez primeiras linhas preenchidas de cada aba, o que pula títulos em cima da tabela; as
    abas visíveis vêm antes das escondidas. Os valores chegam como se tivessem sido digitados: números com vírgula decimal e até 15

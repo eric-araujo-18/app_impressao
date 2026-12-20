@@ -38,8 +38,8 @@ public sealed record ExportRequest(ExportKind Kind)
 }
 
 /// <summary>
-/// Exportação em CSV para abrir direto no Excel. Produtos, categorias e clientes saem com os mesmos cabeçalhos da importação, para voltar a ser
-/// importados; custos só saem para quem pode vê-los.
+/// Exportação em pastas de trabalho do Excel (.xlsx), com valores e datas que o Excel soma e filtra. Produtos, categorias e clientes saem com
+/// os mesmos cabeçalhos da importação, para voltar a ser importados; custos só saem para quem pode vê-los.
 /// </summary>
 public interface IExportService
 {
@@ -49,10 +49,10 @@ public interface IExportService
     /// <param name="kind">O que exportar.</param>
     /// <param name="period">Dias incluídos, nas exportações que pedem período.</param>
     /// <param name="cancellationToken">Cancelamento.</param>
-    Task<OperationResult<CsvFile>> ExportAsync(ExportKind kind, DateRange period, CancellationToken cancellationToken = default);
+    Task<OperationResult<XlsxFile>> ExportAsync(ExportKind kind, DateRange period, CancellationToken cancellationToken = default);
 
     /// <summary>Exporta o que uma tela mostra, com os filtros dela.</summary>
-    Task<OperationResult<CsvFile>> ExportAsync(ExportRequest request, CancellationToken cancellationToken = default);
+    Task<OperationResult<XlsxFile>> ExportAsync(ExportRequest request, CancellationToken cancellationToken = default);
 }
 
 /// <inheritdoc cref="IExportService"/>
@@ -89,15 +89,15 @@ public sealed class ExportService(
         _ => "Produtos",
     };
 
-    public Task<OperationResult<CsvFile>> ExportAsync(ExportKind kind, DateRange period, CancellationToken cancellationToken = default) =>
+    public Task<OperationResult<XlsxFile>> ExportAsync(ExportKind kind, DateRange period, CancellationToken cancellationToken = default) =>
         ExportAsync(new ExportRequest(kind) { Period = period }, cancellationToken);
 
-    public async Task<OperationResult<CsvFile>> ExportAsync(ExportRequest request, CancellationToken cancellationToken = default)
+    public async Task<OperationResult<XlsxFile>> ExportAsync(ExportRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
         if (await access.DemandAsync(AccessRight.ExchangeData, cancellationToken) is { Succeeded: false } denied)
         {
-            return Operation.Failure<CsvFile>(denied.Issues);
+            return Operation.Failure<XlsxFile>(denied.Issues);
         }
 
         // As contas e o caixa da loja só saem para quem cuida deles.
@@ -109,7 +109,7 @@ public sealed class ExportService(
         };
         if (owner is { } right && await access.DemandAsync(right, cancellationToken) is { Succeeded: false } hidden)
         {
-            return Operation.Failure<CsvFile>(hidden.Issues);
+            return Operation.Failure<XlsxFile>(hidden.Issues);
         }
 
         var period = GetPeriod(request);
@@ -135,6 +135,7 @@ public sealed class ExportService(
                 request.Movements ?? new MovementFilter { Kind = StockMovementKind.Purchase, Period = period }, showsCosts, cancellationToken),
             _ => await ExportProductsAsync(request.Catalog, showsCosts, cancellationToken),
         };
+        sheet.Title = GetTitle(request.Kind);
         return Operation.Success(sheet.ToFile(request.FileName ?? GetFileName(request.Kind, period)));
     }
 
@@ -170,10 +171,10 @@ public sealed class ExportService(
     /// <summary>Dias de atraso de quem venceu e não foi pago; vazio para o resto.</summary>
     private static string Late(DateOnly due, DateOnly today, bool isOverdue) => isOverdue ? Count(today.DayNumber - due.DayNumber) : string.Empty;
 
-    private async Task<CsvSheet> ExportProductsAsync(CatalogFilter? filter, bool showsCosts, CancellationToken cancellationToken)
+    private async Task<XlsxSheet> ExportProductsAsync(CatalogFilter? filter, bool showsCosts, CancellationToken cancellationToken)
     {
         var fields = ProductColumns.All.Where(field => showsCosts || !field.IsCost).ToList();
-        var sheet = new CsvSheet([.. fields.Select(field => field.Name)]);
+        var sheet = new XlsxSheet([.. fields.Select(field => field.Name)]);
         var families = (await catalog.SearchAsync(filter ?? new CatalogFilter(), PageRequest.All, cancellationToken)).Items;
         foreach (var family in families)
         {
@@ -223,9 +224,9 @@ public sealed class ExportService(
         return sheet;
     }
 
-    private async Task<CsvSheet> ExportCategoriesAsync(CancellationToken cancellationToken)
+    private async Task<XlsxSheet> ExportCategoriesAsync(CancellationToken cancellationToken)
     {
-        var sheet = new CsvSheet([.. ImportFields.Category.All.Select(field => field.Name)]);
+        var sheet = new XlsxSheet([.. ImportFields.Category.All.Select(field => field.Name)]);
         foreach (var category in await categories.GetAllAsync(cancellationToken))
         {
             sheet.Add(category.Name, category.Parent?.Name ?? string.Empty, CsvValues.Bool(category.IsActive));
@@ -234,9 +235,9 @@ public sealed class ExportService(
         return sheet;
     }
 
-    private async Task<CsvSheet> ExportCustomersAsync(string? text, CancellationToken cancellationToken)
+    private async Task<XlsxSheet> ExportCustomersAsync(string? text, CancellationToken cancellationToken)
     {
-        var sheet = new CsvSheet([.. ImportFields.Customer.All.Select(field => field.Name)]);
+        var sheet = new XlsxSheet([.. ImportFields.Customer.All.Select(field => field.Name)]);
         foreach (var customer in (await customers.SearchAsync(text, PageRequest.All, cancellationToken)).Items)
         {
             sheet.Add(
@@ -261,7 +262,7 @@ public sealed class ExportService(
     }
 
     /// <summary>Posição do estoque. Saldos negativos são pendências de contagem e não entram no valor.</summary>
-    private async Task<CsvSheet> ExportStockAsync(CatalogFilter? filter, bool showsCosts, CancellationToken cancellationToken)
+    private async Task<XlsxSheet> ExportStockAsync(CatalogFilter? filter, bool showsCosts, CancellationToken cancellationToken)
     {
         List<string> headers = ["Código", "Produto", "Tamanho", "Cor", "Categoria", "Unidade", "Saldo", "Estoque mínimo", "Situação"];
         if (showsCosts)
@@ -270,7 +271,7 @@ public sealed class ExportService(
         }
 
         headers.AddRange(["Preço de venda", "Valor a venda", "Ativo"]);
-        var sheet = new CsvSheet(headers);
+        var sheet = new XlsxSheet(headers);
         var variations = filter is null
             ? (await catalog.SearchAsync(new CatalogFilter(), PageRequest.All, cancellationToken)).Items
                 .SelectMany(family => family.Variations.Select(variation => (Family: family, Variation: variation)))
@@ -309,7 +310,7 @@ public sealed class ExportService(
         return sheet;
     }
 
-    private async Task<CsvSheet> ExportMovementsAsync(MovementFilter filter, bool showsCosts, CancellationToken cancellationToken)
+    private async Task<XlsxSheet> ExportMovementsAsync(MovementFilter filter, bool showsCosts, CancellationToken cancellationToken)
     {
         List<string> headers =
         [
@@ -321,7 +322,7 @@ public sealed class ExportService(
             headers.Add("Custo unitário");
         }
 
-        var sheet = new CsvSheet(headers);
+        var sheet = new XlsxSheet(headers);
         var movements = (await stock.GetMovementsAsync(filter, PageRequest.All, cancellationToken)).Items;
         foreach (var movement in movements.Reverse())
         {
@@ -358,9 +359,9 @@ public sealed class ExportService(
     private async Task<IEnumerable<Sale>> GetSalesAsync(SaleFilter filter, CancellationToken cancellationToken) =>
         (await sales.SearchAsync(filter, PageRequest.All, cancellationToken)).Items.Reverse();
 
-    private CsvSheet ExportSales(IEnumerable<Sale> list)
+    private XlsxSheet ExportSales(IEnumerable<Sale> list)
     {
-        var sheet = new CsvSheet(
+        var sheet = new XlsxSheet(
         [
             "Venda", "Data", "Cliente", "Situação", "Pagamento", "Peças", "Subtotal", "Desconto de promoção", "Desconto nos itens", "Desconto na venda",
             "Total", "Devolvido", "Reembolsado", "Recebido", "A receber", "Registrada por", "Desconto autorizado por", "Cancelada em", "Cancelada por",
@@ -395,7 +396,7 @@ public sealed class ExportService(
         return sheet;
     }
 
-    private CsvSheet ExportItems(IEnumerable<Sale> list, bool showsCosts)
+    private XlsxSheet ExportItems(IEnumerable<Sale> list, bool showsCosts)
     {
         List<string> headers =
         [
@@ -408,7 +409,7 @@ public sealed class ExportService(
         }
 
         headers.AddRange(["Quantidade devolvida", "Valor devolvido"]);
-        var sheet = new CsvSheet(headers);
+        var sheet = new XlsxSheet(headers);
         foreach (var sale in list)
         {
             foreach (var item in sale.Items)
@@ -444,9 +445,9 @@ public sealed class ExportService(
     }
 
     /// <summary>Pagamentos informados pelo operador. Só modalidade, valores e referência: nenhum dado de cartão é guardado.</summary>
-    private CsvSheet ExportPayments(IEnumerable<Sale> list)
+    private XlsxSheet ExportPayments(IEnumerable<Sale> list)
     {
-        var sheet = new CsvSheet(
+        var sheet = new XlsxSheet(
         [
             "Venda", "Data", "Cliente", "Situação da venda", "Modalidade", "Valor", "Recebido", "Parcelas", "Valor da parcela", "Vencimento",
             "Referência", "Observações",
@@ -474,7 +475,7 @@ public sealed class ExportService(
         return sheet;
     }
 
-    private async Task<CsvSheet> ExportSuppliersAsync(SupplierFilter filter, CancellationToken cancellationToken)
+    private async Task<XlsxSheet> ExportSuppliersAsync(SupplierFilter filter, CancellationToken cancellationToken)
     {
         // Quanto se deve a cada fornecedor só sai para quem cuida das contas a pagar.
         var showsDebts = access.Has(AccessRight.ManagePayables);
@@ -489,7 +490,7 @@ public sealed class ExportService(
         }
 
         headers.AddRange(["Ativo", "Observações"]);
-        var sheet = new CsvSheet(headers);
+        var sheet = new XlsxSheet(headers);
         foreach (var summary in (await suppliers.SearchAsync(filter, PageRequest.All, cancellationToken)).Items)
         {
             var supplier = summary.Supplier;
@@ -523,9 +524,9 @@ public sealed class ExportService(
     }
 
     /// <summary>Parcelas a receber, com o que já foi pago e o que falta, na ordem de vencimento.</summary>
-    private async Task<CsvSheet> ExportReceivablesAsync(ReceivableFilter filter, CancellationToken cancellationToken)
+    private async Task<XlsxSheet> ExportReceivablesAsync(ReceivableFilter filter, CancellationToken cancellationToken)
     {
-        var sheet = new CsvSheet(
+        var sheet = new XlsxSheet(
         [
             "Vencimento", "Venda", "Data da venda", "Cliente", "Forma", "Parcela", "Valor", "Abatido em devolução", "Recebido", "Em aberto", "Situação",
             "Dias de atraso", "Último recebimento", "Referência", "Observações",
@@ -557,9 +558,9 @@ public sealed class ExportService(
     }
 
     /// <summary>Pagamentos de parcelas recebidos no período, inclusive os estornados, que ficam marcados.</summary>
-    private async Task<CsvSheet> ExportReceiptsAsync(DateRange period, CancellationToken cancellationToken)
+    private async Task<XlsxSheet> ExportReceiptsAsync(DateRange period, CancellationToken cancellationToken)
     {
-        var sheet = new CsvSheet(
+        var sheet = new XlsxSheet(
         [
             "Recebido em", "Registrado em", "Venda", "Cliente", "Parcela", "Vencimento", "Forma", "Valor", "Situação", "Estornado em", "Estornado por",
             "Motivo do estorno", "Observações", "Registrado por",
@@ -600,9 +601,9 @@ public sealed class ExportService(
         return found.Items.Reverse();
     }
 
-    private async Task<CsvSheet> ExportCashSessionsAsync(DateRange period, CancellationToken cancellationToken)
+    private async Task<XlsxSheet> ExportCashSessionsAsync(DateRange period, CancellationToken cancellationToken)
     {
-        var sheet = new CsvSheet(
+        var sheet = new XlsxSheet(
         [
             "Caixa", "Situação", "Aberto em", "Aberto por", "Troco inicial", "Origem do troco", "Reforços", "Sangrias", "Despesas", "Fechado em",
             "Fechado por", "Esperado na gaveta", "Contado", "Diferença", "Ficou na gaveta", "Observações da abertura", "Observações do fechamento",
@@ -636,9 +637,9 @@ public sealed class ExportService(
     }
 
     /// <summary>Reforços, sangrias e despesas dos caixas abertos no período.</summary>
-    private async Task<CsvSheet> ExportCashEntriesAsync(DateRange period, CancellationToken cancellationToken)
+    private async Task<XlsxSheet> ExportCashEntriesAsync(DateRange period, CancellationToken cancellationToken)
     {
-        var sheet = new CsvSheet(["Data", "Caixa", "Tipo", "Valor", "Descrição", "Registrado por"]);
+        var sheet = new XlsxSheet(["Data", "Caixa", "Tipo", "Valor", "Descrição", "Registrado por"]);
         foreach (var session in await GetSessionsAsync(period, cancellationToken))
         {
             foreach (var entry in session.Entries.OrderBy(entry => entry.OccurredAtUtc).ThenBy(entry => entry.Id))
@@ -656,9 +657,9 @@ public sealed class ExportService(
         return sheet;
     }
 
-    private async Task<CsvSheet> ExportPayablesAsync(PayableFilter filter, CancellationToken cancellationToken)
+    private async Task<XlsxSheet> ExportPayablesAsync(PayableFilter filter, CancellationToken cancellationToken)
     {
-        var sheet = new CsvSheet(
+        var sheet = new XlsxSheet(
         [
             "Vencimento", "Fornecedor", "Categoria", "Descrição", "Documento", "Parcela", "Valor", "Pago", "Em aberto", "Situação", "Dias de atraso",
             "Último pagamento", "Lançada em", "Lançada por", "Cancelada em", "Cancelada por", "Motivo do cancelamento", "Observações",
@@ -692,9 +693,9 @@ public sealed class ExportService(
     }
 
     /// <summary>Pagamentos de contas feitos no período, inclusive os estornados, que ficam marcados.</summary>
-    private async Task<CsvSheet> ExportPayablePaymentsAsync(DateRange period, PayableFilter? filter, CancellationToken cancellationToken)
+    private async Task<XlsxSheet> ExportPayablePaymentsAsync(DateRange period, PayableFilter? filter, CancellationToken cancellationToken)
     {
-        var sheet = new CsvSheet(
+        var sheet = new XlsxSheet(
         [
             "Pago em", "Registrado em", "Fornecedor", "Categoria", "Descrição", "Documento", "Parcela", "Vencimento", "Forma", "Valor",
             "Saiu da gaveta do caixa", "Situação", "Estornado em", "Estornado por", "Motivo do estorno", "Observações", "Registrado por",
@@ -732,7 +733,7 @@ public sealed class ExportService(
     }
 
     /// <summary>Entradas de compra, com fornecedor, nota e custo, para conferir as notas e calcular o custo médio.</summary>
-    private async Task<CsvSheet> ExportPurchasesAsync(MovementFilter filter, bool showsCosts, CancellationToken cancellationToken)
+    private async Task<XlsxSheet> ExportPurchasesAsync(MovementFilter filter, bool showsCosts, CancellationToken cancellationToken)
     {
         List<string> headers = ["Data", "Fornecedor", "Nº da NF", "Código", "Produto", "Tamanho", "Cor", "Quantidade"];
         if (showsCosts)
@@ -741,7 +742,7 @@ public sealed class ExportService(
         }
 
         headers.AddRange(["Motivo", "Observações", "Registrado por"]);
-        var sheet = new CsvSheet(headers);
+        var sheet = new XlsxSheet(headers);
         var movements = (await stock.GetMovementsAsync(filter with { Kind = StockMovementKind.Purchase }, PageRequest.All, cancellationToken)).Items;
         foreach (var movement in movements.Reverse())
         {

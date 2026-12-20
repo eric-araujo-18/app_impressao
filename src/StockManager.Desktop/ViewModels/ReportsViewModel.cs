@@ -61,7 +61,6 @@ public sealed partial class ReportsViewModel : StorePageViewModel
         Period.Changed += (_, _) => Refresh();
     }
 
-    public static FileFilter CsvFilter { get; } = new("Planilha CSV", CsvFile.Extension);
 
     public static IReadOnlyList<ReportOption> SalesReports { get; } =
     [
@@ -252,7 +251,7 @@ public sealed partial class ReportsViewModel : StorePageViewModel
             }
 
             var file = result.Value!;
-            if (Services.Files.PickFileToSave($"Exportar {table.Title.ToLowerInvariant()}", file.FileName, CsvFilter) is not { } path)
+            if (Services.Files.PickFileToSave($"Exportar {table.Title.ToLowerInvariant()}", file.FileName, SheetExporter.SheetFilter) is not { } path)
             {
                 return;
             }

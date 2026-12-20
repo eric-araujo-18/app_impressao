@@ -341,8 +341,9 @@ contábil ou fiscal.
 
 ## Planilhas
 
-Cada parte do programa sai em planilha, para detalhar no Excel ou no LibreOffice. O botão **Exportar** de cada tela grava o que ela
-mostra, com a pesquisa e os filtros escolhidos:
+Cada parte do programa sai em planilha do Excel (`.xlsx`), para detalhar no Excel, no LibreOffice ou no Google Planilhas. Os valores
+saem como números e as datas como datas, prontos para somar, filtrar e fazer gráficos; códigos de barras e códigos com zero à esquerda
+ficam como texto. O botão **Exportar** de cada tela grava o que ela mostra, com a pesquisa e os filtros escolhidos:
 
 | Tela | Planilhas |
 | --- | --- |

@@ -6,6 +6,7 @@ using LabelStudio.Application.Services;
 using LabelStudio.Domain.Entities;
 using LabelStudio.Domain.Enums;
 using LabelStudio.Domain.Services;
+using StockManager.Desktop.Controls;
 using StockManager.Desktop.Services;
 using StockManager.Desktop.ViewModels;
 using StockManager.Desktop.ViewModels.Dialogs;
@@ -179,6 +180,7 @@ public sealed class ScreenshotTests(StoreHost host)
         await CaptureDialogAsync<CashSessionDialogViewModel>(app, $"{suffix}-dialogo-caixa-anterior");
 
         await SuppliersAsync(app, suffix, today);
+        await CustomPeriodsAsync(app, suffix);
 
         await app.GoToAsync(StorePage.Home);
         await Task.Delay(300);
@@ -251,6 +253,61 @@ public sealed class ScreenshotTests(StoreHost host)
         payables.SetSelection(payables.Items.Where(row => row.Item.Paid == 0).Take(1).ToList());
         payables.CancelCommand.Execute(null);
         await CaptureDialogAsync<CancelPayableDialogViewModel>(app, $"{suffix}-dialogo-cancelar-conta");
+    }
+
+    /// <summary>Cada filtro de período em "Escolher datas", com as duas datas preenchidas.</summary>
+    private static async Task CustomPeriodsAsync(RunningStore app, string suffix)
+    {
+        await CaptureCustomPeriodAsync<SalesViewModel>(app, StorePage.Sales, page => page.Period, $"{suffix}-periodo-Sales");
+        await CaptureCustomPeriodAsync<MovementsViewModel>(app, StorePage.Movements, page => page.Period, $"{suffix}-periodo-Movements");
+        await CaptureCustomPeriodAsync<ReceivablesViewModel>(app, StorePage.Receivables, page => page.Due, $"{suffix}-periodo-Receivables");
+        await CaptureCustomPeriodAsync<PayablesViewModel>(app, StorePage.Payables, page => page.Period, $"{suffix}-periodo-Payables");
+        await CaptureCustomPeriodAsync<SuppliersViewModel>(app, StorePage.Suppliers, page => page.PurchasedIn, $"{suffix}-periodo-Suppliers");
+        await CaptureCustomPeriodAsync<CashViewModel>(app, StorePage.Cash, page => page.HistoryPeriod, $"{suffix}-periodo-Cash");
+        await CaptureCustomPeriodAsync<ExchangeViewModel>(app, StorePage.Exchange, page => page.Period, $"{suffix}-periodo-Exchange");
+        await CaptureCustomPeriodAsync<ReportsViewModel>(app, StorePage.Reports, page => page.Period, $"{suffix}-periodo-Reports");
+
+        await app.GoToAsync(StorePage.Suppliers);
+        var suppliers = Assert.IsType<SuppliersViewModel>(app.Shell.CurrentPage);
+        await app.WaitForAsync(() => suppliers.Items.Count > 0, "listar os fornecedores");
+        suppliers.SetSelection(suppliers.Items.Take(1).ToList());
+        suppliers.OpenCommand.Execute(null);
+        var file = await app.DialogAsync<SupplierFileDialogViewModel>();
+        Choose(file.Period);
+        await CaptureDialogAsync<SupplierFileDialogViewModel>(app, $"{suffix}-periodo-ficha-fornecedor");
+    }
+
+    private static async Task CaptureCustomPeriodAsync<T>(RunningStore app, StorePage page, Func<T, PeriodFilter> period, string name)
+    {
+        await app.GoToAsync(page);
+        var filter = period(Assert.IsType<T>(app.Shell.CurrentPage));
+        Choose(filter);
+        await Task.Delay(300);
+        await app.IdleAsync();
+        Descendants(app.Window).OfType<PeriodPicker>().FirstOrDefault(picker => picker.IsVisible)?.BringIntoView();
+        await app.IdleAsync();
+        Save(app, name);
+        filter.Reset();
+        await app.IdleAsync();
+    }
+
+    private static IEnumerable<DependencyObject> Descendants(DependencyObject parent)
+    {
+        for (var index = 0; index < VisualTreeHelper.GetChildrenCount(parent); index++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, index);
+            yield return child;
+            foreach (var descendant in Descendants(child))
+            {
+                yield return descendant;
+            }
+        }
+    }
+
+    private static void Choose(PeriodFilter filter)
+    {
+        filter.Choose(PeriodKind.Custom);
+        (filter.From, filter.To) = (new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 14));
     }
 
     private static async Task CaptureDialogAsync<T>(RunningStore app, string name)

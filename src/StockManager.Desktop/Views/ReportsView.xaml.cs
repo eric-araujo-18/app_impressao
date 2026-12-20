@@ -48,15 +48,22 @@ public partial class ReportsView : UserControl
         for (var index = 0; index < columns.Count; index++)
         {
             var column = columns[index];
-            Table.Columns.Add(new DataGridTextColumn
+            var gridColumn = new DataGridTextColumn
             {
                 Header = column.Header,
                 Binding = new Binding($"{nameof(ReportLine.Cells)}[{index}]") { Mode = BindingMode.OneTime },
                 ElementStyle = (Style)FindResource(column.IsNumber ? "Cell.Number" : "Cell.Text"),
-                HeaderStyle = column.IsNumber ? (Style)FindResource("Header.Number") : null,
                 Width = column.IsNumber ? DataGridLength.Auto : new DataGridLength(1, DataGridLengthUnitType.Star),
                 MinWidth = column.IsNumber ? 80 : 110,
-            });
+            };
+
+            // Só as colunas de número mudam o cabeçalho: um HeaderStyle nulo, mesmo explícito, tira o estilo do tema e deixa o cabeçalho branco.
+            if (column.IsNumber)
+            {
+                gridColumn.HeaderStyle = (Style)FindResource("Header.Number");
+            }
+
+            Table.Columns.Add(gridColumn);
         }
     }
 }

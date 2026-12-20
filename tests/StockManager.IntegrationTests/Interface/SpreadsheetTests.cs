@@ -83,13 +83,13 @@ public sealed class SpreadsheetTests(StoreHost host)
         app.Desk.NextPath = Path.Combine(folder, "exportados");
         page.ExportCommand.Execute(ExchangeViewModel.RegisterExports.Single(option => option.Kind == ExportKind.Products));
         await app.NotificationAsync("Planilha de produtos gravada, com 3 linhas.");
-        Assert.Contains("Camisa polo", await File.ReadAllTextAsync(Path.Combine(folder, "exportados.csv")), StringComparison.Ordinal);
+        Assert.Contains(ExportedSheet.Read(await File.ReadAllBytesAsync(Path.Combine(folder, "exportados.xlsx"))).Rows, row => row.Cells.Contains("Camisa polo"));
 
         page.Period.Option = PeriodFilter.Options.Single(option => option.Value == PeriodKind.Yesterday);
         app.Desk.NextPath = Path.Combine(folder, "vendas");
         page.ExportCommand.Execute(ExchangeViewModel.PeriodExports.Single(option => option.Kind == ExportKind.Sales));
         await app.NotificationAsync("Planilha de vendas gravada, sem nenhuma linha");
-        Assert.True(File.Exists(Path.Combine(folder, "vendas.csv")));
+        Assert.True(File.Exists(Path.Combine(folder, "vendas.xlsx")));
     });
 
     [Fact]

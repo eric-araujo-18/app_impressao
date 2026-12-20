@@ -327,7 +327,7 @@ public sealed class AcceptanceTests(StoreHost host)
         app.Desk.NextPath = Path.Combine(folder, "produtos");
         page.ExportCommand.Execute(ExchangeViewModel.RegisterExports.Single(option => option.Kind == ExportKind.Products));
         await app.NotificationAsync("Planilha de produtos gravada, com 5 linhas.");
-        app.Desk.NextPath = Path.Combine(folder, "produtos.csv");
+        app.Desk.NextPath = Path.Combine(folder, "produtos.xlsx");
         page.ImportCommand.Execute(ExchangeViewModel.ImportOptions.Single(option => option.Kind == ImportKind.Products));
         var products = await app.DialogAsync<ImportDialogViewModel>();
         products.PreviewCommand.Execute(null);
@@ -340,7 +340,7 @@ public sealed class AcceptanceTests(StoreHost host)
         app.Desk.NextPath = Path.Combine(folder, "vendas");
         page.ExportCommand.Execute(ExchangeViewModel.PeriodExports.Single(option => option.Kind == ExportKind.Sales));
         await app.NotificationAsync("Planilha de vendas gravada");
-        var sales = await File.ReadAllTextAsync(Path.Combine(folder, "vendas.csv"));
+        var sales = string.Join('\n', ExportedSheet.Lines(await File.ReadAllBytesAsync(Path.Combine(folder, "vendas.xlsx"))));
         Assert.Contains("000001", sales, StringComparison.Ordinal);
         Assert.Contains("Ana Souza", sales, StringComparison.Ordinal);
 

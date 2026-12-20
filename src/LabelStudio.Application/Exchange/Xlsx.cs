@@ -297,9 +297,10 @@ public static class XlsxReader
         }
 
         // Um código com zeros à esquerda guardado como número, no formato "0000000000000", volta com os zeros.
+        // As casas do formato valem como mínimo, nunca para arredondar: 160 em "#,##0.00" é 160,00, e 2,125 continua 2,125.
         return style.Digits > 0 && value >= 0 && value == decimal.Truncate(value)
             ? value.ToString(new string('0', style.Digits), CultureInfo.InvariantCulture)
-            : value.ToString("0.###############", Brazil);
+            : value.ToString((style.Decimals > 0 ? "0." + new string('0', style.Decimals) : "0.") + "###############", Brazil);
     }
 
     private static string FormatMoment(DateTime moment, bool isTimeOnly)
@@ -520,10 +521,12 @@ public static class XlsxReader
     /// <summary>O que o formato de número de uma célula diz sobre o valor.</summary>
     /// <param name="IsDate">O número é uma data ou uma hora.</param>
     /// <param name="Digits">Algarismos de um formato só de zeros, como "0000000000000"; zero nos outros.</param>
-    private readonly record struct NumberStyle(bool IsDate, int Digits)
+    /// <param name="Decimals">Casas decimais que o formato sempre mostra, como as duas de "#,##0.00".</param>
+    private readonly record struct NumberStyle(bool IsDate, int Digits, int Decimals = 0)
     {
-        /// <summary>Formatos de data já embutidos no Excel, que não aparecem no arquivo.</summary>
-        public static NumberStyle BuiltIn(int id) => new(id is (>= 14 and <= 22) or (>= 27 and <= 36) or (>= 45 and <= 47) or (>= 50 and <= 58), 0);
+        /// <summary>Formatos já embutidos no Excel, que não aparecem no arquivo: as datas e os números com duas casas.</summary>
+        public static NumberStyle BuiltIn(int id) => new(
+            id is (>= 14 and <= 22) or (>= 27 and <= 36) or (>= 45 and <= 47) or (>= 50 and <= 58), 0, id is 2 or 4 or 8 or 10 or 40 or 44 ? 2 : 0);
 
         /// <summary>Lê a primeira seção do formato, sem os textos entre aspas, os caracteres escapados, as cores e a moeda.</summary>
         public static NumberStyle FromCode(string code)
@@ -555,7 +558,9 @@ public static class XlsxReader
 
             var text = section.ToString();
             var isDate = isElapsed || (text != "general" && text.IndexOfAny(['d', 'm', 'y', 'h', 's']) >= 0);
-            return new(isDate, !isDate && text.Length > 1 && text.All(character => character == '0') ? text.Length : 0);
+            var point = text.IndexOf('.', StringComparison.Ordinal);
+            var decimals = isDate || point < 0 ? 0 : text[(point + 1)..].TakeWhile(character => character == '0').Count();
+            return new(isDate, !isDate && text.Length > 1 && text.All(character => character == '0') ? text.Length : 0, decimals);
         }
     }
 
@@ -612,7 +617,8 @@ public static class XlsxReader
 
 /// <summary>
 /// Pasta de trabalho do Excel com uma aba: cabeçalho em negrito e fixo no alto, e as colunas de códigos formatadas como texto, para que o
-/// Excel não tire os zeros à esquerda do que for digitado nelas. Números como 59,90 entram como números, e o resto como texto.
+/// Excel não tire os zeros à esquerda do que for digitado nelas. Nas outras, 59,90 entra como número com duas casas e 14/12/2026 como data,
+/// para somar e filtrar no Excel; códigos com zero à esquerda ou com mais de 11 algarismos, como os de barras, ficam como texto.
 /// </summary>
 public sealed partial class XlsxSheet
 {
@@ -635,32 +641,50 @@ public sealed partial class XlsxSheet
         <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>
         """;
 
-    /// <summary>Estilos: 0 comum, 1 cabeçalho em negrito, 2 texto, 3 número com duas casas.</summary>
+    /// <summary>Estilos: 0 comum, 1 cabeçalho em negrito, 2 texto, 3 número com duas casas, 4 data, 5 data e hora.</summary>
     private const string Styles = """
         <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-        <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><name val="Calibri"/><family val="2"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>
+        <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/><numFmt numFmtId="165" formatCode="dd/mm/yyyy hh:mm"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><name val="Calibri"/><family val="2"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>
         """;
 
     private readonly List<IReadOnlyList<string?>> _rows = [];
 
     private readonly HashSet<int> _textColumns;
 
+    /// <summary>Maior texto que uma célula do Excel guarda.</summary>
+    private const int MaxCellText = 32_767;
+
+    private string _title = "Planilha";
+
     /// <param name="title">Nome da aba.</param>
     /// <param name="headers">Cabeçalhos, na primeira linha.</param>
     /// <param name="textColumns">Colunas, a partir de zero, guardadas sempre como texto.</param>
     public XlsxSheet(string title, IReadOnlyList<string> headers, IEnumerable<int>? textColumns = null)
+        : this(headers, textColumns)
     {
-        ArgumentNullException.ThrowIfNull(title);
-        ArgumentNullException.ThrowIfNull(headers);
+        Title = title;
+    }
 
-        // O Excel não aceita estes caracteres no nome da aba, que tem no máximo 31.
-        var name = string.Concat(title.Where(character => character is not (':' or '\\' or '/' or '?' or '*' or '[' or ']'))).Trim('\'', ' ');
-        Title = name.Length == 0 ? "Planilha" : name[..Math.Min(name.Length, 31)];
+    /// <param name="headers">Cabeçalhos, na primeira linha.</param>
+    /// <param name="textColumns">Colunas, a partir de zero, guardadas sempre como texto.</param>
+    public XlsxSheet(IReadOnlyList<string> headers, IEnumerable<int>? textColumns = null)
+    {
+        ArgumentNullException.ThrowIfNull(headers);
         Headers = headers;
         _textColumns = [.. textColumns ?? []];
     }
 
-    public string Title { get; }
+    /// <summary>Nome da aba, sem os caracteres que o Excel não aceita e com no máximo 31 deles.</summary>
+    public string Title
+    {
+        get => _title;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            var name = string.Concat(value.Where(character => character is not (':' or '\\' or '/' or '?' or '*' or '[' or ']'))).Trim('\'', ' ');
+            _title = name.Length == 0 ? "Planilha" : name[..Math.Min(name.Length, 31)];
+        }
+    }
 
     public IReadOnlyList<string> Headers { get; }
 
@@ -719,12 +743,40 @@ public sealed partial class XlsxSheet
         write(xml);
     }
 
-    /// <summary>Tira os caracteres de controle, que o XML não aceita.</summary>
-    private static string Clean(string text) =>
-        text.All(XmlConvert.IsXmlChar) ? text : string.Concat(text.Where(character => XmlConvert.IsXmlChar(character) || char.IsSurrogate(character)));
+    /// <summary>Tira os caracteres de controle, que o XML não aceita, e o que passa do tamanho de uma célula.</summary>
+    private static string Clean(string text)
+    {
+        var clean = text.All(XmlConvert.IsXmlChar) ? text : string.Concat(text.Where(character => XmlConvert.IsXmlChar(character) || char.IsSurrogate(character)));
+        return clean.Length > MaxCellText ? clean[..MaxCellText] : clean;
+    }
 
-    [GeneratedRegex(@"^-?\d{1,15}(,\d{1,10})?$", RegexOptions.CultureInvariant)]
+    /// <summary>"59,90", "-5", "0,250" e "1500"; não "0789", que é código, nem números com mais de 11 algarismos, como os códigos de barras.</summary>
+    [GeneratedRegex(@"^-?(0|[1-9]\d{0,10})(,\d{1,10})?$", RegexOptions.CultureInvariant)]
     private static partial Regex BrazilianNumber();
+
+    /// <summary>"14/12/2026" e "14/12/2026 09:30", como as planilhas gravam datas.</summary>
+    [GeneratedRegex(@"^\d{2}/\d{2}/\d{4}( \d{2}:\d{2})?$", RegexOptions.CultureInvariant)]
+    private static partial Regex BrazilianDate();
+
+    /// <summary>Número e estilo que a célula recebe; nulo quando ela fica como texto.</summary>
+    private static (string Value, string? Style)? ToNumber(string value)
+    {
+        if (BrazilianNumber().IsMatch(value))
+        {
+            // Com duas casas, como os valores em reais, o Excel mostra sempre as duas.
+            var comma = value.IndexOf(',', StringComparison.Ordinal);
+            return (value.Replace(',', '.'), comma >= 0 && value.Length - comma - 1 == 2 ? "3" : null);
+        }
+
+        if (BrazilianDate().IsMatch(value)
+            && DateTime.TryParseExact(value, ["dd/MM/yyyy", "dd/MM/yyyy HH:mm"], CultureInfo.InvariantCulture, DateTimeStyles.None, out var moment)
+            && moment.Year >= 1900)
+        {
+            return (moment.ToOADate().ToString("R", CultureInfo.InvariantCulture), value.Length > 10 ? "5" : "4");
+        }
+
+        return null;
+    }
 
     private void WriteWorkbook(XmlWriter xml)
     {
@@ -804,15 +856,14 @@ public sealed partial class XlsxSheet
             xml.WriteStartElement("c", Main);
             xml.WriteAttributeString("r", ColumnName(column) + number);
             var isText = _textColumns.Contains(column);
-            if (!isHeader && !isText && BrazilianNumber().IsMatch(value))
+            if (!isHeader && !isText && ToNumber(value) is var (cellValue, style))
             {
-                // 59,90 vira o número 59.9, mostrado com duas casas; 10 fica como número inteiro.
-                if (value.Contains(',', StringComparison.Ordinal))
+                if (style is not null)
                 {
-                    xml.WriteAttributeString("s", "3");
+                    xml.WriteAttributeString("s", style);
                 }
 
-                xml.WriteElementString("v", Main, value.Replace(',', '.'));
+                xml.WriteElementString("v", Main, cellValue);
             }
             else
             {

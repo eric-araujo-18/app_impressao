@@ -28,8 +28,7 @@
                             <TextBlock DockPanel.Dock="Right" Style="{StaticResource Text.Muted}" Text="{Binding CountText}" VerticalAlignment="Top" Margin="8,8,6,0" />
                             <WrapPanel Margin="0,0,0,-6">
                                 <ComboBox Width="130" ItemsSource="{Binding Source={x:Static vm:SuppliersViewModel.Situations}, Mode=OneTime}" SelectedItem="{Binding Situation}" AutomationProperties.Name="Situação do fornecedor" Margin="0,0,8,6" />
-                                <TextBlock Style="{StaticResource Text.Muted}" Text="Entregaram mercadoria:" VerticalAlignment="Center" Margin="4,0,6,6" />
-                                <controls:PeriodPicker DataContext="{Binding PurchasedIn}" Margin="0,0,8,6" ToolTip="Só os fornecedores com entrada de mercadoria no período" />
+                                <controls:PeriodPicker Filter="{Binding PurchasedIn}" Label="Entregaram mercadoria:" ToolTip="Só os fornecedores com entrada de mercadoria no período" />
                             </WrapPanel>
                         </DockPanel>
                     </Border>

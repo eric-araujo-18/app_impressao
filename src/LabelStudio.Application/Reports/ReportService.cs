@@ -29,8 +29,8 @@ public interface IReportService
 
     Task<OperationResult<ReportTable>> BuildAsync(ReportRequest request, CancellationToken cancellationToken = default);
 
-    /// <summary>Planilha CSV com as mesmas linhas e a linha de totais. Exportar pede a permissão das planilhas.</summary>
-    Task<OperationResult<CsvFile>> ExportAsync(ReportTable table, CancellationToken cancellationToken = default);
+    /// <summary>Planilha do Excel com as mesmas linhas e a linha de totais. Exportar pede a permissão das planilhas.</summary>
+    Task<OperationResult<XlsxFile>> ExportAsync(ReportTable table, CancellationToken cancellationToken = default);
 }
 
 /// <inheritdoc cref="IReportService"/>
@@ -164,15 +164,15 @@ public sealed class ReportService(
             access.ActingName));
     }
 
-    public async Task<OperationResult<CsvFile>> ExportAsync(ReportTable table, CancellationToken cancellationToken = default)
+    public async Task<OperationResult<XlsxFile>> ExportAsync(ReportTable table, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(table);
         if (await access.DemandAsync(AccessRight.ExchangeData, cancellationToken) is { Succeeded: false } denied)
         {
-            return Operation.Failure<CsvFile>(denied.Issues);
+            return Operation.Failure<XlsxFile>(denied.Issues);
         }
 
-        var sheet = new CsvSheet([.. table.Columns.Select(column => column.Kind == ReportColumnKind.Percent ? $"{column.Header} (%)" : column.Header)]);
+        var sheet = new XlsxSheet([.. table.Columns.Select(column => column.Kind == ReportColumnKind.Percent ? $"{column.Header} (%)" : column.Header)]);
         foreach (var row in table.Rows)
         {
             sheet.Add([.. table.Columns.Select((column, index) => ReportFormat.ForSheet(column, row.Cells[index]))]);
@@ -184,6 +184,7 @@ public sealed class ReportService(
         }
 
         var day = table.GeneratedAt.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        sheet.Title = table.Title;
         return Operation.Success(sheet.ToFile($"{table.Title} {day}"));
     }
 

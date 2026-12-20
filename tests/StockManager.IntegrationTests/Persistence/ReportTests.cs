@@ -201,8 +201,8 @@ public sealed class ReportTests : StoreTest
         using (Access.Authorize(admin))
         {
             var file = (await Reports.ExportAsync(table, Token)).Value!;
-            Assert.Equal("Vendas por dia 2026-12-14.csv", file.FileName);
-            var lines = Encoding.UTF8.GetString(file.Content).TrimStart('﻿').Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+            Assert.Equal("Vendas por dia 2026-12-14.xlsx", file.FileName);
+            var lines = ExportedSheet.Lines(file.Content);
             Assert.Equal(
                 [
                     "Dia;Vendas;Peças;Descontos;Devoluções;Total vendido;Recebido;A receber",

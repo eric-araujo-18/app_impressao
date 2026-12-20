@@ -121,7 +121,7 @@ public sealed class SupplierTests : StoreTest
 
         var exports = App.Get<IExportService>();
         var suppliers = (await exports.ExportAsync(new ExportRequest(ExportKind.Suppliers), Token)).Value!;
-        var table = CsvReader.Read(suppliers.Content).Value!;
+        var table = ExportedSheet.Read(suppliers.Content);
         Assert.Equal(["Nome", "Razão social", "CNPJ ou CPF"], table.Headers.Take(3));
         var row = Assert.Single(table.Rows);
         string Cell(string header) => row[table.Headers.ToList().IndexOf(header)];
@@ -131,7 +131,7 @@ public sealed class SupplierTests : StoreTest
 
         var purchases = (await exports.ExportAsync(
             new ExportRequest(ExportKind.Purchases) { Movements = new MovementFilter { SupplierId = supplier.Id, Period = DateRange.Day(Today) } }, Token)).Value!;
-        var bought = Assert.Single(CsvReader.Read(purchases.Content).Value!.Rows);
+        var bought = Assert.Single(ExportedSheet.Read(purchases.Content).Rows);
         Assert.Equal(["Calçados Sul", "889", "Tênis", "6", "95,00", "570,00"], new[] { bought[1], bought[2], bought[4], bought[7], bought[8], bought[9] });
         Assert.StartsWith("Compras ", purchases.FileName, StringComparison.Ordinal);
     }

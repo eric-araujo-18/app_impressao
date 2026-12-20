@@ -11,7 +11,8 @@ namespace StockManager.Desktop.Services;
 /// </summary>
 public sealed class SheetExporter(IExportService exports, PageServices services)
 {
-    public static readonly FileFilter CsvFilter = new("Planilha CSV", CsvFile.Extension);
+    /// <summary>As planilhas gravadas pelo programa: exportações, relatórios e modelos de importação.</summary>
+    public static readonly FileFilter SheetFilter = new("Pasta de Trabalho do Excel", XlsxFile.Extension);
 
     /// <summary>Uma exportação está em andamento.</summary>
     public bool IsBusy { get; private set; }
@@ -49,7 +50,7 @@ public sealed class SheetExporter(IExportService exports, PageServices services)
 
         var title = ExportService.GetTitle(request.Kind).ToLowerInvariant();
         var file = result.Value!;
-        if (services.Files.PickFileToSave($"Exportar {title}", file.FileName, CsvFilter) is not { } path)
+        if (services.Files.PickFileToSave($"Exportar {title}", file.FileName, SheetFilter) is not { } path)
         {
             return false;
         }
