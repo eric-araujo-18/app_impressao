@@ -60,6 +60,11 @@ de guardar a cópia "antes da atualização". As vendas, os produtos e o estoque
 aparecer na venda, e os funcionários que já vendiam passam a poder abrir e fechar o caixa; as duas coisas podem ser desfeitas em
 **Ajustes**. O caixa começa fechado: abra-o em **Caixa** com o troco que estiver na gaveta.
 
+**Da 1.2.0 para a 1.3.0.** Instale o MSI por cima. Na primeira abertura, o banco ganha as tabelas de fornecedores e de contas a
+pagar, depois de guardar a cópia "antes da atualização", e cada fornecedor já digitado nos produtos vira um cadastro. Vendas,
+produtos, estoque, parcelas e caixas não mudam. Só o administrador vê **A Pagar** no começo: dê a permissão de contas a pagar e a de
+fornecedores aos funcionários que cuidarem disso, em **Ajustes > Usuários**. Depois disso, a 1.2.0 não abre mais esses dados.
+
 ## Onde ficam os dados
 
 Em `%LOCALAPPDATA%\LabelStudio`, para os dois aplicativos. No LabelStudio, em **Configurações › Seus dados**, você pode:
